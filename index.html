@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>お口トレーニング</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="お口トレ" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff5f8 0%, #f0f9ff 50%, #fefce8 100%);
+      --card-bg: #ffffff;
+      --primary: #ff6b9d;
+      --primary-dark: #e84e82;
+      --secondary: #4ecdc4;
+      --accent: #ffd166;
+      --purple: #9b87f5;
+      --text-main: #334155;
+      --text-sub: #64748b;
+      --border: #f1f5f9;
+      --shadow: 0 10px 25px -5px rgba(255, 107, 157, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      border-radius: 22px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .title-area h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-area p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .settings-btn {
+      background: #fff0f5;
+      border: 2px solid #ffd6e5;
+      color: var(--primary-dark);
+      font-weight: bold;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s;
+    }
+    .settings-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 12px;
+      border: none;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-sub);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 15px rgba(255, 107, 157, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    /* Session Selector (Morning / Noon / Night) */
+    .session-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .session-pill {
+      flex: 1;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .session-pill.selected {
+      border-color: var(--primary);
+      background: #fff0f6;
+      color: var(--primary-dark);
+    }
+
+    .session-pill.done {
+      border-color: #34d399;
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .session-pill .stamp-icon {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+
+    /* Menu Stepper Pills */
+    .menu-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .menu-dot {
+      flex: 1;
+      min-width: 44px;
+      height: 34px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .menu-dot.active {
+      border-color: var(--secondary);
+      background: #e6fffa;
+      color: #0d9488;
+      transform: scale(1.04);
+    }
+
+    .menu-dot.completed {
+      border-color: #fbbf24;
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* Exercise Header */
+    .exercise-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: #f0f9ff;
+      color: #0284c7;
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .exercise-title {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--text-main);
+    }
+
+    .exercise-desc {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 14px;
+    }
+
+    /* Illustration Stage */
+    .illustration-stage {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      background: linear-gradient(180deg, #fff9fc 0%, #f4fbff 100%);
+      border-radius: 22px;
+      border: 2px dashed #fbcfe8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .illustration-stage:active {
+      transform: scale(0.99);
+    }
+
+    .guide-bubble {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 14px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      max-width: 145px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid #fbcfe8;
+      pointer-events: none;
+    }
+
+    /* SVG Animations */
+    svg.girl-face {
+      width: 215px;
+      height: 215px;
+      overflow: visible;
+    }
+
+    /* 1. N-Spot Hold */
+    .anim-nspot .tongue-nspot {
+      animation: nspotPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes nspotPulse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    /* 2. Horizontal Abdominal Breathing */
+    .anim-breath .chest-air {
+      animation: breathWave 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .anim-breath .cheek-left, .anim-breath .cheek-right {
+      animation: cheekBreath 4s ease-in-out infinite;
+    }
+    @keyframes breathWave {
+      0%, 100% { transform: scale(0.88); opacity: 0.5; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes cheekBreath {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+
+    /* 3. Surprise Face: Puckered mouth + Looking UP */
+    .anim-surprise .eyebrows {
+      animation: browRaise 2.4s ease-in-out infinite;
+    }
+    .anim-surprise .pupils-up {
+      animation: lookUpAnim 2.4s ease-in-out infinite;
+    }
+    .anim-surprise .mouth-pucker {
+      animation: puckerMouth 2.4s ease-in-out infinite;
+      transform-origin: 100px 134px;
+    }
+    @keyframes browRaise {
+      0%, 100% { transform: translateY(0); }
+      45%, 75% { transform: translateY(-4.5px); }
+    }
+    @keyframes lookUpAnim {
+      0%, 100% { transform: translateY(-2px); }
+      45%, 75% { transform: translateY(-6.5px); }
+    }
+    @keyframes puckerMouth {
+      0%, 100% { transform: scale(1); }
+      45%, 75% { transform: scale(0.86, 1.08); }
+    }
+
+    /* 4. Lip Pop: Roll lips in -> Pop open with ring wave & sparks */
+    .anim-lippop .lip-rolled {
+      animation: lipRolledState 2.2s ease-in-out infinite;
+      transform-origin: 100px 133px;
+    }
+    .anim-lippop .lip-popped {
+      animation: lipPoppedState 2.2s ease-in-out infinite;
+      transform-origin: 100px 133px;
+    }
+    .anim-lippop .pop-ring {
+      animation: popRingWave 2.2s ease-out infinite;
+      transform-origin: 100px 133px;
+    }
+    .anim-lippop .pop-spark {
+      animation: popSparkBurst 2.2s ease-out infinite;
+      transform-origin: 100px 133px;
+    }
+    .anim-lippop .cheek-pull {
+      animation: cheekPullIn 2.2s ease-in-out infinite;
+    }
+
+    @keyframes lipRolledState {
+      0%, 42% { opacity: 1; transform: scaleX(1.06) scaleY(0.85); }
+      48%, 92% { opacity: 0; transform: scaleX(0.9) scaleY(1.2); }
+      100% { opacity: 1; transform: scaleX(1.06) scaleY(0.85); }
+    }
+    @keyframes lipPoppedState {
+      0%, 42% { opacity: 0; transform: scale(0.6); }
+      52% { opacity: 1; transform: scale(1.16); }
+      65%, 88% { opacity: 1; transform: scale(1.0); }
+      95%, 100% { opacity: 0; transform: scale(0.7); }
+    }
+    @keyframes popRingWave {
+      0%, 44% { opacity: 0; transform: scale(0.5); }
+      54% { opacity: 0.85; transform: scale(1.05); }
+      85%, 100% { opacity: 0; transform: scale(1.75); }
+    }
+    @keyframes popSparkBurst {
+      0%, 44% { opacity: 0; transform: scale(0.5); }
+      55% { opacity: 1; transform: scale(1.12); }
+      85%, 100% { opacity: 0; transform: scale(1.3); }
+    }
+    @keyframes cheekPullIn {
+      0%, 42% { transform: scaleX(0.85); opacity: 0.85; }
+      55%, 100% { transform: scaleX(1); opacity: 0.65; }
+    }
+
+    /* 5. Munchy Chewing */
+    .anim-munchy .jaw-chew {
+      animation: chewMotion 1.1s ease-in-out infinite;
+      transform-origin: 100px 128px;
+    }
+    @keyframes chewMotion {
+      0%, 100% { transform: translateY(0) scaleX(1); }
+      50% { transform: translateY(3.5px) scaleX(0.95); }
+    }
+
+    /* 6. Nose Pinch Breathing (Hand from TOP, mouth clearly visible) */
+    .anim-nosepinch .hand-from-top {
+      animation: handTopPinch 3.6s ease-in-out infinite;
+    }
+    .anim-nosepinch .breath-arrow-top {
+      animation: noseAirFlow 3.6s ease-in-out infinite;
+    }
+    @keyframes handTopPinch {
+      0%, 100% { transform: translateY(-4px); }
+      25%, 75% { transform: translateY(0px); }
+    }
+    @keyframes noseAirFlow {
+      0%, 70% { opacity: 0; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    /* Action Pop Feedback when user taps counter */
+    .tap-pop {
+      animation: stageBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes stageBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Control Area (Timer / Counter) */
+    .control-box {
+      text-align: center;
+      padding: 6px 0 4px;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 12px;
+    }
+
+    .timer-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 132px;
+      height: 132px;
+    }
+
+    .timer-number {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .timer-number .big-val {
+      font-size: 2.1rem;
+      line-height: 1;
+      color: var(--primary-dark);
+    }
+
+    .timer-number .unit-lbl {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .counter-display {
+      margin: 4px auto 14px;
+    }
+
+    .counter-fraction {
+      font-size: 2.3rem;
+      font-weight: bold;
+      color: var(--primary-dark);
+    }
+
+    .counter-fraction span {
+      font-size: 1.2rem;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      flex: 1;
+      max-width: 230px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 18px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary) 0%, #ff4785 100%);
+      box-shadow: 0 6px 15px rgba(255, 71, 133, 0.3);
+      transition: transform 0.12s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.secondary {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 6px 15px rgba(2, 132, 199, 0.28);
+    }
+
+    .action-btn.done-btn {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 6px 15px rgba(5, 150, 105, 0.28);
+    }
+
+    .sub-btn {
+      padding: 14px 14px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-sub);
+      border-radius: 18px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .nav-arrow {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-weight: bold;
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .nav-arrow:hover {
+      background: #f1f5f9;
+    }
+    .nav-arrow:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Calendar View */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .cal-nav-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--text-sub);
+      padding-bottom: 4px;
+    }
+    .cal-weekday.sun { color: #ef4444; }
+    .cal-weekday.sat { color: #3b82f6; }
+
+    .cal-day {
+      aspect-ratio: 1 / 1.18;
+      border-radius: 14px;
+      border: 1.5px solid #f1f5f9;
+      background: #fafafa;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      background: #fff5f8;
+    }
+
+    .cal-day.selected-day {
+      box-shadow: 0 0 0 2.5px var(--secondary);
+    }
+
+    .cal-day-num {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .cal-stamps {
+      display: flex;
+      gap: 1px;
+      font-size: 0.72rem;
+      line-height: 1;
+      min-height: 14px;
+    }
+
+    .crown-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      font-size: 0.85rem;
+    }
+
+    .day-detail-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .day-detail-title {
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin: 0 0 10px;
+      color: var(--text-main);
+    }
+
+    .manual-stamp-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .manual-stamp-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      font-weight: bold;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+
+    .manual-stamp-btn.active {
+      border-color: #fbbf24;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 26px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .setting-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .setting-input {
+      width: 72px;
+      padding: 8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* Celebration Overlay */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 200;
+    }
+
+    .celebration-overlay.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .big-stamp {
+      font-size: 5rem;
+      margin-bottom: 12px;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.2) rotate(-20deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .nav-tabs { grid-template-columns: repeat(4, 1fr); gap:6px; }
+    .tab-btn { font-size: 0.85rem; padding: 11px 4px; }
+    .pt-chip { background:#fffbeb; border:2px solid #fde68a; color:#b45309; font-weight:bold; border-radius:999px; padding:3px 10px; font-size:0.8rem; margin-left:6px; }
+
+    .posture-tip { background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e40af; border-radius:14px; padding:8px 12px; font-size:0.8rem; margin-bottom:12px; line-height:1.5; }
+    .video-link { display:inline-block; margin-top:8px; background:#fee2e2; color:#b91c1c; font-weight:bold; font-size:0.82rem; text-decoration:none; padding:6px 14px; border-radius:999px; }
+    .exercise-desc { text-align:left; }
+    .exercise-desc li { margin: 2px 0; }
+    .exercise-desc ul { margin:0; padding-left:18px; }
+
+    /* Running animals */
+    .animal-lane { position:absolute; left:0; right:0; bottom:30px; height:40px; pointer-events:none; z-index:1; }
+    .animal-lane .ground { position:absolute; left:0; right:0; bottom:2px; border-bottom:2px dotted #bbf7d0; }
+    .runner { position:absolute; bottom:4px; font-size:28px; left:-60px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
+    .runner span { display:inline-block; animation-play-state: inherit; }
+    .runner .body { transform:scaleX(-1); animation: hop .5s ease-in-out infinite paused; }
+    .runner .trail { font-size:13px; vertical-align:top; opacity:0; animation: trailPop 1s ease-out infinite paused; }
+    .running .runner, .running .runner span { animation-play-state: running; }
+    .runner.r2 { animation-duration:7s; animation-delay:-3s; font-size:22px; }
+    .runner.r2 .body { animation-name: hopSpin; animation-duration: 1.6s; }
+    .runner.r3 { animation-duration:11s; animation-delay:-6s; font-size:25px; }
+    .runner.r3 .body { animation-name: wiggle; animation-duration: .6s; }
+    .runner.r4 { animation-duration:13s; animation-delay:-2s; bottom:150px; font-size:20px; }
+    .runner.r4 .body { animation-name: flutter; animation-duration: 1.2s; }
+    @keyframes runAcross { from { left:-60px; } to { left:calc(100% + 20px); } }
+    @keyframes hop { 0%,100%{ transform:scaleX(-1) translateY(0) scaleY(1);} 10%{transform:scaleX(-1) scaleY(.85);} 50%{ transform:scaleX(-1) translateY(-14px) scaleY(1.05);} }
+    @keyframes hopSpin { 0%,100%{ transform:scaleX(-1) translateY(0) rotate(0);} 40%{ transform:scaleX(-1) translateY(-22px) rotate(-180deg);} 60%{ transform:scaleX(-1) translateY(-22px) rotate(-360deg);} 80%{transform:scaleX(-1) translateY(0) rotate(-360deg);} }
+    @keyframes wiggle { 0%,100%{ transform:scaleX(-1) rotate(-10deg) translateY(0);} 50%{ transform:scaleX(-1) rotate(10deg) translateY(-6px);} }
+    @keyframes flutter { 0%,100%{ transform:translateY(0) scaleX(1);} 25%{transform:translateY(-12px) scaleX(.6);} 50%{transform:translateY(-4px) scaleX(1);} 75%{transform:translateY(-16px) scaleX(.6);} }
+    @keyframes trailPop { 0%{opacity:0; transform:translate(0,0) scale(.5);} 30%{opacity:1;} 100%{opacity:0; transform:translate(-18px,-20px) scale(1.2);} }
+    .flowers { position:absolute; bottom:-4px; left:0; right:0; font-size:12px; text-align:center; opacity:.8; letter-spacing:2px; }
+    /* Girl */
+    svg.girl-face .bob { animation: girlBob 3s ease-in-out infinite; transform-origin:100px 160px; }
+    @keyframes girlBob { 0%,100%{ transform:translateY(0) rotate(0);} 25%{transform:translateY(-3px) rotate(-1.5deg);} 75%{transform:translateY(-3px) rotate(1.5deg);} }
+    .running svg.girl-face .bob { animation-duration: 1.4s; }
+    svg.girl-face .eyes { animation: blink 4s infinite; transform-origin:100px 95px; }
+    @keyframes blink { 0%,92%,100%{ transform:scaleY(1);} 95%{ transform:scaleY(.1);} }
+    .anim-surprise .eyes { animation: none; }
+    svg.girl-face .hair-l { animation: hairSway 3s ease-in-out infinite; transform-origin:50px 90px; }
+    svg.girl-face .hair-r { animation: hairSway 3s ease-in-out infinite reverse; transform-origin:150px 90px; }
+    @keyframes hairSway { 0%,100%{ transform:rotate(0);} 50%{ transform:rotate(4deg);} }
+    svg.girl-face .ribbon-l, svg.girl-face .ribbon-r { animation: ribbonWig 1.5s ease-in-out infinite; }
+    svg.girl-face .ribbon-l { transform-origin:42px 72px; } svg.girl-face .ribbon-r { transform-origin:158px 72px; animation-delay:-.75s; }
+    @keyframes ribbonWig { 0%,100%{ transform:rotate(-8deg) scale(1);} 50%{ transform:rotate(8deg) scale(1.08);} }
+    svg.girl-face .sparkle { opacity:0; animation: sparkle 3s ease-in-out infinite; }
+    .sparkle.s2 { animation-delay:-1s; } .sparkle.s3 { animation-delay:-2s; }
+    @keyframes sparkle { 0%,100%{ opacity:0; transform:translateY(4px);} 50%{ opacity:1; transform:translateY(-4px);} }
+    .tap-pop svg.girl-face .bob { animation: girlJump .35s ease-out; }
+    @keyframes girlJump { 50%{ transform:translateY(-10px) scale(1.04);} }
+    .cloud { position:absolute; top:14px; font-size:22px; opacity:.6; animation: cloudMove 30s linear infinite; z-index:0; }
+    @keyframes cloudMove { from { left:-40px; } to { left:110%; } }
+    #svg-container { position:relative; z-index:2; }
+    .progress-strip { height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
+    .progress-strip div { height:100%; background:linear-gradient(90deg,#4ecdc4,#ff6b9d); width:0; transition:width .4s; }
+
+    /* Confetti */
+    .confetti { position:fixed; top:-20px; font-size:22px; z-index:250; pointer-events:none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+    .parade { font-size:2.2rem; white-space:nowrap; overflow:hidden; width:100%; margin:10px 0 16px; }
+    .parade span { display:inline-block; animation: paradeMove 4s linear infinite; }
+    @keyframes paradeMove { from { transform:translateX(100%);} to { transform:translateX(-100%);} }
+    .mini-toast { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%); background:#fff; border:3px solid #fde68a; border-radius:22px; padding:16px 24px; font-weight:bold; font-size:1.2rem; color:#b45309; z-index:240; box-shadow:0 10px 30px rgba(0,0,0,.15); animation: popIn .4s cubic-bezier(0.34,1.56,0.64,1); text-align:center; }
+
+    /* Eye patch & points */
+    .eye-row { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+    .eye-btn { padding:10px 12px; border-radius:14px; border:2px solid #e2e8f0; background:#fff; font-weight:bold; font-size:0.85rem; cursor:pointer; color:var(--text-sub); }
+    .eye-btn.active { border-color:#a78bfa; background:#f5f3ff; color:#6d28d9; }
+    .points-big { text-align:center; font-size:2.6rem; font-weight:bold; color:#d97706; margin:4px 0; }
+    .rule-list { font-size:0.82rem; color:var(--text-sub); line-height:1.7; background:#f8fafc; border-radius:14px; padding:10px 14px; }
+    .reward-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid #f1f5f9; }
+    .reward-item .nm { font-weight:bold; }
+    .reward-item button { padding:8px 12px; border:none; border-radius:12px; font-weight:bold; background:#fbbf24; color:#fff; cursor:pointer; }
+    .reward-item button:disabled { background:#e2e8f0; color:#94a3b8; }
+    .reward-item .del { background:none; color:#cbd5e1; padding:4px; }
+    .text-input { padding:8px; border:2px solid #cbd5e1; border-radius:12px; font-size:0.9rem; width:100%; }
+    textarea.text-input { height:80px; font-size:0.75rem; }
+    .section-title { font-size:1rem; margin:0 0 10px; color:var(--text-main); }
+    .small-note { font-size:0.75rem; color:var(--text-sub); margin:6px 0; line-height:1.5; }
+    .log-line { font-size:0.8rem; color:var(--text-sub); padding:3px 0; }
+    .anim-tick .tick-smile { animation: tickA 1.6s steps(1) infinite; }
+    .anim-tick .tock-o { animation: tickA 1.6s steps(1) infinite reverse; animation-delay: -.8s; }
+    @keyframes tickA { 0% { opacity:1; } 50% { opacity:0; } }
+    .anim-scream .scream-open { animation: screamOpen 4s ease-in-out infinite; transform-origin:100px 134px; }
+    .anim-scream .scream-closed { animation: screamOpen 4s ease-in-out infinite reverse; }
+    @keyframes screamOpen { 0%,15%,100% { opacity:0; transform:scaleY(.3);} 45%,70% { opacity:1; transform:scaleY(1);} }
+    .anim-headshake .head { animation: headShake 2.4s ease-in-out infinite; transform-origin:100px 150px; }
+    @keyframes headShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-6deg)} 75%{transform:rotate(6deg)} }
+    .illustration-stage { height:285px; align-items:flex-start; padding-top:6px; }
+    .animal-lane { bottom:30px; }
+    .tap-hint { white-space:nowrap; z-index:3; }
+    .tap-toast-back { position:fixed; inset:0; z-index:240; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.35); cursor:pointer; }
+    .tap-toast { position:static; transform:none; font-size:1.4rem; padding:22px 30px; }
+    .tap-close { font-size:.8rem; color:var(--text-sub); margin-top:10px; animation: blinkTxt 1.2s infinite; }
+    @keyframes blinkTxt { 50% { opacity:.3; } }
+    .celebration-overlay { cursor:pointer; }
+    .herd { position:absolute; inset:0; z-index:1; pointer-events:none; }
+    .illustration-stage:has(.herd) .guide-bubble { opacity:0; }
+    .eye-stage { overflow:hidden; }
+    .eye-stage .herd ~ .eye-girl, .eye-girl { z-index:2; }
+    .herd .giant { will-change:left; }
+    .giant { position:absolute; left:100%; line-height:1; animation: stampede 2.6s linear forwards; }
+    .giant > span { display:inline-block; transform:scaleX(-1); animation: gallop .3s ease-in-out infinite; }
+    @keyframes stampede { from { left:110%; } to { left:-170px; } }
+    @keyframes gallop { 0%,100%{ transform:scaleX(-1) translateY(0) rotate(-3deg);} 50%{ transform:scaleX(-1) translateY(-18px) rotate(3deg);} }
+    .dust { position:absolute; bottom:20px; left:100%; font-size:36px; opacity:.8; animation: stampede 2.6s linear forwards, dustFade 2.6s linear forwards; }
+    @keyframes dustFade { 60% { opacity:.8; } 100% { opacity:0; } }
+    .herd-label { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:1000; background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#60a5fa,#a78bfa); color:#fff; font-weight:bold; padding:6px 14px; border-radius:999px; white-space:nowrap; text-align:center; font-size:.9rem; text-shadow:0 1px 2px rgba(0,0,0,.3); animation: popIn .5s cubic-bezier(0.34,1.56,0.64,1); }
+    .herd-rainbow .giant { filter: hue-rotate(0deg) saturate(1.6); animation-name: stampede, rainbowHue; animation-duration: 2.6s, 1s; animation-iteration-count: 1, infinite; }
+    @keyframes rainbowHue { to { filter: hue-rotate(360deg) saturate(1.6); } }
+    .herd-gold .giant { filter: sepia(1) saturate(4) brightness(1.15) drop-shadow(0 0 12px #facc15); }
+    .herd-silhouette .giant { filter: brightness(0) drop-shadow(0 0 0 #000) opacity(.75); }
+    .herd-neon .giant { filter: drop-shadow(0 0 6px #f0f) drop-shadow(0 0 14px #0ff) saturate(2); }
+    .herd-pastel .giant { filter: saturate(.5) brightness(1.25) drop-shadow(4px 6px 0 rgba(244,114,182,.5)); }
+    .rumble { animation: rumble .12s linear infinite; }
+    @keyframes rumble { 0%,100%{ transform:translate(0,0);} 25%{transform:translate(-2px,1px);} 75%{transform:translate(2px,-1px);} }
+    .book-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .book-cell { background:#fff7ed; border:1.5px solid #fde68a; border-radius:12px; text-align:center; font-size:1.6rem; padding:4px 0; }
+    .book-cell small { display:block; font-size:.55rem; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .book-cell.unknown { background:#f1f5f9; border-color:#e2e8f0; color:#cbd5e1; font-weight:bold; }
+    .eye-stage { height:250px; cursor:default; align-items:flex-end; }
+    .eye-girl { position:relative; z-index:2; width:170px; margin-bottom:28px; }
+    .eye-watch { font-size:2.6rem; font-weight:bold; color:#6d28d9; font-variant-numeric:tabular-nums; margin:8px 0 2px; }
+    .grow-svg { width:100%; height:auto; display:block; }
+    .grow-stage { width:240px; max-width:100%; margin:8px auto; border-radius:22px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.08); }
+    .grow-name-row { display:flex; justify-content:center; align-items:center; gap:4px; }
+    .grow-name { font-size:1.3rem; font-weight:bold; color:var(--primary-dark); }
+    #grow-bar { height:100%; background:linear-gradient(90deg,#86efac,#f472b6); width:0; transition:width .4s; }
+    .album-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .album-cell { border-radius:12px; overflow:hidden; background:#fff7ed; border:1.5px solid #fde68a; text-align:center; cursor:pointer; }
+    .album-cell small { display:block; font-size:.6rem; color:var(--text-sub); padding:2px 0; }
+    .album-cell.locked { background:#f1f5f9; border-color:#e2e8f0; cursor:default; }
+    .album-cell.locked span { display:block; font-size:1.4rem; color:#cbd5e1; font-weight:bold; padding:14px 0 6px; }
+    .grow-svg .g-bob { animation: girlBob 3s ease-in-out infinite; transform-origin:100px 230px; }
+    .grow-svg .g-eyes { animation: blink 4s infinite; transform-origin:100px 74px; }
+    .grow-svg .g-pet { animation: wiggle .9s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+    .grow-svg .sparkle { opacity:0; animation: sparkle 3s ease-in-out infinite; }
+    .lvup-svg { width:150px; margin:0 auto 8px; border-radius:16px; overflow:hidden; }
+    .tab-btn { font-size:0.78rem; padding:10px 2px; }
+    .vol-row { display:flex; align-items:center; gap:8px; margin:10px 0 6px; }
+    .vol-row input[type=range] { flex:1; accent-color:#ff6b9d; }
+    .vol-row b { width:32px; text-align:right; color:#e84e82; }
+    .pt-summary { margin-top:10px; background:#fffbeb; border:2px solid #fde68a; border-radius:16px; padding:10px; }
+    .pt-total { font-size:1.1rem; color:#b45309; font-weight:bold; }
+    .pt-total b { font-size:1.8rem; }
+    .pt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:.75rem; color:var(--text-sub); }
+    .pt-grid span { display:block; } .pt-grid b { font-size:1.05rem; color:#b45309; }
+    body.dancing svg.girl-face .bob, body.dancing .grow-svg .g-bob { animation: none !important; }
+    .dance-note { position:absolute; bottom:60px; font-size:22px; z-index:4; pointer-events:none; animation: noteUp 1.4s ease-out forwards; }
+    @keyframes noteUp { 0%{ opacity:0; transform:translateY(0) scale(.6) rotate(-10deg);} 20%{opacity:1;} 100%{ opacity:0; transform:translateY(-110px) scale(1.2) rotate(15deg);} }
+    .grow-stage { position:relative; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="title-area">
+        <h1>🎀 お口トレーニング</h1>
+        <p><span id="today-summary">きょうのスタンプ: 0 / 3</span><span class="pt-chip" id="header-points">⭐ 0pt</span></p>
+      </div>
+      <div style="display:flex;gap:6px;"><button class="settings-btn" id="music-btn" type="button">🎵 OFF</button><button class="settings-btn" id="open-settings-btn" type="button">⚙️</button></div>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tab-train" type="button">✨ お口トレ</button>
+      <button class="tab-btn" id="tab-eye" type="button">🧸 お目トレ</button>
+      <button class="tab-btn" id="tab-cal" type="button">📅 きろく</button>
+      <button class="tab-btn" id="tab-reward" type="button">🌱 そだてる</button>
+    </div>
+
+    <!-- TRAINING VIEW -->
+    <main id="view-train">
+      <div class="card">
+        <div class="posture-tip">🪑 <b>はじめに正しい姿勢！</b> 足をゆかにつける・手を太ももにおく・胸をはる・肩を下げる・背すじをのばす</div>
+        <div class="session-bar">
+          <button class="session-pill selected" data-session="0" type="button"><span class="stamp-icon">🌸</span>あさ</button>
+          <button class="session-pill" data-session="1" type="button"><span class="stamp-icon">⭐</span>ひる</button>
+          <button class="session-pill" data-session="2" type="button"><span class="stamp-icon">💖</span>よる</button>
+        </div>
+
+        <div class="menu-dots" id="menu-dots"></div>
+        <div class="progress-strip"><div id="progress-fill"></div></div>
+
+        <div class="exercise-header">
+          <span class="step-badge" id="step-badge">メニュー 1 / 7</span>
+          <h2 class="exercise-title" id="exercise-title"></h2>
+          <div class="exercise-desc" id="exercise-desc"></div>
+          <a class="video-link" id="video-link" href="#" target="_blank" rel="noopener">▶ 先生の動画でかくにん</a>
+        </div>
+
+        <div class="illustration-stage" id="illustration-stage">
+          <div class="cloud">☁️</div>
+          <div class="cloud" style="animation-delay:-15s; top:40px;">☁️</div>
+          <div class="guide-bubble" id="guide-bubble"></div>
+          <div id="svg-container"></div>
+          <div class="animal-lane" id="animal-lane"></div>
+          <div class="tap-hint" id="tap-hint">⏱️ スタートをおしてね</div>
+        </div>
+
+        <div class="control-box">
+          <div id="timer-ui">
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#f1f5f9" stroke-width="10" />
+                <circle id="timer-progress" cx="60" cy="60" r="52" fill="none" stroke="#ff6b9d" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0" />
+              </svg>
+              <div class="timer-number">
+                <span class="big-val" id="timer-val">60</span>
+                <span class="unit-lbl">のこり</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="action-btn" id="timer-toggle-btn" type="button">▶ スタート</button>
+              <button class="sub-btn" id="timer-reset-btn" type="button">リセット</button>
+            </div>
+          </div>
+
+          <div id="counter-ui" class="hidden">
+            <div class="counter-display">
+              <div class="counter-fraction">
+                <strong id="count-current">0</strong> <span>/ <span id="count-target">10</span> かい</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="action-btn secondary" id="count-tap-btn" type="button">👆 できた！（+1）</button>
+              <button class="sub-btn" id="count-reset-btn" type="button">0にもどす</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button class="nav-arrow" id="prev-menu-btn" type="button">◀ まえへ</button>
+          <button class="nav-arrow" id="skip-complete-btn" type="button" style="color:#059669;">完了にする ✓</button>
+          <button class="nav-arrow" id="next-menu-btn" type="button">つぎへ ▶</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- CALENDAR VIEW -->
+    <section id="view-cal" class="hidden">
+      <div class="card">
+        <div class="cal-header">
+          <button class="cal-nav-btn" id="cal-prev-btn" type="button">◀</button>
+          <h2 id="cal-month-title"></h2>
+          <button class="cal-nav-btn" id="cal-next-btn" type="button">▶</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-weekday sun">日</div><div class="cal-weekday">月</div><div class="cal-weekday">火</div>
+          <div class="cal-weekday">水</div><div class="cal-weekday">木</div><div class="cal-weekday">金</div>
+          <div class="cal-weekday sat">土</div>
+        </div>
+        <div class="cal-grid" id="cal-days" style="margin-top:6px;"></div>
+        <p class="small-note">🌸⭐💖＝お口トレ ／ 🧸＝アイパッチ（1h＝1時間以上） ／ 👑＝お口トレ3回</p>
+
+        <div class="day-detail-box">
+          <p class="day-detail-title" id="selected-date-label"></p>
+          <p class="small-note" style="margin-top:-4px;">タップでスタンプのON/OFFを切り替えられます</p>
+          <div class="manual-stamp-row">
+            <button class="manual-stamp-btn" id="manual-btn-0" type="button">🌸 あさ</button>
+            <button class="manual-stamp-btn" id="manual-btn-1" type="button">⭐ ひる</button>
+            <button class="manual-stamp-btn" id="manual-btn-2" type="button">💖 よる</button>
+          </div>
+          <div class="eye-row">
+            <span style="font-weight:bold;color:#6d28d9;">🧸 アイパッチ</span>
+            <input class="setting-input" id="eye-min" type="number" min="0" max="1440" placeholder="0" style="width:80px;" />
+            <span class="small-note">分</span>
+            <span class="small-note" id="eye-pt-label" style="color:#b45309;font-weight:bold;"></span>
+          </div>
+          <div class="eye-row">
+            <button class="eye-btn" data-add="10" type="button">+10分</button>
+            <button class="eye-btn" data-add="30" type="button">+30分</button>
+            <button class="eye-btn" data-add="60" type="button">+1時間</button>
+            <button class="eye-btn" id="eye-clear" type="button">0にする</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">📤 きろくを共有する</h3>
+        <p class="small-note">「共有コードを送る」でLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
+        <div class="btn-row" style="flex-wrap:wrap;">
+          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る</button>
+          <button class="sub-btn" id="share-text-btn" type="button">📝 今月のまとめ</button>
+        </div>
+        <textarea class="text-input" id="import-area" placeholder="ここに共有コードをはりつけ" style="margin-top:12px;"></textarea>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="sub-btn" id="import-btn" type="button">📥 取りこむ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EYE VIEW -->
+    <section id="view-eye" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h3 class="section-title">🧸 お目トレ（アイパッチ）</h3>
+        <div class="illustration-stage eye-stage" id="eye-stage">
+          <div class="cloud">☁️</div><div class="cloud" style="animation-delay:-15s; top:40px;">☁️</div>
+          <div id="eye-girl" class="eye-girl"></div>
+          <div class="animal-lane"><div class="ground"></div>
+            <div class="runner r1"><span class="body">🐰</span><span class="trail">🎵</span></div>
+            <div class="runner r2"><span class="body">🐻</span><span class="trail">💖</span></div>
+            <div class="runner r3"><span class="body">🐥</span><span class="trail">⭐</span></div>
+            <div class="runner r4 flyer"><span class="body">🦋</span></div></div>
+        </div>
+        <div class="eye-watch" id="eye-watch">0:00:00</div>
+        <p class="small-note" id="eye-today" style="font-weight:bold;color:#6d28d9;font-size:.9rem;"></p>
+        <p class="small-note" id="eye-next" style="color:#b45309;font-weight:bold;"></p>
+        <div class="btn-row">
+          <button class="action-btn" id="eye-start-btn" type="button">▶ スタート</button>
+          <button class="sub-btn" id="eye-stop-btn" type="button">⏹ おわり・きろく</button>
+        </div>
+        <p class="small-note">アプリを閉じても時間は進みます。「おわり」でカレンダーにきろくされます（あとから直すときはカレンダーで）。</p>
+      </div>
+    </section>
+
+    <!-- GROW VIEW -->
+    <section id="view-reward" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="grow-name-row"><span id="grow-name" class="grow-name"></span><span class="pt-chip" id="grow-lv"></span></div>
+        <div id="grow-stage" class="grow-stage"></div>
+        <p class="small-note" id="grow-title" style="font-weight:bold;"></p>
+        <div class="progress-strip"><div id="grow-bar"></div></div>
+        <p class="small-note" id="grow-next"></p>
+        <div class="pt-summary" id="pt-summary"></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+          <span class="small-note" style="white-space:nowrap;">おなまえ</span>
+          <input class="text-input" id="child-name-input" placeholder="なまえをいれてね" maxlength="12" />
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">⭐ ポイントのもらいかた</h3>
+        <div class="rule-list">
+          🌸 お口トレ1回クリア：<b id="rule-stamp">10</b>pt<br>
+          👑 1日3回ぜんぶ：ボーナス <b id="rule-crown">10</b>pt<br>
+          🧸 アイパッチ：10分で<b id="rule-e10"></b>pt ／ 30分で+<b id="rule-e30"></b>pt ／ 1時間で+<b id="rule-e60"></b>pt ／ そのあと30分ごとに+<b id="rule-es"></b>pt（3時間＝<b id="rule-emax"></b>ptまで）
+        </div>
+        <p class="small-note">ポイントがたまると女の子がそだちます（ぜんぶで300パターン）。</p>
+      </div>
+      <div class="card">
+        <h3 class="section-title">📸 そだちアルバム</h3>
+        <div class="album-grid" id="grow-album"></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">🔍 ひみつ図鑑 <span id="secret-count" class="pt-chip"></span></h3>
+        <p class="small-note">トレーニング中に、ときどき大きな動物のむれが走っていくよ。見つけた動物がここにのります（ぜんぶで80しゅるい）。</p>
+        <div class="book-grid" id="secret-book"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <h2>⚙️ 回数・秒数せってい</h2>
+      <p class="small-note" style="margin:0 0 12px;">先生から教えてもらった回数に合わせて変えられます（時間は「秒」で入力）。</p>
+      <div id="settings-list"></div>
+      <h3 class="section-title" style="margin-top:16px;">ポイント設定</h3>
+      <div class="setting-item"><span class="setting-label">お口トレ1回</span><div class="setting-input-wrap"><input class="setting-input" id="pt-stamp" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">3回ボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-crown" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">アイパッチ 10分</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e10" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 30分</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e30" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 1時間</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e60" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 以降30分ごと</span><div class="setting-input-wrap"><input class="setting-input" id="pt-es" type="number" min="0"/>pt</div></div>
+      <div class="btn-row" style="margin-top:18px;">
+        <button class="sub-btn" id="reset-defaults-btn" type="button">初期値にもどす</button>
+        <button class="action-btn" id="save-settings-btn" type="button">ほぞんする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MUSIC MODAL -->
+  <div class="modal-backdrop" id="music-modal">
+    <div class="modal-card">
+      <h2>🎵 音楽せってい</h2>
+      <h3 class="section-title" style="margin-top:12px;">いつ流す？</h3>
+      <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr;">
+        <button class="manual-stamp-btn" data-mmode="off" type="button">🔇 OFF</button>
+        <button class="manual-stamp-btn" data-mmode="always" type="button">🎵 いつも</button>
+        <button class="manual-stamp-btn" data-mmode="train" type="button">💪 トレーニング画面</button>
+        <button class="manual-stamp-btn" data-mmode="active" type="button">⏱️ メニュー中だけ</button>
+      </div>
+      <p class="small-note">💪 トレーニング画面：お口トレ・お目トレの画面を開いている間ずっと<br>⏱️ メニュー中だけ：タイマーやお目トレのストップウォッチが動いている間／回数メニューはタップしてから6秒間だけ。止まると一時停止して、次は続きから流れます。</p>
+      <h3 class="section-title" style="margin-top:12px;">どの曲？</h3>
+      <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr;">
+        <button class="manual-stamp-btn" data-msrc="random" type="button">🎲 ランダム（30曲）</button>
+        <button class="manual-stamp-btn" data-msrc="file" type="button">📁 音楽ファイル</button>
+      </div>
+      <div id="music-file-box" style="margin-top:10px;">
+        <p class="small-note">mp3などをえらんでください（いくつでもOK・ランダムにじゅんばんで流れます）。この端末に保存されます。</p>
+        <input type="file" id="music-file-input" accept="audio/*" multiple class="text-input" />
+        <div class="vol-row">
+          <span>🔈</span>
+          <input type="range" id="music-vol" min="0" max="100" step="5" />
+          <span>🔊</span>
+          <b id="music-vol-label">50</b>
+        </div>
+        <div class="manual-stamp-row" style="grid-template-columns:repeat(4,1fr);">
+          <button class="manual-stamp-btn" data-vol="15" type="button">ちいさめ</button>
+          <button class="manual-stamp-btn" data-vol="35" type="button">ふつう</button>
+          <button class="manual-stamp-btn" data-vol="60" type="button">おおきめ</button>
+          <button class="manual-stamp-btn" data-vol="100" type="button">さいだい</button>
+        </div>
+        <div id="music-file-list" style="margin-top:6px;"></div>
+      </div>
+      <p class="small-note" id="now-playing" style="text-align:center;font-weight:bold;color:#e84e82;"></p>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="sub-btn" id="music-next-btn" type="button">⏭ 曲をかえる</button>
+        <button class="action-btn" id="music-close-btn" type="button">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CELEBRATION OVERLAY -->
+  <div class="celebration-overlay" id="celebration-overlay">
+    <div class="big-stamp" id="celebration-icon">🌸</div>
+    <h2 style="color:var(--primary-dark); font-size:1.6rem; margin:0 0 8px;">ぜんぶクリア！すごい！</h2>
+    <p id="celebration-text" style="color:var(--text-main); font-size:1rem; margin:0 0 4px;"></p>
+    <div class="parade"><span>🐰🐶🐱🧸🐼🦊🐨🐧🐥🦄</span></div>
+    <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
+  </div>
+  <script>
+    const DEFAULT_EXERCISES = [
+      { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
+        video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
+        points:['口を大きく開けて、舌の先をスポットにつけて上唇にふれる','口を大きく開けたまま、鼻で呼吸するのを忘れない'] },
+      { id:'ticktock', name:'ティックトック', mode:'counter', target:30, guide:'「ティック」「トック」！',
+        video:'https://youtu.be/obkGEQl4cnM', animals:['🐴','🦓','🐎'],
+        points:['舌を上あごにつけて横に笑って、上あごから離して「ティック」','舌を上あごで吸い上げて唇を前に出してO字型にし「トック」','いつも鼻で呼吸するのを忘れずに'] },
+      { id:'breath', name:'腹式呼吸', mode:'timer', target:120, guide:'おなかでゆっくり呼吸♪',
+        video:'https://youtu.be/jY2hHZkzECQ', animals:['🐢','🐌','🐨'],
+        points:['床に足をつけてまっすぐ座る','舌を上あごにつけ、唇は閉じたまま','片手を胸、もう片手をあばら骨のあたりに置き、肩ではなくおなかでゆっくり呼吸'] },
+      { id:'nosepinch', name:'鼻づまり解消', mode:'counter', target:3, guide:'鼻をつまんで頭を左右に',
+        video:'https://youtu.be/6zbyI7ukudA', animals:['🐧','🦭','🐳'],
+        points:['唇を閉じて、鼻から浅く呼吸する','鼻をつまんで息を止め、頭を左右に動かす','息をしたくなったら指を外し、唇を閉じたまま鼻からそっと呼吸','長く止めるのが目的ではなく、唇を閉じたままにするのが大事'] },
+      { id:'lippop', name:'リップポップ', mode:'counter', target:40, guide:'まきこんで2秒…「ポン！」',
+        video:'https://youtu.be/RJl66sUTrZ0', animals:['🐸','🐇','🦘'],
+        points:['唇を内側にまきこんで2秒キープし、O字型に唇を開く','「ポン」と音が鳴るように'] },
+      { id:'surprise', name:'サプライズフェイススクリーマー', mode:'timer', target:60, guide:'目を上に！口をゆっくり開け閉め',
+        video:'https://youtu.be/ubi7Ndi72ms', animals:['🦒','🦩','🦚'],
+        points:['唇を内側へまきこんで目を上に上げ、口をゆっくり開け閉めする','鼻で呼吸するのを忘れずに'] },
+      { id:'munchy', name:'マンチーもぐもぐ', mode:'timer', target:300, guide:'マンチーをもぐもぐ！',
+        video:'https://youtu.be/aodXF_f061Q', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
+        points:['マンチーをお口の中に入れて、もぐもぐかむ'] }
+    ];
+    const DEFAULT_POINTS = { stamp:10, crown:10, e10:10, e30:15, e60:15, es:15 };
+    const POINT_KEYS = Object.keys(DEFAULT_POINTS);
+    const DEFAULT_REWARDS = [
+      { name:'シール1まい', cost:30 }, { name:'すきなおやつ', cost:60 },
+      { name:'こうえんであそぶ', cost:100 }, { name:'おもちゃ', cost:300 }
+    ];
+    const SESSION_STAMPS = ['🌸','⭐','💖'];
+    const SESSION_NAMES = ['あさ','ひる','よる'];
+
+    function load(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
+    }
+    function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    const clone = o => JSON.parse(JSON.stringify(o));
+
+    // exercises: keep user's targets per id, but use new definitions
+    let savedTargets = load('mft_targets_v6', {});
+    let exercises = DEFAULT_EXERCISES.map(ex => ({ ...ex, target: savedTargets[ex.id] || ex.target }));
+    let stampRecords = load('mft_stamps_v1', {});
+    let eyeRecords = load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
+    let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v1', {}) };
+    // v10：アイパッチの点数を半分に（前に保存した設定も1回だけ半分にする）
+    if (!load('mft_eyehalf_v1', false)) {
+      const saved = load('mft_pointcfg_v1', null);
+      if (saved) { ['e10','e30','e60','es'].forEach(k => { if (saved[k] != null) pointCfg[k] = Math.round(saved[k] / 2); }); store('mft_pointcfg_v1', pointCfg); }
+      store('mft_eyehalf_v1', true);
+    }
+    let rewards = load('mft_rewards_v1', null) || clone(DEFAULT_REWARDS);
+    let redeemLog = load('mft_redeem_v1', []);     // [{ id, date, name, cost }]
+
+    let currentSession = guessSession();
+    let currentMenuIdx = 0;
+    let completedMenus = new Set();
+    let timerInterval = null, timerRunning = false;
+    let timeLeft = exercises[0].target;
+    let currentCount = 0;
+
+    const todayObj = new Date();
+    let viewYear = todayObj.getFullYear(), viewMonth = todayObj.getMonth();
+    let selectedDateStr = formatDate(todayObj);
+
+    function guessSession() { const h = new Date().getHours(); return h < 11 ? 0 : h < 16 ? 1 : 2; }
+    function formatDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    const todayStr = () => formatDate(new Date());
+    function getDayStamps(dateStr) {
+      return stampRecords[dateStr] || [false, false, false];
+    }
+    function setDayStamp(dateStr, idx, val) {
+      const s = [...getDayStamps(dateStr)]; s[idx] = val; stampRecords[dateStr] = s;
+      store('mft_stamps_v1', stampRecords); refreshAll();
+    }
+    function fmtTime(sec) {
+      if (sec < 60) return String(sec);
+      return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    }
+
+    // --- Points ---
+    function earnedPoints() {
+      let total = 0;
+      Object.values(stampRecords).forEach(s => {
+        const n = s.filter(Boolean).length;
+        total += n * pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
+      });
+      Object.values(eyeRecords).forEach(e => { total += eyePoints(eyeMin(e)); });
+      return total;
+    }
+    function eyeMin(e) { if (!e) return 0; return e.min || (e.done ? 10 : 0); }
+    const EYE_MAX_MIN = 180; // ポイントは3時間まで（時間の記録はそれ以上もOK）
+    function eyePoints(m) {
+      m = Math.min(m, EYE_MAX_MIN);
+      let p = 0;
+      if (m >= 10) p += pointCfg.e10;
+      if (m >= 30) p += pointCfg.e30;
+      if (m >= 60) p += pointCfg.e60;
+      if (m >= 90) p += Math.floor((m - 60) / 30) * pointCfg.es;
+      return p;
+    }
+    // ポイントのうちわけ（date を渡すとその日だけ）
+    function pointBreakdown(date) {
+      let mouth = 0, eye = 0;
+      Object.entries(stampRecords).forEach(([d, st]) => {
+        if (date && d !== date) return;
+        const n = st.filter(Boolean).length; mouth += n * pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
+      });
+      Object.entries(eyeRecords).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
+      return { mouth, eye, total: mouth + eye };
+    }
+    function currentPoints() { return earnedPoints() - redeemLog.reduce((a, r) => a + r.cost, 0); }
+
+    // --- Sound ---
+    let audioCtx = null;
+    function playTone(freq = 523.25, duration = 0.14, type = 'sine', delay = 0) {
+      try {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; audioCtx = new C(); }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+    function playChime() { playTone(523.25,.18,'triangle',0); playTone(659.25,.18,'triangle',.12); playTone(783.99,.32,'triangle',.24); }
+    function playFanfare() {
+      // パッパッパ パーン！（オリジナルのファンファーレ）
+      const seq = [[392,.12,0],[392,.12,.15],[392,.12,.3],[523,.5,.45],[440,.15,.98],[523,.15,1.15],[659,.15,1.32],[784,.9,1.5]];
+      seq.forEach(([f,d,t]) => { playTone(f,d+.08,'square',t); playTone(f*2,d,'triangle',t); playTone(f/2,d+.1,'sawtooth',t); });
+      [523,659,784].forEach(f => playTone(f,1.1,'triangle',1.5));
+      setTimeout(() => speak('やったね！クリア！'), 2300);
+    }
+    function speak(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ja-JP'; u.pitch = 1.6; u.rate = 1.05; u.volume = 1;
+        const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ja'));
+        if (v) u.voice = v;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function playCheer() {
+      [659,784,659,784,1047].forEach((f,i) => playTone(f,.12,'triangle',i*.1));
+      setTimeout(() => speak('がんばれー！'), 450);
+    }
+
+    // --- BGM ---
+    // musicCfg.mode: 'off' | 'always' | 'train'（トレーニング画面のときだけ）
+    // musicCfg.src : 'random'（アプリ内の曲をランダム）| 'file'（えらんだ音楽ファイル）
+    let musicCfg = { mode:'off', src:'random', ...load('mft_music_v2', {}) };
+    if (load('mft_music_v1', false) === true && !localStorage.getItem('mft_music_v2')) musicCfg.mode = 'always';
+    const HAND_SONGS = [
+      { name:'オルゴール', beat:.32, wave:'triangle', mel:[[0,1],[4,1],[7,1],[4,1],[5,1],[9,1],[7,2],[4,1],[2,1],[0,1],[2,1],[4,1],[7,1],[4,2],[0,1],[4,1],[7,1],[12,1],[9,1],[7,1],[5,2],[4,1],[5,1],[7,1],[2,1],[0,2],[null,2]], bass:[0,0,5,5,9,9,7,7] },
+      { name:'おさんぽ', beat:.26, wave:'square', mel:[[7,1],[7,1],[9,1],[7,1],[12,2],[11,2],[7,1],[7,1],[9,1],[7,1],[14,2],[12,2],[7,1],[19,1],[16,1],[12,1],[11,1],[9,2],[null,1],[17,1],[16,1],[12,1],[14,1],[12,3],[null,1]], bass:[0,7,0,7,5,0,7,0] },
+      { name:'ぴょんぴょん', beat:.22, wave:'triangle', mel:[[0,1],[null,1],[4,1],[7,1],[12,1],[null,1],[7,1],[4,1],[5,1],[null,1],[9,1],[12,1],[14,2],[12,2],[11,1],[null,1],[7,1],[11,1],[14,1],[12,1],[11,1],[9,1],[7,4]], bass:[0,0,5,5,7,7,0,0] },
+      { name:'ゆったり', beat:.42, wave:'sine', mel:[[4,2],[2,1],[0,1],[2,2],[4,2],[7,3],[4,1],[2,4],[0,2],[2,1],[4,1],[7,2],[9,2],[7,3],[4,1],[0,4]], bass:[0,0,9,9,5,5,7,7] }
+    ];
+
+    // 自動作曲：曲ごとに決まった「たね」から毎回同じメロディを作る
+    function makeRng(seed) { let x = seed * 9973 + 12345; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+    const SCALES = {
+      major: [0,2,4,5,7,9,11,12,14,16],
+      penta: [0,2,4,7,9,12,14,16,19,21],
+      lydian: [0,2,4,6,7,9,11,12,14,16],
+      mixo:  [0,2,4,5,7,9,10,12,14,16]
+    };
+    const PROGS = [[0,5,3,4],[0,3,4,0],[0,4,5,3],[5,3,0,4],[0,0,3,4],[0,5,1,4],[3,4,0,0],[0,3,5,4]];
+    const CHORD_ROOT = [0,2,4,5,7,9,11]; // 度数→半音
+    const RHYTHMS = [[1,1,1,1],[2,1,1],[1,1,2],[2,2],[1,2,1],[1,1,1,1],[3,1],[1,1,1,1]];
+    const GEN_SONGS = [
+      ['きらきらおほしさま','major',.30,'triangle'],['ぴよぴよマーチ','major',.22,'square'],['ふわふわくも','penta',.40,'sine'],
+      ['うさぎのダンス','penta',.24,'triangle'],['あめあがり','major',.34,'triangle'],['にじのはし','lydian',.30,'sine'],
+      ['おはなばたけ','penta',.28,'triangle'],['ねこのおひるね','major',.42,'sine'],['くまさんワルツ','major',.30,'triangle'],
+      ['しゃぼんだま','lydian',.26,'sine'],['どんぐりころり','penta',.22,'square'],['ペンギンのおさんぽ','mixo',.26,'square'],
+      ['ゆきだるま','major',.36,'triangle'],['いちごケーキ','penta',.28,'triangle'],['おつきさま','lydian',.40,'sine'],
+      ['かえるのジャンプ','mixo',.20,'square'],['ひよこのうた','penta',.24,'triangle'],['キャンディポップ','major',.22,'square'],
+      ['うみのいるか','lydian',.32,'sine'],['もりのこみち','penta',.34,'triangle'],['ぱんだのおやつ','major',.28,'triangle'],
+      ['ほしぞらオルゴール','major',.38,'sine'],['リスのかくれんぼ','mixo',.24,'triangle'],['たんぽぽのわたげ','penta',.36,'sine'],
+      ['ぴかぴかおひさま','major',.24,'square'],['ゆめのおしろ','lydian',.34,'triangle']
+    ];
+    function composeSong([name, scaleName, beat, wave], seed) {
+      const rnd = makeRng(seed + 7), sc = SCALES[scaleName];
+      const prog = PROGS[Math.floor(rnd() * PROGS.length)];
+      const key = Math.floor(rnd() * 5) - 2;
+      const motif = [];
+      // 1小節(4拍)のモチーフを2つ作って AABA' 形式に
+      const mkBar = (chordDeg) => {
+        const rh = RHYTHMS[Math.floor(rnd() * RHYTHMS.length)];
+        const root = sc.indexOf(CHORD_ROOT[chordDeg]) >= 0 ? sc.indexOf(CHORD_ROOT[chordDeg]) : chordDeg;
+        let pos = Math.min(sc.length - 1, root + [0,2,4][Math.floor(rnd() * 3)]);
+        return rh.map((len, k) => {
+          if (k > 0) pos = Math.max(0, Math.min(sc.length - 1, pos + [-2,-1,1,2,0][Math.floor(rnd() * 5)]));
+          return [rnd() < 0.07 && k > 0 ? null : sc[pos] + key, len];
+        });
+      };
+      const A = prog.map(mkBar), B = prog.map(mkBar);
+      const end = mkBar(0); end[end.length - 1][0] = sc[0] + key;
+      const mel = [...A.flat(), ...A.flat(), ...B.flat(), ...A.slice(0,3).flat(), ...end];
+      const bass = prog.flatMap(d => [CHORD_ROOT[d] + key, CHORD_ROOT[d] + key + 7]).concat(prog.flatMap(d => [CHORD_ROOT[d] + key, CHORD_ROOT[d] + key + 7]));
+      return { name, beat, wave, mel, bass };
+    }
+    const SONGS = HAND_SONGS.concat(GEN_SONGS.map((g, i) => composeSong(g, i + 1)));
+    let bgmTimer = null, bgmPlaying = false, audioEl = null, fileList = [], fileIdx = 0;
+    function noteFreq(n, base = 523.25) { return base * Math.pow(2, n / 12); }
+    function bgmNote(freq, dur, vol, type) {
+      try {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; audioCtx = new C(); }
+        const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + .05);
+      } catch (e) {}
+    }
+    function playSynthSong() {
+      let k; do { k = Math.floor(Math.random() * SONGS.length); } while (SONGS.length > 1 && k === window._lastSong);
+      window._lastSong = k; const song = SONGS[k];
+      document.getElementById('now-playing').textContent = `♪ ${song.name}（${k+1}/${SONGS.length}）`;
+      let i = 0, beatCount = 0, loops = 0;
+      const vol = song.wave === 'square' ? 0.025 : 0.05;
+      const tick = () => {
+        if (!bgmPlaying) return;
+        if (bgmPaused) { bgmTimer = setTimeout(tick, 150); return; }
+        const [n, len] = song.mel[i];
+        if (n !== null) bgmNote(noteFreq(n), song.beat * len * 1.6, vol, song.wave);
+        for (let k = 0; k < len; k++) if ((beatCount + k) % 2 === 0) {
+          const b = song.bass[((beatCount + k) / 2) % song.bass.length];
+          setTimeout(() => { if (bgmPlaying && !bgmPaused) { bgmNote(noteFreq(b, 130.81), song.beat * 1.8, 0.04, 'sine'); dancePulse(song.beat * 2); } }, k * song.beat * 1000);
+        }
+        beatCount += len;
+        i++;
+        if (i >= song.mel.length) { i = 0; if (++loops >= 3) { bgmTimer = setTimeout(playSynthSong, song.beat * len * 1000); return; } }
+        bgmTimer = setTimeout(tick, song.beat * len * 1000);
+      };
+      tick();
+    }
+    // 音楽ファイルの音量（iPhoneは audio.volume が効かないので WebAudio の音量つまみを通す）
+    if (musicCfg.vol == null) musicCfg.vol = 35;
+    let fileGain = null;
+    // ===== 女の子のダンス（音楽のビートに合わせて） =====
+    let fileAnalyser = null, danceStep = 0, danceTimer = null;
+    const DANCE_MOVES = [
+      'translate(-6px,-3px) rotate(-9deg)', 'translate(6px,-3px) rotate(9deg)',
+      'translate(-6px,-3px) rotate(-9deg)', 'translate(6px,-3px) rotate(9deg)',
+      'translateY(-14px) scale(1.04)', 'translateY(4px) scale(1.06,0.92)',
+      'translateY(-14px) scale(1.04)', 'translateY(4px) scale(1.06,0.92)',
+      'rotate(-15deg)', 'rotate(15deg)', 'translate(-10px,0) rotate(-6deg)', 'translate(10px,0) rotate(6deg)',
+      'translateY(-8px) rotate(-12deg)', 'translateY(-8px) rotate(12deg)', 'translateY(-6px)', 'translateY(-18px) rotate(360deg)'
+    ];
+    const DANCE_NOTES = ['🎵','🎶','✨','💖','⭐'];
+    function dancePulse(gap = 0.5) {
+      if (!bgmPlaying || bgmPaused || document.hidden) return;
+      document.body.classList.add('dancing');
+      clearTimeout(danceTimer);
+      danceTimer = setTimeout(() => document.body.classList.remove('dancing'), Math.max(1500, gap * 3000));
+      const move = DANCE_MOVES[danceStep % DANCE_MOVES.length];
+      const spin = danceStep % DANCE_MOVES.length === DANCE_MOVES.length - 1;
+      danceStep++;
+      const up = Math.min(0.35, gap * 0.45), down = Math.min(0.4, gap * 0.5);
+      document.querySelectorAll('svg.girl-face .bob, .grow-svg .g-bob').forEach(el => {
+        if (!el.getClientRects().length) return; // 見えていないものはスキップ
+        el.style.transition = `transform ${spin ? up * 2 : up}s cubic-bezier(.3,1.6,.6,1)`;
+        el.style.transform = move;
+        setTimeout(() => {
+          el.style.transition = spin ? 'none' : `transform ${down}s ease-in-out`;
+          el.style.transform = spin ? 'translateY(0)' : 'translateY(0) rotate(0)';
+        }, (spin ? up * 2 : up) * 1000 + 30);
+      });
+      // ときどき音符がぽんっ
+      if (danceStep % 2 === 0) {
+        const stage = ['illustration-stage','eye-stage','grow-stage'].map(id => document.getElementById(id)).find(e => e && e.getClientRects().length);
+        if (stage) {
+          const n = document.createElement('span'); n.className = 'dance-note';
+          n.textContent = DANCE_NOTES[Math.floor(Math.random() * DANCE_NOTES.length)];
+          n.style.left = (20 + Math.random() * 60) + '%';
+          stage.appendChild(n); setTimeout(() => n.remove(), 1400);
+        }
+      }
+    }
+    // 音楽ファイルは音の強さ（低音）の山をさがしてビートにする
+    function beatDetectLoop() {
+      if (!fileAnalyser) return;
+      const buf = new Uint8Array(fileAnalyser.frequencyBinCount);
+      let avg = 0, last = 0, gaps = [];
+      const loop = () => {
+        requestAnimationFrame(loop);
+        if (!bgmPlaying || bgmPaused || !audioEl || audioEl.paused) return;
+        fileAnalyser.getByteFrequencyData(buf);
+        let e = 0; for (let i = 1; i < 12; i++) e += buf[i]; e /= 11;
+        avg = avg * 0.95 + e * 0.05;
+        const now = performance.now();
+        if (e > avg * 1.25 && e > 60 && now - last > 280) {
+          if (last) { gaps.push((now - last) / 1000); if (gaps.length > 8) gaps.shift(); }
+          last = now;
+          const g = gaps.length ? gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 0.5;
+          dancePulse(Math.min(1, Math.max(0.3, g)));
+        }
+      };
+      loop();
+    }
+
+    function hookFileGain() {
+      try {
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; audioCtx = new C(); }
+        const src = audioCtx.createMediaElementSource(audioEl);
+        fileGain = audioCtx.createGain(); src.connect(fileGain); fileGain.connect(audioCtx.destination);
+        fileAnalyser = audioCtx.createAnalyser(); fileAnalyser.fftSize = 512; src.connect(fileAnalyser);
+        beatDetectLoop();
+      } catch (e) { fileGain = null; }
+    }
+    function applyFileVol() {
+      const v = Math.max(0, Math.min(100, musicCfg.vol)) / 100;
+      if (fileGain) { fileGain.gain.value = v; if (audioEl) audioEl.volume = 1; }
+      else if (audioEl) audioEl.volume = v;
+    }
+    function renderVol() {
+      document.getElementById('music-vol').value = musicCfg.vol;
+      document.getElementById('music-vol-label').textContent = musicCfg.vol;
+      document.querySelectorAll('[data-vol]').forEach(b => b.classList.toggle('active', Number(b.dataset.vol) === Number(musicCfg.vol)));
+    }
+    function setFileVol(v) { musicCfg.vol = Number(v); store('mft_music_v2', musicCfg); applyFileVol(); renderVol(); }
+    function playFileSong() {
+      if (!fileList.length) { playSynthSong(); return; }
+      if (!audioEl) { audioEl = new Audio(); hookFileGain(); applyFileVol(); audioEl.onended = () => { fileIdx = (fileIdx + 1) % fileList.length; playFileSong(); }; }
+      const item = fileList[fileIdx % fileList.length];
+      if (audioEl._url) URL.revokeObjectURL(audioEl._url);
+      audioEl._url = URL.createObjectURL(item.blob); audioEl.src = audioEl._url;
+      document.getElementById('now-playing').textContent = '♪ ' + item.name;
+      audioEl.play().catch(() => {});
+    }
+    function startBgm() {
+      if (bgmPlaying) return;
+      bgmPlaying = true;
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (musicCfg.src === 'file' && fileList.length) {
+        fileIdx = Math.floor(Math.random() * fileList.length); playFileSong();
+      } else playSynthSong();
+    }
+    function stopBgm() {
+      bgmPlaying = false;
+      if (bgmTimer) clearTimeout(bgmTimer); bgmTimer = null;
+      if (audioEl) audioEl.pause();
+      const np = document.getElementById('now-playing'); if (np) np.textContent = '';
+    }
+    function musicShouldPlay() {
+      if (document.hidden || musicCfg.mode === 'off') return false;
+      const onTrain = !document.getElementById('view-train').classList.contains('hidden') || !document.getElementById('view-eye').classList.contains('hidden');
+      if (musicCfg.mode === 'active') return onTrain && isExercising();
+      if (musicCfg.mode === 'train') return onTrain;
+      return true;
+    }
+    let audioUnlocked = false, bgmPaused = false, counterActiveUntil = 0;
+    function isExercising() { return timerRunning || Date.now() < counterActiveUntil || (typeof eyeWatchRunning === 'function' && eyeWatchRunning()); }
+    function updateMusic() {
+      if (!audioUnlocked) return;
+      const want = musicShouldPlay();
+      if (musicCfg.mode === 'active' && bgmPlaying) {   // 小メニューの合間は「一時停止」して続きから
+        bgmPaused = !want;
+        if (audioEl) want ? audioEl.play().catch(() => {}) : audioEl.pause();
+        return;
+      }
+      bgmPaused = false;
+      want ? startBgm() : stopBgm();
+    }
+    function renderMusicBtn() {
+      document.getElementById('music-btn').textContent = { off:'🔇', always:'🎵', train:'🎵💪', active:'🎵⏱️' }[musicCfg.mode];
+    }
+    // 音楽ファイルは IndexedDB に保存（次に開いたときも使える）
+    function idb() {
+      return new Promise((res, rej) => {
+        try { const r = indexedDB.open('mft_music_db', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath:'id', autoIncrement:true });
+          r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+        } catch (e) { rej(e); }
+      });
+    }
+    async function loadFiles() {
+      try { const db = await idb();
+        fileList = await new Promise(res => { const q = db.transaction('files').objectStore('files').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); });
+      } catch (e) {}
+      renderFileList();
+    }
+    async function addFiles(files) {
+      for (const f of files) {
+        const item = { name: f.name.replace(/\.[^.]+$/, ''), blob: f };
+        try { const db = await idb();
+          item.id = await new Promise((res, rej) => { const q = db.transaction('files','readwrite').objectStore('files').add(item); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+        } catch (e) { item.id = 'mem' + Math.random(); }
+        fileList.push(item);
+      }
+      renderFileList();
+    }
+    async function removeFile(id) {
+      fileList = fileList.filter(x => x.id !== id);
+      try { const db = await idb(); db.transaction('files','readwrite').objectStore('files').delete(id); } catch (e) {}
+      renderFileList();
+    }
+    function renderFileList() {
+      const el = document.getElementById('music-file-list'); if (!el) return;
+      el.innerHTML = fileList.length ? '' : '<div class="log-line">まだ選ばれていません</div>';
+      fileList.forEach(x => {
+        const row = document.createElement('div'); row.className = 'reward-item';
+        row.innerHTML = `<span class="nm">🎶 ${escapeHtml(x.name)}</span>`;
+        const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕';
+        del.onclick = () => removeFile(x.id); row.appendChild(del); el.appendChild(row);
+      });
+    }
+    function renderMusicModal() {
+      document.querySelectorAll('[data-mmode]').forEach(b => b.classList.toggle('active', b.dataset.mmode === musicCfg.mode));
+      document.querySelectorAll('[data-msrc]').forEach(b => b.classList.toggle('active', b.dataset.msrc === musicCfg.src));
+      document.getElementById('music-file-box').classList.toggle('hidden', musicCfg.src !== 'file');
+      renderVol();
+    }
+    function saveMusic() { store('mft_music_v2', musicCfg); renderMusicBtn(); renderMusicModal(); stopBgm(); updateMusic(); }
+    document.getElementById('music-btn').onclick = () => { audioUnlocked = true; renderMusicModal(); document.getElementById('music-modal').classList.add('open'); };
+    document.querySelectorAll('[data-mmode]').forEach(b => b.onclick = () => { audioUnlocked = true; musicCfg.mode = b.dataset.mmode; saveMusic(); });
+    document.querySelectorAll('[data-msrc]').forEach(b => b.onclick = () => { musicCfg.src = b.dataset.msrc; saveMusic(); });
+    document.getElementById('music-file-input').onchange = async e => { await addFiles([...e.target.files]); e.target.value = ''; if (musicCfg.src === 'file') { stopBgm(); updateMusic(); } };
+    document.getElementById('music-vol').oninput = e => setFileVol(e.target.value);
+    document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => setFileVol(b.dataset.vol));
+    document.getElementById('music-next-btn').onclick = () => { audioUnlocked = true; stopBgm(); updateMusic(); };
+    document.getElementById('music-modal').onclick = e => { if (e.target.id === 'music-modal') e.currentTarget.classList.remove('open'); };
+    document.getElementById('music-close-btn').onclick = () => document.getElementById('music-modal').classList.remove('open');
+    // ブラウザは最初のタップまで音を出せないので、最初のタップで開始
+    document.addEventListener('pointerdown', () => { if (!audioUnlocked) { audioUnlocked = true; updateMusic(); } });
+    document.addEventListener('visibilitychange', updateMusic);
+    loadFiles();
+
+    // --- ひみつ演出：大きな動物のむれ ---
+    const SECRET_ANIMALS = [
+      ['🐘','ゾウ'],['🦏','サイ'],['🦛','カバ'],['🐪','ラクダ'],['🦒','キリン'],['🦘','カンガルー'],['🦬','バイソン'],['🐃','スイギュウ'],
+      ['🐄','ウシ'],['🐎','ウマ'],['🦓','シマウマ'],['🦌','シカ'],['🐖','ブタ'],['🐑','ヒツジ'],['🐐','ヤギ'],['🦙','アルパカ'],
+      ['🐕','イヌ'],['🐩','プードル'],['🐈','ネコ'],['🐅','トラ'],['🐆','ヒョウ'],['🦁','ライオン'],['🐻','クマ'],['🐼','パンダ'],
+      ['🐨','コアラ'],['🐒','サル'],['🦍','ゴリラ'],['🦧','オランウータン'],['🐇','ウサギ'],['🦔','ハリネズミ'],['🦨','スカンク'],['🦦','カワウソ'],
+      ['🦥','ナマケモノ'],['🐁','ネズミ'],['🐿️','リス'],['🦫','ビーバー'],['🦊','キツネ'],['🐺','オオカミ'],['🦝','アライグマ'],['🐓','ニワトリ'],
+      ['🦃','シチメンチョウ'],['🦚','クジャク'],['🦜','オウム'],['🦢','ハクチョウ'],['🦩','フラミンゴ'],['🐧','ペンギン'],['🐢','カメ'],['🐊','ワニ'],
+      ['🦖','ティラノサウルス'],['🦕','くびながりゅう'],
+      ['🐳','クジラ'],['🐬','イルカ'],['🦈','サメ'],['🐙','タコ'],['🦑','イカ'],['🦀','カニ'],['🦞','ロブスター'],['🐠','ねったいぎょ'],
+      ['🐡','フグ'],['🦭','アザラシ'],['🐌','カタツムリ'],['🦋','チョウチョ'],['🐝','ミツバチ'],['🐞','テントウムシ'],['🐛','いもむし'],['🦗','コオロギ'],
+      ['🐜','アリ'],['🦉','フクロウ'],['🦅','ワシ'],['🦆','アヒル'],['🐦','ことり'],['🐤','ひよこ'],['🦇','コウモリ'],['🐸','カエル'],
+      ['🐍','ヘビ'],['🦎','トカゲ'],['🐉','ドラゴン'],['🦄','ユニコーン'],['🐻‍❄️','シロクマ'],['🐈‍⬛','くろネコ']
+    ];
+    const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-silhouette','herd-neon','herd-pastel'];
+    const SECRET_CHANCE = 0.02; // 1メニューごとに2%（1日21メニューで約0.4回＝2〜3日に1回くらい）
+    let secretSeen = load('mft_secret_v1', {}); // { emoji: 回数 }
+    function maybeSecretHerd() { if (Math.random() < SECRET_CHANCE) setTimeout(secretHerd, 1500 + Math.random() * 6000); }
+    // 2だんかいの抽選：①「まだ見ていない動物」か「見たことある動物」かを決める → ②そのなかからランダム
+    const SEEN_RATE = 0.25; // 見たことある動物が出る確率（25%）。まだ見ていない動物は75%
+    function pickSecretAnimal() {
+      const all = SECRET_ANIMALS.map((_, i) => i);
+      const unseen = all.filter(i => !secretSeen[SECRET_ANIMALS[i][0]]);
+      const seen = all.filter(i => secretSeen[SECRET_ANIMALS[i][0]]);
+      let pool;
+      if (!unseen.length) pool = seen;
+      else if (!seen.length) pool = unseen;
+      else pool = Math.random() < SEEN_RATE ? seen : unseen;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    function secretHerd(forceIdx) {
+      // いま見えている画面（お口トレ or お目トレ）のステージに出す
+      const onEye = !document.getElementById('view-eye').classList.contains('hidden');
+      const onTrain = !document.getElementById('view-train').classList.contains('hidden');
+      if (!onEye && !onTrain) return;
+      const stage = document.getElementById(onEye ? 'eye-stage' : 'illustration-stage');
+      if (!stage || stage.querySelector('.herd')) return;
+      const idx = forceIdx ?? pickSecretAnimal();
+      const [emo, name] = SECRET_ANIMALS[idx];
+      const isNew = !secretSeen[emo];
+      secretSeen[emo] = (secretSeen[emo] || 0) + 1; store('mft_secret_v1', secretSeen);
+      const herd = document.createElement('div');
+      herd.className = 'herd ' + SECRET_STYLES[Math.floor(Math.random() * SECRET_STYLES.length)];
+      const n = 30;             // 30頭のむれ
+      const SPAN = 7.5;         // 約10秒の演出（通り抜ける時間をふくむ）
+      let html = '';
+      for (let k = 0; k < n; k++) {
+        const delay = (k / n) * SPAN + Math.random() * 0.3;
+        const top = Math.random() * 170 - 40, size = 75 + Math.random() * 75;
+        const dur = 1.8 + Math.random() * 1.2;
+        html += `<span class="giant" style="animation-delay:${delay.toFixed(2)}s; animation-duration:${dur.toFixed(2)}s; top:${top.toFixed(0)}px; font-size:${size.toFixed(0)}px; z-index:${Math.round(size)};"><span>${emo}</span></span>`;
+        if (k % 5 === 0) html += `<span class="dust" style="animation-delay:${(delay + .15).toFixed(2)}s;">💨</span>`;
+      }
+      html += `<div class="herd-label">✨ ひみつ！${name}30ぴきのむれ！${isNew ? '<br>🆕 はじめて見た！' : ''}</div>`;
+      herd.innerHTML = html;
+      stage.appendChild(herd);
+      stage.classList.add('rumble');
+      for (let k = 0; k < 50; k++) playTone(60 + Math.random() * 50, .2, 'sawtooth', k * .2);
+      setTimeout(() => { herd.remove(); stage.classList.remove('rumble'); }, (SPAN + 3.2) * 1000);
+    }
+    function renderSecretBook() {
+      const el = document.getElementById('secret-book'); if (!el) return;
+      const got = SECRET_ANIMALS.filter(([e]) => secretSeen[e]).length;
+      document.getElementById('secret-count').textContent = `${got} / ${SECRET_ANIMALS.length}`;
+      el.innerHTML = SECRET_ANIMALS.map(([e, n]) => secretSeen[e]
+        ? `<div class="book-cell" title="${n}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown">？<small>？？？</small></div>`).join('');
+    }
+
+    // --- Effects ---
+    function confetti(n = 40, items = ['🎉','✨','⭐','💖','🌸','🎀']) {
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = items[Math.floor(Math.random()*items.length)];
+        el.style.left = Math.random()*100 + 'vw';
+        el.style.animationDuration = (2 + Math.random()*2.5) + 's';
+        el.style.animationDelay = (Math.random()*0.8) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5500);
+      }
+    }
+    // タップで消えるお知らせ（はんぶん・クリア用）
+    function tapToast(html, onClose) {
+      const back = document.createElement('div'); back.className = 'tap-toast-back';
+      back.innerHTML = `<div class="mini-toast tap-toast">${html}<div class="tap-close">👆 タップでとじる</div></div>`;
+      back.onclick = () => { back.remove(); onClose && onClose(); };
+      document.body.appendChild(back);
+    }
+    function miniToast(html) {
+      const t = document.createElement('div');
+      t.className = 'mini-toast'; t.innerHTML = html;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 1300);
+    }
+
+    // --- Girl SVG ---
+    function getGirlIllustrationSVG(id) {
+      let extraClass = '', mouthSVG = '', overlaySVG = '', cheekClass = '';
+      const lookUp = (id === 'surprise');
+      const eyeSVG = lookUp ? `
+          <g class="eyebrows">
+            <path d="M 62 73 Q 74 63 86 73" fill="none" stroke="#5c3a21" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M 114 73 Q 126 63 138 73" fill="none" stroke="#5c3a21" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <circle cx="74" cy="95" r="12.5" fill="#fff" stroke="#334155" stroke-width="2.2"/>
+          <circle cx="126" cy="95" r="12.5" fill="#fff" stroke="#334155" stroke-width="2.2"/>
+          <g class="pupils-up">
+            <circle cx="74" cy="94" r="6.8" fill="#3b2314"/><circle cx="72" cy="91.5" r="2.3" fill="#fff"/>
+            <circle cx="126" cy="94" r="6.8" fill="#3b2314"/><circle cx="124" cy="91.5" r="2.3" fill="#fff"/>
+          </g>` : `
+          <path d="M 63 80 Q 74 75 85 80" fill="none" stroke="#5c3a21" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 115 80 Q 126 75 137 80" fill="none" stroke="#5c3a21" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="74" cy="95" rx="8.5" ry="9.5" fill="#3b2314"/><circle cx="71.5" cy="91.5" r="2.8" fill="#fff"/><circle cx="76.5" cy="97.5" r="1.3" fill="#fff"/>
+          <ellipse cx="126" cy="95" rx="8.5" ry="9.5" fill="#3b2314"/><circle cx="123.5" cy="91.5" r="2.8" fill="#fff"/><circle cx="128.5" cy="97.5" r="1.3" fill="#fff"/>`;
+
+      switch (id) {
+        case 'nspot':
+          extraClass = 'anim-nspot';
+          mouthSVG = `
+            <ellipse cx="100" cy="133" rx="19" ry="16" fill="#9f1239" stroke="#e11d48" stroke-width="3.5"/>
+            <path d="M 85 122 Q 100 119 115 122 L 113 126 Q 100 124 87 126 Z" fill="#fff"/>
+            <circle cx="100" cy="126.5" r="2.8" fill="#fbbf24"/>
+            <path class="tongue-nspot" d="M 89 146 Q 94 128 100 127 Q 106 128 111 146 Z" fill="#fb7185"/>`;
+          overlaySVG = `<text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#e11d48">▲ 舌はスポット＆上唇にタッチ</text>`;
+          break;
+        case 'ticktock':
+          extraClass = 'anim-tick';
+          mouthSVG = `
+            <g class="tick-smile"><path d="M 82 130 Q 100 146 118 130 Z" fill="#9f1239" stroke="#e11d48" stroke-width="3"/>
+              <path d="M 88 131 Q 100 128 112 131" fill="none" stroke="#fb7185" stroke-width="3"/></g>
+            <g class="tock-o"><ellipse cx="100" cy="134" rx="9" ry="10" fill="#9f1239" stroke="#e11d48" stroke-width="3.5"/></g>`;
+          overlaySVG = `
+            <text class="tick-smile" x="146" y="128" font-size="12" font-weight="bold" fill="#0284c7">ティック！</text>
+            <text class="tock-o" x="146" y="140" font-size="12" font-weight="bold" fill="#e11d48">トック！</text>`;
+          break;
+        case 'breath':
+          extraClass = 'anim-breath';
+          mouthSVG = `<path d="M 87 132 Q 100 138 113 132" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>`;
+          overlaySVG = `<g class="chest-air">
+              <path d="M 48 164 Q 70 156 84 166" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 152 164 Q 130 156 116 166" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <text x="100" y="180" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284c7">〜 おなかで すって・はいて 〜</text></g>`;
+          break;
+        case 'surprise':
+          extraClass = 'anim-surprise anim-scream';
+          mouthSVG = `
+            <g class="scream-closed"><path d="M 84 133 Q 100 130 116 133" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/></g>
+            <g class="scream-open"><ellipse cx="100" cy="136" rx="10" ry="13" fill="#9f1239" stroke="#be123c" stroke-width="3"/></g>`;
+          overlaySVG = `
+            <path d="M 156 98 L 156 76 M 150 82 L 156 75 L 162 82" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="100" y="178" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">目は上！口をゆ〜っくり</text>`;
+          break;
+        case 'lippop':
+          extraClass = 'anim-lippop'; cheekClass = 'cheek-pull';
+          mouthSVG = `
+            <g class="lip-rolled"><path d="M 81 133 Q 100 130 119 133" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 85 129 L 87 132 M 115 129 L 113 132" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/></g>
+            <g class="lip-popped"><ellipse cx="100" cy="133" rx="15" ry="13" fill="#9f1239" stroke="#fb7185" stroke-width="4"/></g>`;
+          overlaySVG = `
+            <circle class="pop-ring" cx="100" cy="133" r="19" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <g class="pop-spark"><text x="100" y="167" text-anchor="middle" font-size="14" font-weight="bold" fill="#e11d48">ポンッ！✨</text>
+              <line x1="72" y1="122" x2="64" y2="116" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+              <line x1="128" y1="122" x2="136" y2="116" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/></g>`;
+          break;
+        case 'munchy':
+          extraClass = 'anim-munchy';
+          mouthSVG = `<g class="jaw-chew">
+              <path d="M 84 132 Q 100 141 116 132" fill="none" stroke="#e11d48" stroke-width="3.8" stroke-linecap="round"/>
+              <path d="M 46 124 L 54 128 L 46 132" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 154 124 L 146 128 L 154 132" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></g>`;
+          overlaySVG = `<text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">もぐもぐ♪</text>`;
+          break;
+        case 'nosepinch':
+          extraClass = 'anim-nosepinch anim-headshake';
+          mouthSVG = `<path d="M 85 135 Q 100 139 115 135" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>`;
+          overlaySVG = `
+            <g class="hand-from-top">
+              <path d="M 90 12 L 90 92 Q 90 106 96 108 L 98 108 L 98 48" fill="#ffe4d6" stroke="#d97706" stroke-width="2.2"/>
+              <path d="M 110 12 L 110 92 Q 110 106 104 108 L 102 108 L 102 48" fill="#ffe4d6" stroke="#d97706" stroke-width="2.2"/>
+              <rect x="85" y="10" width="30" height="42" rx="12" fill="#ffe4d6" stroke="#d97706" stroke-width="2.2"/>
+            </g>
+            <text x="100" y="178" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">頭を左右に ↔ お口は閉じる！</text>`;
+          break;
+      }
+      return `<svg class="girl-face ${extraClass}" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><g class="bob"><g class="head">
+          <path class="hair-l" d="M 42 85 C 28 125, 32 162, 54 170 C 66 174, 72 155, 65 135 Z" fill="#6b4423"/>
+          <path class="hair-r" d="M 158 85 C 172 125, 168 162, 146 170 C 134 174, 128 155, 135 135 Z" fill="#6b4423"/>
+          <g class="ribbon-l"><path d="M 42 72 L 28 62 L 30 82 Z M 42 72 L 56 62 L 54 82 Z" fill="#ff6b9d"/><circle cx="42" cy="72" r="5" fill="#e84e82"/></g>
+          <g class="ribbon-r"><path d="M 158 72 L 144 62 L 146 82 Z M 158 72 L 172 62 L 170 82 Z" fill="#ff6b9d"/><circle cx="158" cy="72" r="5" fill="#e84e82"/></g>
+          <circle cx="47" cy="104" r="10" fill="#ffe4d6"/><circle cx="153" cy="104" r="10" fill="#ffe4d6"/>
+          <path d="M 48 92 C 48 52, 152 52, 152 92 C 152 134, 132 156, 100 156 C 68 156, 48 134, 48 92 Z" fill="#ffe4d6" stroke="#f5c6aa" stroke-width="2"/>
+          <path d="M 47 92 C 47 44, 153 44, 153 92 C 145 72, 132 64, 122 76 C 112 62, 92 62, 82 76 C 70 64, 56 72, 47 92 Z" fill="#6b4423"/>
+          <ellipse class="cheek-left ${cheekClass}" cx="63" cy="113" rx="10" ry="6" fill="#fda4af" opacity="0.65"/>
+          <ellipse class="cheek-right ${cheekClass}" cx="137" cy="113" rx="10" ry="6" fill="#fda4af" opacity="0.65"/>
+          <g class="eyes">${eyeSVG}</g>
+          <path d="M 97 109 Q 100 113 103 109" fill="none" stroke="#d99b78" stroke-width="2.2" stroke-linecap="round"/>
+          ${mouthSVG}</g></g>
+          <text class="sparkle s1" x="30" y="40" font-size="14">✨</text>
+          <text class="sparkle s2" x="160" y="36" font-size="12">⭐</text>
+          <text class="sparkle s3" x="172" y="150" font-size="12">💖</text>
+          ${overlaySVG}
+        </svg>`;
+    }
+
+    // --- Render ---
+    function refreshAll() {
+      const n = getDayStamps(todayStr()).filter(Boolean).length;
+      document.getElementById('today-summary').textContent = `きょう: ${n} / 3`;
+      document.getElementById('header-points').textContent = `🌱 Lv.${currentLv()}・⭐${earnedPoints()}pt`;
+      checkLevelUp();
+      renderSessionBar();
+      if (!document.getElementById('view-cal').classList.contains('hidden')) renderCalendar();
+      if (!document.getElementById('view-reward').classList.contains('hidden')) renderRewards();
+    }
+    function renderSessionBar() {
+      const s = getDayStamps(todayStr());
+      document.querySelectorAll('.session-pill').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === currentSession);
+        btn.classList.toggle('done', !!s[idx]);
+      });
+    }
+    function renderMenuDots() {
+      const c = document.getElementById('menu-dots'); c.innerHTML = '';
+      exercises.forEach((ex, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'menu-dot';
+        if (idx === currentMenuIdx) b.classList.add('active');
+        if (completedMenus.has(idx)) b.classList.add('completed');
+        b.textContent = completedMenus.has(idx) ? `✓${idx+1}` : `${idx+1}`;
+        b.onclick = () => selectMenu(idx);
+        c.appendChild(b);
+      });
+      document.getElementById('progress-fill').style.width = (completedMenus.size / exercises.length * 100) + '%';
+    }
+    function setRunning(on) { document.getElementById('illustration-stage').classList.toggle('running', on); updateMusic(); }
+
+    function renderCurrentExercise() {
+      stopTimer();
+      const ex = exercises[currentMenuIdx];
+      document.getElementById('step-badge').textContent = `メニュー ${currentMenuIdx+1} / ${exercises.length}`;
+      document.getElementById('exercise-title').textContent = ex.name;
+      document.getElementById('exercise-desc').innerHTML = '<ul>' + ex.points.map(p => `<li>${p}</li>`).join('') + '</ul>';
+      document.getElementById('video-link').href = ex.video;
+      document.getElementById('guide-bubble').textContent = ex.guide;
+      document.getElementById('svg-container').innerHTML = getGirlIllustrationSVG(ex.id);
+      const a = ex.animals;
+      const trail = ['🎵','💖','⭐','🎶','✨'];
+      document.getElementById('animal-lane').innerHTML = `<div class="ground"></div>
+        <div class="flowers">🌷　　🌼　　　🌸　　🌷　　　🌼　　🌸</div>
+        ${[0,1,2].map(k => `<div class="runner r${k+1}"><span class="body">${a[k % a.length]}</span><span class="trail">${trail[k]}</span></div>`).join('')}
+        <div class="runner r4 flyer"><span class="body">🦋</span></div>`;
+      setRunning(false);
+
+      const timerUI = document.getElementById('timer-ui'), counterUI = document.getElementById('counter-ui');
+      const hint = document.getElementById('tap-hint');
+      if (ex.mode === 'timer') {
+        timerUI.classList.remove('hidden'); counterUI.classList.add('hidden');
+        timeLeft = ex.target; updateTimerDisplay();
+        document.getElementById('timer-toggle-btn').textContent = '▶ スタート';
+        hint.textContent = '⏱️ スタートでどうぶつが走るよ';
+      } else {
+        timerUI.classList.add('hidden'); counterUI.classList.remove('hidden');
+        currentCount = 0;
+        document.getElementById('count-current').textContent = '0';
+        document.getElementById('count-target').textContent = ex.target;
+        hint.textContent = '👆 イラストかボタンをタップ！';
+      }
+      document.getElementById('prev-menu-btn').disabled = currentMenuIdx === 0;
+      document.getElementById('next-menu-btn').disabled = currentMenuIdx === exercises.length - 1;
+      renderMenuDots();
+    }
+    function selectMenu(idx) { currentMenuIdx = idx; renderCurrentExercise(); maybeSecretHerd(); }
+
+    // --- Timer ---
+    const CIRC = 2 * Math.PI * 52;
+    function updateTimerDisplay() {
+      const ex = exercises[currentMenuIdx];
+      document.getElementById('timer-val').textContent = fmtTime(timeLeft);
+      document.getElementById('timer-progress').style.strokeDashoffset = CIRC * (1 - Math.max(0, timeLeft / ex.target));
+    }
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerRunning = false; setRunning(false);
+    }
+    function toggleTimer() {
+      if (timerRunning) {
+        stopTimer();
+        document.getElementById('timer-toggle-btn').textContent = '▶ さいかい';
+        return;
+      }
+      if (timeLeft <= 0) timeLeft = exercises[currentMenuIdx].target;
+      timerRunning = true; setRunning(true);
+      document.getElementById('timer-toggle-btn').textContent = '⏸ いちじていし';
+      playTone(440, .08);
+      let endAt = Date.now() + timeLeft * 1000;
+      timerInterval = setInterval(() => {
+        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (left === timeLeft) return;
+        timeLeft = left; updateTimerDisplay();
+        const half = Math.floor(exercises[currentMenuIdx].target / 2);
+        if (timeLeft === half && half >= 20) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣'); }
+        if (timeLeft > 0 && timeLeft <= 3) playTone(587.33, .08);
+        if (timeLeft <= 0) { stopTimer(); playChime(); handleMenuComplete(); }
+      }, 250);
+    }
+
+    // --- Counter ---
+    function incrementCounter() {
+      const ex = exercises[currentMenuIdx];
+      if (ex.mode !== 'counter' || currentCount >= ex.target) return;
+      const stage = document.getElementById('illustration-stage');
+      stage.classList.remove('tap-pop'); void stage.offsetWidth; stage.classList.add('tap-pop');
+      counterActiveUntil = Date.now() + 6000;
+      setRunning(true); clearTimeout(window._runStop);
+      window._runStop = setTimeout(() => setRunning(false), 1500);
+      clearTimeout(window._musicStop); window._musicStop = setTimeout(updateMusic, 6100);
+      currentCount++;
+      document.getElementById('count-current').textContent = currentCount;
+      playTone(523.25 + (currentCount % 12) * 22, .1, 'triangle');
+      if (currentCount === Math.floor(ex.target / 2) && ex.target >= 10) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣'); }
+      if (currentCount >= ex.target) setTimeout(() => { playChime(); handleMenuComplete(); }, 220);
+    }
+
+    // --- Completion ---
+    function handleMenuComplete() {
+      counterActiveUntil = 0; setTimeout(updateMusic, 0);
+      completedMenus.add(currentMenuIdx);
+      renderMenuDots();
+      if (completedMenus.size >= exercises.length) {
+        setDayStamp(todayStr(), currentSession, true);
+        const icon = SESSION_STAMPS[currentSession];
+        const n = getDayStamps(todayStr()).filter(Boolean).length;
+        let gained = pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
+        document.getElementById('celebration-icon').textContent = n === 3 ? '👑' : icon;
+        document.getElementById('celebration-text').innerHTML =
+          `${SESSION_NAMES[currentSession]}のスタンプ（${icon}）ゲット！<br><b style="color:#d97706">+${gained}pt</b>（${escapeHtml(nameChan())} Lv.${currentLv()}）`
+          + (n === 3 ? '<br>きょうは3回ぜんぶ！👑ボーナス！' : '');
+        document.getElementById('celebration-overlay').classList.add('show');
+        document.querySelectorAll('.tap-toast-back').forEach(x => x.remove());
+        playFanfare(); confetti(60);
+      } else {
+        const ex = exercises[currentMenuIdx];
+        playFanfare(); confetti(30, ex.animals.concat(['🎉','✨']));
+        document.querySelectorAll('.tap-toast-back').forEach(x => x.remove());
+        let next = currentMenuIdx + 1;
+        while (next < exercises.length && completedMenus.has(next)) next++;
+        if (next >= exercises.length) next = exercises.findIndex((_, i) => !completedMenus.has(i));
+        tapToast(`🎉 ${ex.animals[0]} ${ex.name}<br>クリア！`, () => { if (next !== -1) selectMenu(next); });
+      }
+    }
+
+    // --- Calendar ---
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${viewYear}年 ${viewMonth+1}月`;
+      const c = document.getElementById('cal-days'); c.innerHTML = '';
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const tStr = todayStr();
+      for (let i = 0; i < firstDay; i++) { const e = document.createElement('div'); e.className = 'cal-day empty'; c.appendChild(e); }
+      for (let d = 1; d <= days; d++) {
+        const ds = formatDate(new Date(viewYear, viewMonth, d));
+        const s = getDayStamps(ds);
+        const em = eyeMin(eyeRecords[ds]); const eye = em >= 10;
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        if (ds === tStr) cell.classList.add('today');
+        if (ds === selectedDateStr) cell.classList.add('selected-day');
+        let st = ''; s.forEach((v, i) => { if (v) st += `<span>${SESSION_STAMPS[i]}</span>`; });
+        cell.innerHTML = `${s.filter(Boolean).length === 3 ? '<span class="crown-badge">👑</span>' : ''}
+          <span class="cal-day-num">${d}</span><div class="cal-stamps">${st}</div>
+          <div class="cal-stamps">${eye ? '🧸' + (em >= 60 ? Math.floor(em/60) + 'h' : '') : ''}</div>`;
+        cell.onclick = () => { selectedDateStr = ds; renderCalendar(); };
+        c.appendChild(cell);
+      }
+      renderDayDetail();
+    }
+    function renderDayDetail() {
+      const [, m, d] = selectedDateStr.split('-');
+      document.getElementById('selected-date-label').textContent = `${Number(m)}月${Number(d)}日のきろく`;
+      const s = getDayStamps(selectedDateStr);
+      [0,1,2].forEach(i => document.getElementById(`manual-btn-${i}`).classList.toggle('active', !!s[i]));
+      const e = eyeRecords[selectedDateStr] || {};
+      const em = eyeMin(e);
+      document.getElementById('eye-min').value = em || '';
+      document.getElementById('eye-pt-label').textContent = em ? `→ ${eyePoints(em)}pt` : '';
+    }
+    function saveEye(rec) {
+      if (!rec.done && !rec.min) delete eyeRecords[selectedDateStr]; else eyeRecords[selectedDateStr] = rec;
+      store('mft_eye_v1', eyeRecords); refreshAll();
+    }
+
+    function renderRewards() { renderGrowth(); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // --- Share ---
+    function encodeShare() {
+      const data = { v:1, stamps: stampRecords, eye: eyeRecords, redeem: redeemLog, secret: secretSeen };
+      return 'MFT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    }
+    function decodeShare(code) {
+      const m = code.trim().match(/MFT1:([A-Za-z0-9+/=]+)/);
+      if (!m) throw new Error('code');
+      return JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    }
+    async function shareText(text) {
+      if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text); alert('コピーしました。LINEなどにはりつけてね'); }
+      catch (e) { document.getElementById('import-area').value = text; alert('下の欄に表示しました。コピーして送ってね'); }
+    }
+    function monthSummary() {
+      let lines = [`【お口トレーニング ${viewYear}年${viewMonth+1}月】`], tot = 0, eyeDays = 0;
+      const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+      for (let d = 1; d <= days; d++) {
+        const ds = formatDate(new Date(viewYear, viewMonth, d));
+        const s = getDayStamps(ds), e = eyeRecords[ds];
+        const n = s.filter(Boolean).length;
+        if (!n && !eyeMin(e)) continue;
+        tot += n; if (eyeMin(e) >= 10) eyeDays++;
+        lines.push(`${viewMonth+1}/${d} ${s.map((v,i)=>v?SESSION_STAMPS[i]:'・').join('')}${eyeMin(e) ? ' 🧸' + eyeMin(e) + '分' : ''}`);
+      }
+      lines.push(`お口トレ ${tot}回 ／ アイパッチ ${eyeDays}日 ／ ポイント ${currentPoints()}pt`);
+      return lines.join('\n');
+    }
+    function importShare() {
+      let data;
+      try { data = decodeShare(document.getElementById('import-area').value); }
+      catch (e) { alert('共有コードが読みこめませんでした。「MFT1:」からはじまるコードをはりつけてね'); return; }
+      if (!confirm('このきろくを今のカレンダーに合体しますか？')) return;
+      Object.entries(data.stamps || {}).forEach(([d, s]) => {
+        const cur = getDayStamps(d); stampRecords[d] = cur.map((v, i) => v || !!s[i]);
+      });
+      Object.entries(data.eye || {}).forEach(([d, e]) => {
+        const cur = eyeRecords[d] || {};
+        const m = Math.max(eyeMin(cur), eyeMin(e)); if (m) eyeRecords[d] = { min: m };
+      });
+      Object.entries(data.secret || {}).forEach(([e, c]) => { secretSeen[e] = Math.max(secretSeen[e] || 0, Number(c) || 1); });
+      store('mft_secret_v1', secretSeen);
+      const ids = new Set(redeemLog.map(r => r.id));
+      (data.redeem || []).forEach(r => { if (!ids.has(r.id)) redeemLog.push(r); });
+      store('mft_stamps_v1', stampRecords); store('mft_eye_v1', eyeRecords); store('mft_redeem_v1', redeemLog);
+      document.getElementById('import-area').value = '';
+      alert('取りこみました！'); refreshAll();
+    }
+
+    // --- Settings ---
+    function openSettingsModal(useDefaults) {
+      stopTimer();
+      const src = useDefaults ? DEFAULT_EXERCISES : exercises;
+      const list = document.getElementById('settings-list'); list.innerHTML = '';
+      src.forEach((ex, idx) => {
+        const row = document.createElement('div'); row.className = 'setting-item';
+        row.innerHTML = `<span class="setting-label">${idx+1}. ${ex.name}</span>
+          <div class="setting-input-wrap"><input class="setting-input" type="number" min="1" max="1800" data-idx="${idx}" value="${ex.target}" />
+          <span class="small-note">${ex.mode === 'timer' ? 'びょう' : 'かい'}</span></div>`;
+        list.appendChild(row);
+      });
+      const pc = useDefaults ? DEFAULT_POINTS : pointCfg;
+      document.getElementById('pt-stamp').value = pc.stamp; document.getElementById('pt-crown').value = pc.crown;
+      document.getElementById('pt-stamp').value = pc.stamp;
+      document.getElementById('pt-crown').value = pc.crown;
+      POINT_KEYS.filter(k => k[0] === 'e').forEach(k => document.getElementById('pt-' + k).value = pc[k]);
+      document.getElementById('settings-modal').classList.add('open');
+    }
+    function saveSettings() {
+      document.querySelectorAll('#settings-list .setting-input').forEach(inp => {
+        const i = Number(inp.dataset.idx);
+        exercises[i].target = Math.max(1, Math.min(1800, Number(inp.value) || exercises[i].target));
+        savedTargets[exercises[i].id] = exercises[i].target;
+      });
+      store('mft_targets_v6', savedTargets);
+      POINT_KEYS.forEach(k => {
+        const v = Number(document.getElementById('pt-' + k).value);
+        pointCfg[k] = isNaN(v) || v < 0 ? pointCfg[k] : v;
+      });
+      store('mft_pointcfg_v1', pointCfg);
+      document.getElementById('settings-modal').classList.remove('open');
+      renderCurrentExercise(); refreshAll();
+    }
+
+    // --- Events ---
+    function showView(name) {
+      if (name !== 'train') stopTimer();
+      ['train','eye','cal','reward'].forEach(v => {
+        document.getElementById('tab-' + v).classList.toggle('active', v === name);
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+      });
+      if (name === 'cal') renderCalendar();
+      if (name === 'reward') renderRewards();
+      if (name === 'train') renderCurrentExercise();
+      if (name === 'eye') renderEye();
+      updateMusic();
+    }
+    document.getElementById('tab-train').onclick = () => showView('train');
+    document.getElementById('tab-cal').onclick = () => showView('cal');
+    document.getElementById('tab-eye').onclick = () => showView('eye');
+    document.getElementById('tab-reward').onclick = () => showView('reward');
+
+    document.querySelectorAll('.session-pill').forEach(btn => {
+      btn.onclick = () => {
+        currentSession = Number(btn.dataset.session);
+        completedMenus.clear(); currentMenuIdx = 0;
+        renderSessionBar(); renderCurrentExercise();
+      };
+    });
+    document.getElementById('timer-toggle-btn').onclick = toggleTimer;
+    document.getElementById('timer-reset-btn').onclick = () => {
+      stopTimer(); timeLeft = exercises[currentMenuIdx].target; updateTimerDisplay();
+      document.getElementById('timer-toggle-btn').textContent = '▶ スタート';
+    };
+    document.getElementById('count-tap-btn').onclick = incrementCounter;
+    document.getElementById('illustration-stage').onclick = () => {
+      exercises[currentMenuIdx].mode === 'counter' ? incrementCounter() : toggleTimer();
+    };
+    document.getElementById('video-link').onclick = e => { e.stopPropagation(); stopTimer(); };
+    document.getElementById('count-reset-btn').onclick = () => { currentCount = 0; document.getElementById('count-current').textContent = '0'; };
+    document.getElementById('prev-menu-btn').onclick = () => { if (currentMenuIdx > 0) selectMenu(currentMenuIdx - 1); };
+    document.getElementById('next-menu-btn').onclick = () => { if (currentMenuIdx < exercises.length - 1) selectMenu(currentMenuIdx + 1); };
+    document.getElementById('skip-complete-btn').onclick = () => { stopTimer(); playTone(659.25, .12); handleMenuComplete(); };
+
+    document.getElementById('cal-prev-btn').onclick = () => { if (--viewMonth < 0) { viewMonth = 11; viewYear--; } renderCalendar(); };
+    document.getElementById('cal-next-btn').onclick = () => { if (++viewMonth > 11) { viewMonth = 0; viewYear++; } renderCalendar(); };
+    [0,1,2].forEach(i => {
+      document.getElementById(`manual-btn-${i}`).onclick = () => setDayStamp(selectedDateStr, i, !getDayStamps(selectedDateStr)[i]);
+    });
+    function setEyeMin(m) {
+      const before = eyePoints(eyeMin(eyeRecords[selectedDateStr]));
+      m = Math.max(0, Math.min(1440, Math.round(m) || 0));
+      if (m) eyeRecords[selectedDateStr] = { min: m }; else delete eyeRecords[selectedDateStr];
+      store('mft_eye_v1', eyeRecords); refreshAll();
+      const gain = eyePoints(m) - before;
+      if (gain > 0) { playChime(); confetti(20, ['🧸','⭐','✨']); miniToast(`🧸 アイパッチ ${m}分<br>+${gain}pt！`); }
+    }
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () =>
+      setEyeMin(eyeMin(eyeRecords[selectedDateStr]) + Number(b.dataset.add)));
+    document.getElementById('eye-clear').onclick = () => setEyeMin(0);
+    document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
+
+    document.getElementById('share-code-btn').onclick = () => shareText('お口トレーニングの共有コード\n' + encodeShare());
+    document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
+    document.getElementById('import-btn').onclick = importShare;
+
+    // ===== そだてる（ポイントで女の子が成長・300パターン） =====
+    const MAX_LV = 300;
+    // Lv n に必要な「これまでの合計ポイント」。1日100pt前後で約1年半（550日前後）でLv300
+    function lvNeed(n) { const k = n - 1; return Math.round(150 * k + 0.3 * k * k); }
+    function levelFromPts(p) { let n = 1; while (n < MAX_LV && p >= lvNeed(n + 1)) n++; return n; }
+    const AGES = [
+      { name:'あかちゃん', scale:.50, head:1.25, hair:0 }, { name:'よちよち', scale:.58, head:1.2, hair:1 },
+      { name:'ようちえん', scale:.66, head:1.14, hair:2 }, { name:'ねんちょうさん', scale:.72, head:1.1, hair:3 },
+      { name:'1ねんせい', scale:.78, head:1.06, hair:4 }, { name:'2ねんせい', scale:.83, head:1.03, hair:5 },
+      { name:'3ねんせい', scale:.88, head:1.0, hair:6 }, { name:'4ねんせい', scale:.93, head:.97, hair:7 },
+      { name:'5ねんせい', scale:.97, head:.95, hair:8 }, { name:'おねえさん', scale:1.0, head:.93, hair:9 }
+    ];
+    const OUTFITS = [
+      ['ピンク','#f9a8d4','#ec4899'], ['みずいろ','#93c5fd','#3b82f6'], ['レモン','#fde68a','#f59e0b'],
+      ['ミント','#a7f3d0','#10b981'], ['ラベンダー','#c4b5fd','#8b5cf6'], ['いちご','#fca5a5','#ef4444'],
+      ['オレンジ','#fdba74','#f97316'], ['さくら','#fbcfe8','#f472b6'], ['そらいろ','#a5f3fc','#06b6d4'], ['ゆめいろ','#e9d5ff','#c084fc']
+    ];
+    const PATTERNS = ['', 'dots', 'stripe', 'star', 'heart']; // ふくのもよう
+    const ACCESSORIES = [ // 頭のかざり（30こ。年齢ごとに3つ）
+      ['🎀','リボン'],['🌼','おはな'],['🍓','いちごピン'],['🌸','さくらピン'],['⭐','ほしピン'],['🦋','ちょうちょ'],
+      ['🌷','チューリップ'],['🍒','さくらんぼ'],['🌙','おつきさま'],['💎','ほうせき'],['🌻','ひまわり'],['🍀','クローバー'],
+      ['🐚','かいがら'],['❄️','ゆきのけっしょう'],['🌈','にじ'],['🎵','おんぷ'],['🪽','はね'],['🍭','キャンディ'],
+      ['🌺','ハイビスカス'],['🫧','しゃぼんだま'],['💫','きらきら'],['🪷','はす'],['🍁','もみじ'],['🎐','ふうりん'],
+      ['🌟','ひかるほし'],['💐','はなたば'],['🦄','ユニコーン'],['🪄','まほう'],['👑','おうかん'],['💖','ハート']
+    ];
+    const HELD = ['🎈','🧸','🍦','📕','🌹','🪀','🍩','🎨','🪁','🎁','🍰','🔮','🎻','🌂','🧁'];
+    const SCENES = [
+      ['おへや','#fff1f2','#fecdd3',['🪟','🖼️']], ['こうえん','#e0f2fe','#bbf7d0',['🌳','☁️']], ['おはなばたけ','#fefce8','#bef264',['🌷','🌼']],
+      ['うみ','#e0f2fe','#fde68a',['🌊','⛵']], ['もり','#ecfccb','#86efac',['🌲','🍄']], ['ゆきやま','#f1f5f9','#ffffff',['⛄','🏔️']],
+      ['ゆうえんち','#fdf4ff','#fbcfe8',['🎡','🎠']], ['よぞら','#1e1b4b','#312e81',['🌙','✨']], ['おしろ','#fdf2f8','#e9d5ff',['🏰','🌈']], ['うちゅう','#0f172a','#1e293b',['🪐','🚀']]
+    ];
+    const PETS = [null,null,'🐥','🐰','🐱','🐶','🐹','🦊','🐼','🦄'];
+
+    function lvInfo(lv) {
+      const i = lv - 1, age = Math.min(9, Math.floor(i / 30)), k = i % 30;
+      const outfit = (k + age * 3) % 10;
+      const acc = age * 3 + Math.floor(k / 10);
+      const pattern = (Math.floor(k / 2) + age) % PATTERNS.length;
+      const held = k % 3 === 2 ? HELD[(Math.floor(k / 3) + age * 4) % HELD.length] : null;
+      const scene = (age + Math.floor(k / 10) * 3) % 10;
+      return { lv, age, k, outfit, acc, pattern, held, scene };
+    }
+    function lvTitle(lv) {
+      const f = lvInfo(lv);
+      const parts = [`${OUTFITS[f.outfit][0]}のふく`, ACCESSORIES[f.acc][1]];
+      if (f.held) parts.push(f.held);
+      return `${AGES[f.age].name}・${parts.join('・')}・${SCENES[f.scene][0]}`;
+    }
+
+    function growSVG(lv, opts = {}) {
+      const f = lvInfo(lv), A = AGES[f.age], O = OUTFITS[f.outfit], S = SCENES[f.scene];
+      const dark = f.scene === 7 || f.scene === 9;
+      const hairC = '#6b4423';
+      // 体の基準：足元 y=228、全体を scale で縮める
+      const s = A.scale, hs = A.head;
+      let hair = '';
+      const backHair = {
+        0: '', 1: '',
+        2: `<circle cx="62" cy="62" r="14" fill="${hairC}"/><circle cx="138" cy="62" r="14" fill="${hairC}"/>`,
+        3: `<path d="M58 60 q-18 20 -8 46 q10 -10 14 -30z M142 60 q18 20 8 46 q-10 -10 -14 -30z" fill="${hairC}"/>`,
+        4: `<path d="M60 56 q-6 40 10 50 l60 0 q16 -10 10 -50z" fill="${hairC}"/>`,
+        5: `<path d="M140 40 q30 10 22 70 q-10 -20 -24 -40z" fill="${hairC}"/>`,
+        6: `<path d="M60 60 q-8 30 -2 60 M140 60 q8 30 2 60" stroke="${hairC}" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="10 3"/>`,
+        7: `<path d="M58 50 q-12 60 0 90 l84 0 q12 -30 0 -90z" fill="${hairC}"/>`,
+        8: `<path d="M56 50 q-14 70 2 100 l84 0 q16 -30 2 -100z" fill="${hairC}"/>`,
+        9: `<path d="M56 50 q-16 76 4 108 l80 0 q20 -32 4 -108z" fill="${hairC}"/><path d="M140 50 q34 20 18 84 q-8 -30 -22 -50z" fill="${hairC}"/>`
+      }[A.hair];
+      const frontHair = A.hair <= 1
+        ? `<path d="M70 44 q30 -26 60 0 q-10 -4 -14 4 q-8 -10 -16 0 q-8 -10 -16 0 q-6 -8 -14 -4z" fill="${hairC}"/>${A.hair === 0 ? `<path d="M100 22 q6 -10 0 -14" stroke="${hairC}" stroke-width="4" fill="none" stroke-linecap="round"/>` : ''}`
+        : `<path d="M62 62 C 62 18, 138 18, 138 62 C 130 46, 118 40, 110 50 C 102 38, 90 38, 84 50 C 76 42, 66 48, 62 62 Z" fill="${hairC}"/>`;
+      // 服のもよう
+      const pat = {
+        '': '',
+        dots: `<circle cx="88" cy="150" r="3" fill="#fff" opacity=".8"/><circle cx="108" cy="162" r="3" fill="#fff" opacity=".8"/><circle cx="96" cy="176" r="3" fill="#fff" opacity=".8"/><circle cx="114" cy="140" r="3" fill="#fff" opacity=".8"/>`,
+        stripe: `<path d="M80 150 h40 M76 164 h48 M72 178 h56" stroke="#fff" stroke-width="3" opacity=".7"/>`,
+        star: `<text x="100" y="170" text-anchor="middle" font-size="16">⭐</text>`,
+        heart: `<text x="100" y="170" text-anchor="middle" font-size="16">💗</text>`
+      }[PATTERNS[f.pattern]];
+      const skirtW = 34 + f.age * 1.5;
+      const body = `
+        <rect x="88" y="186" width="9" height="38" rx="4" fill="#ffe4d6"/><rect x="103" y="186" width="9" height="38" rx="4" fill="#ffe4d6"/>
+        <ellipse cx="92" cy="226" rx="9" ry="5" fill="${O[2]}"/><ellipse cx="108" cy="226" rx="9" ry="5" fill="${O[2]}"/>
+        <path d="M84 124 L116 124 L${100 + skirtW} 192 L${100 - skirtW} 192 Z" fill="${O[1]}" stroke="${O[2]}" stroke-width="2.5" stroke-linejoin="round"/>
+        ${pat}
+        <path d="M84 128 q-16 18 -18 40" stroke="#ffe4d6" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M116 128 q16 18 18 40" stroke="#ffe4d6" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <circle cx="100" cy="128" r="4" fill="${O[2]}"/>`;
+      const face = `
+        <circle cx="100" cy="70" r="40" fill="#ffe4d6" stroke="#f5c6aa" stroke-width="2"/>
+        <g class="g-eyes"><ellipse cx="86" cy="74" rx="5" ry="6" fill="#3b2314"/><circle cx="84.5" cy="72" r="1.8" fill="#fff"/>
+        <ellipse cx="114" cy="74" rx="5" ry="6" fill="#3b2314"/><circle cx="112.5" cy="72" r="1.8" fill="#fff"/></g>
+        <ellipse cx="78" cy="86" rx="7" ry="4" fill="#fda4af" opacity=".7"/><ellipse cx="122" cy="86" rx="7" ry="4" fill="#fda4af" opacity=".7"/>
+        <path d="M92 90 q8 8 16 0" stroke="#e11d48" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      // 頭を大きめ（hs）にして子どもらしく
+      const head = `<g transform="translate(100 70) scale(${hs}) translate(-100 -70)">${backHair}${face}${frontHair}
+        <text x="${A.hair === 0 ? 100 : 128}" y="${A.hair === 0 ? 30 : 40}" text-anchor="middle" font-size="22">${ACCESSORIES[f.acc][0]}</text></g>`;
+      const held = f.held ? `<text x="${134}" y="${176}" text-anchor="middle" font-size="22">${f.held}</text>` : '';
+      const pet = PETS[f.age] ? `<text class="g-pet" x="40" y="222" font-size="${18 + f.age * 1.6}">${PETS[f.age]}</text>` : '';
+      const girl = `<g class="g-bob"><g transform="translate(100 230) scale(${s}) translate(-100 -230)">${head}${body}${held}</g></g>`;
+      const bg = opts.noBg ? '' : `
+        <rect x="0" y="0" width="200" height="240" fill="${S[1]}"/>
+        <rect x="0" y="196" width="200" height="44" fill="${S[2]}"/>
+        <text x="28" y="${dark ? 40 : 60}" font-size="26" opacity=".9">${S[3][0]}</text>
+        <text x="160" y="${dark ? 70 : 52}" font-size="22" opacity=".9">${S[3][1]}</text>
+        ${dark ? '<text x="70" y="30" font-size="10">⭐</text><text x="140" y="110" font-size="8">⭐</text><text x="20" y="130" font-size="8">✨</text>' : ''}`;
+      return `<svg class="grow-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">${bg}${pet}${girl}
+        <text class="sparkle s1" x="150" y="140" font-size="12">✨</text><text class="sparkle s2" x="40" y="110" font-size="10">💖</text></svg>`;
+    }
+
+    let childName = load('mft_child_name', '');
+    let lastSeenLv = load('mft_last_lv', 0);
+    function growPts() { return earnedPoints(); }
+    function currentLv() { return levelFromPts(growPts()); }
+    function nameChan() { return childName ? `${childName}ちゃん` : 'おんなのこ'; }
+
+    function renderGrowth() {
+      renderSecretBook();
+      const pts = growPts(), lv = currentLv();
+      document.getElementById('grow-stage').innerHTML = growSVG(lv);
+      document.getElementById('grow-name').textContent = nameChan();
+      document.getElementById('grow-lv').textContent = `Lv.${lv} / ${MAX_LV}`;
+      document.getElementById('grow-title').textContent = lvTitle(lv);
+      document.getElementById('child-name-input').value = childName;
+      if (lv >= MAX_LV) {
+        document.getElementById('grow-bar').style.width = '100%';
+        document.getElementById('grow-next').textContent = '🎉 さいごまで そだったよ！おめでとう！';
+      } else {
+        const a = lvNeed(lv), b = lvNeed(lv + 1);
+        document.getElementById('grow-bar').style.width = ((pts - a) / (b - a) * 100) + '%';
+        document.getElementById('grow-next').textContent = `つぎのLvまで あと ${b - pts}pt（これまで ${pts}pt）`;
+      }
+      document.getElementById('rule-stamp').textContent = pointCfg.stamp;
+      document.getElementById('rule-crown').textContent = pointCfg.crown;
+      ['e10','e30','e60','es'].forEach(k => document.getElementById('rule-' + k).textContent = pointCfg[k]);
+      const em = document.getElementById('rule-emax'); if (em) em.textContent = eyePoints(EYE_MAX_MIN);
+      const all = pointBreakdown(), td = pointBreakdown(todayStr());
+      document.getElementById('pt-summary').innerHTML = `
+        <div class="pt-total">⭐ ごうけい <b>${all.total}</b> pt</div>
+        <div class="pt-grid">
+          <div><span>🌸 お口トレ</span><b>${all.mouth}</b>pt</div>
+          <div><span>🧸 アイパッチ</span><b>${all.eye}</b>pt</div>
+          <div><span>☀️ きょう</span><b>${td.total}</b>pt</div>
+        </div>`;
+      // アルバム：10Lvごと
+      const album = document.getElementById('grow-album'); album.innerHTML = '';
+      for (let L = 1; L <= MAX_LV; L += 10) {
+        const cell = document.createElement('div');
+        cell.className = 'album-cell' + (L <= lv ? '' : ' locked');
+        cell.innerHTML = L <= lv ? `${growSVG(L)}<small>Lv.${L}</small>` : `<span>？</span><small>Lv.${L}</small>`;
+        if (L <= lv) cell.onclick = () => {
+          document.getElementById('grow-stage').innerHTML = growSVG(L);
+          document.getElementById('grow-title').textContent = `（Lv.${L}のころ）` + lvTitle(L);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        album.appendChild(cell);
+      }
+    }
+    function checkLevelUp() {
+      const lv = currentLv();
+      if (lastSeenLv === 0) { lastSeenLv = lv; store('mft_last_lv', lv); return; }
+      if (lv > lastSeenLv) {
+        const from = lastSeenLv; lastSeenLv = lv; store('mft_last_lv', lv);
+        const ageUp = lvInfo(lv).age > lvInfo(from).age;
+        setTimeout(() => {
+          playFanfare(); confetti(50, ['🌱','🌸','⭐','💖','✨']);
+          speak(`${nameChan()}が ${ageUp ? AGES[lvInfo(lv).age].name + 'に なったよ' : 'おおきくなったよ'}！`);
+          tapToast(`<div class="lvup-svg">${growSVG(lv)}</div>🌱 レベルアップ！<br>${escapeHtml(nameChan())} Lv.${lv}${ageUp ? `<br>🎂 ${AGES[lvInfo(lv).age].name}になったよ！` : ''}`);
+        }, 2600);
+      } else if (lv < lastSeenLv) { lastSeenLv = lv; store('mft_last_lv', lv); }
+    }
+
+    // ===== お目トレ（ストップウォッチ） =====
+    let eyeWatch = load('mft_eyewatch_v1', { startedAt: null, acc: 0, date: null }); // acc はミリ秒
+    let eyeTick = null;
+    function eyeWatchRunning() { return !!eyeWatch.startedAt; }
+    function eyeElapsedMs() { return eyeWatch.acc + (eyeWatch.startedAt ? Date.now() - eyeWatch.startedAt : 0); }
+    function fmtHMS(ms) {
+      const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+      return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function eyeDateKey() { return eyeWatch.date || todayStr(); }
+    function eyeLiveMinutes() { return eyeMin(eyeRecords[eyeDateKey()]) + Math.floor(eyeElapsedMs() / 60000); }
+    const EYE_MILESTONES = [10, 30, 60, 90, 120, 150, 180];
+    let eyeLastAnnounced = 0;
+    function renderEye() {
+      const recorded = eyeMin(eyeRecords[todayStr()]);
+      const live = eyeWatch.date && eyeWatch.date !== todayStr() ? recorded : (eyeWatchRunning() || eyeWatch.acc ? eyeLiveMinutes() : recorded);
+      document.getElementById('eye-watch').textContent = fmtHMS(eyeElapsedMs());
+      document.getElementById('eye-today').textContent = `きょうのアイパッチ：${live}分（${eyePoints(live)}pt）`;
+      const next = EYE_MILESTONES.find(m => m > live);
+      document.getElementById('eye-next').textContent = next ? `あと${next - live}分で +${eyePoints(next) - eyePoints(live)}pt！` : '🎉 3時間たっせい！きょうのアイパッチポイントはMAX！';
+      const run = eyeWatchRunning();
+      document.getElementById('eye-start-btn').textContent = run ? '⏸ いちじていし' : (eyeWatch.acc ? '▶ さいかい' : '▶ スタート');
+      document.getElementById('eye-stop-btn').disabled = !run && !eyeWatch.acc;
+      document.getElementById('eye-stage').classList.toggle('running', run);
+      document.getElementById('eye-girl').innerHTML = growSVG(currentLv(), { noBg: true });
+      // 区切りでおうえん（タップで消える）
+      const nowMin = run || eyeWatch.acc ? live : 0;
+      const hit = EYE_MILESTONES.filter(m => m <= nowMin).pop() || 0;
+      if (run && hit > eyeLastAnnounced && eyeLastAnnounced !== -1) {
+        eyeLastAnnounced = hit;
+        playCheer();
+        tapToast(`🧸 ${hit >= 60 ? (hit / 60) + '時間' : hit + '分'}たったよ！<br>+${eyePoints(hit) - eyePoints(EYE_MILESTONES[EYE_MILESTONES.indexOf(hit) - 1] || 0)}pt ゲット！`);
+      }
+    }
+    function eyeSave() { store('mft_eyewatch_v1', eyeWatch); }
+    function eyeStartPause() {
+      if (eyeWatchRunning()) {
+        eyeWatch.acc += Date.now() - eyeWatch.startedAt; eyeWatch.startedAt = null;
+      } else {
+        if (!eyeWatch.date) eyeWatch.date = todayStr();
+        eyeWatch.startedAt = Date.now();
+        eyeLastAnnounced = EYE_MILESTONES.filter(m => m <= eyeLiveMinutes()).pop() || 0;
+        playTone(440, .08);
+      }
+      eyeSave(); renderEye(); updateMusic(); runEyeTick();
+    }
+    function eyeStop() {
+      if (eyeWatchRunning()) { eyeWatch.acc += Date.now() - eyeWatch.startedAt; eyeWatch.startedAt = null; }
+      const add = Math.round(eyeWatch.acc / 60000);
+      const date = eyeDateKey();
+      eyeWatch = { startedAt: null, acc: 0, date: null }; eyeSave();
+      if (add > 0) {
+        const before = eyePoints(eyeMin(eyeRecords[date]));
+        const m = Math.min(1440, eyeMin(eyeRecords[date]) + add);
+        eyeRecords[date] = { min: m }; store('mft_eye_v1', eyeRecords);
+        const gain = eyePoints(m) - before;
+        playFanfare(); confetti(40, ['🧸','⭐','✨','💖']);
+        tapToast(`🧸 おつかれさま！<br>${add}分 きろくしたよ${gain > 0 ? `<br>+${gain}pt！` : ''}`);
+      } else {
+        miniToast('1分より みじかかったので<br>きろくしなかったよ');
+      }
+      refreshAll(); renderEye(); updateMusic(); runEyeTick();
+    }
+    const EYE_HERD_CHANCE = 0.006; // 1分ごとに0.6%（1時間で約0.35回）
+    let eyeHerdMin = -1;
+    function runEyeTick() {
+      clearInterval(eyeTick);
+      if (eyeWatchRunning()) eyeTick = setInterval(() => {
+        if (document.getElementById('view-eye').classList.contains('hidden')) return;
+        renderEye();
+        const m = Math.floor(eyeElapsedMs() / 60000);
+        if (m !== eyeHerdMin) { if (eyeHerdMin >= 0 && Math.random() < EYE_HERD_CHANCE) secretHerd(); eyeHerdMin = m; }
+      }, 1000);
+    }
+    document.getElementById('eye-start-btn').onclick = eyeStartPause;
+    document.getElementById('eye-stop-btn').onclick = () => { if (confirm('おわりにして きろくする？')) eyeStop(); };
+    document.getElementById('child-name-input').onchange = e => {
+      childName = e.target.value.trim().slice(0, 12); store('mft_child_name', childName); renderGrowth();
+    };
+    runEyeTick();
+
+    document.getElementById('open-settings-btn').onclick = () => openSettingsModal(false);
+    document.getElementById('save-settings-btn').onclick = saveSettings;
+    document.getElementById('reset-defaults-btn').onclick = () => openSettingsModal(true);
+    document.getElementById('settings-modal').onclick = e => {
+      if (e.target.id === 'settings-modal') e.currentTarget.classList.remove('open');
+    };
+    document.getElementById('celebration-overlay').onclick = () => {
+      document.getElementById('celebration-overlay').classList.remove('show');
+      completedMenus.clear(); currentMenuIdx = 0;
+      showView('cal');
+    };
+
+    // Accept share code from URL (#MFT1:...)
+    if (location.hash.startsWith('#MFT1:')) {
+      document.getElementById('import-area').value = decodeURIComponent(location.hash.slice(1));
+      setTimeout(() => showView('cal'), 0);
+    }
+
+    renderMusicBtn();
+    refreshAll();
+    renderCurrentExercise();
+
+    // オフラインで使えるように（service worker）
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
