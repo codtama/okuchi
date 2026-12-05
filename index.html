@@ -1660,11 +1660,26 @@
       ['🐍','ヘビ'],['🦎','トカゲ'],['🐉','ドラゴン'],['🦄','ユニコーン'],['🐻‍❄️','シロクマ'],['🐈‍⬛','くろネコ']
     ];
     const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-silhouette','herd-neon','herd-pastel'];
-    const SECRET_CHANCE = 0.02; // 1メニューごとに2%（1日21メニューで約0.4回＝2〜3日に1回くらい）
+    const SECRET_CHANCE = 0.04; // 1メニューごとに4%（1日21メニューで約0.8回＝ほぼ毎日1回）
     let secretSeen = load('mft_secret_v1', {}); // { emoji: 回数 }
     function maybeSecretHerd() { if (Math.random() < SECRET_CHANCE) setTimeout(secretHerd, 1500 + Math.random() * 6000); }
     // 2だんかいの抽選：①「まだ見ていない動物」か「見たことある動物」かを決める → ②そのなかからランダム
     const SEEN_RATE = 0.25; // 見たことある動物が出る確率（25%）。まだ見ていない動物は75%
+    // 確変の合図：よそ見していても気づける、大きめのジングル＋声
+    function playHerdJingle(name) {
+      const t = 0;
+      // ドンドン！（たいこ）
+      [0, .18].forEach(d => { playTone(90, .25, 'square', t + d); playTone(60, .3, 'sine', t + d); });
+      // パラパラパラ↑ を2回（音を重ねて大きく）
+      const up = [523, 659, 784, 1047, 1319];
+      [0.4, 0.9].forEach((st, r) => up.forEach((f, i) => {
+        playTone(f * (r ? 1.12 : 1), .16, 'square', t + st + i * .07);
+        playTone(f * (r ? 1.12 : 1) * 2, .12, 'triangle', t + st + i * .07);
+      }));
+      // ジャーン！
+      [784, 988, 1175, 1568].forEach(f => { playTone(f, .9, 'square', t + 1.4); playTone(f, 1.1, 'triangle', t + 1.4); });
+      setTimeout(() => speak(`わあ！${name}のむれが きたよ！`), 1300);
+    }
     function pickSecretAnimal() {
       const all = SECRET_ANIMALS.map((_, i) => i);
       const unseen = all.filter(i => !secretSeen[SECRET_ANIMALS[i][0]]);
@@ -1702,7 +1717,8 @@
       herd.innerHTML = html;
       stage.appendChild(herd);
       stage.classList.add('rumble');
-      for (let k = 0; k < 50; k++) playTone(60 + Math.random() * 50, .2, 'sawtooth', k * .2);
+      playHerdJingle(name);
+      for (let k = 0; k < 40; k++) playTone(60 + Math.random() * 50, .2, 'sawtooth', 1.6 + k * .2);
       setTimeout(() => { herd.remove(); stage.classList.remove('rumble'); }, (SPAN + 3.2) * 1000);
     }
     function renderSecretBook() {
@@ -2420,7 +2436,7 @@
       }
       refreshAll(); renderEye(); updateMusic(); runEyeTick();
     }
-    const EYE_HERD_CHANCE = 0.006; // 1分ごとに0.6%（1時間で約0.35回）
+    const EYE_HERD_CHANCE = 0.012; // 1分ごとに1.2%（1時間で約0.7回）
     let eyeHerdMin = -1;
     function runEyeTick() {
       clearInterval(eyeTick);

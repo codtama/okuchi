@@ -1,5 +1,5 @@
 // アプリを更新したら、この番号を1つ上げる（例: v2 → v3）
-const CACHE = 'okuchi-v1';
+const CACHE = 'okuchi-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
