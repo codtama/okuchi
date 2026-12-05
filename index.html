@@ -943,6 +943,7 @@
     .dance-note { position:absolute; bottom:60px; font-size:22px; z-index:4; pointer-events:none; animation: noteUp 1.4s ease-out forwards; }
     @keyframes noteUp { 0%{ opacity:0; transform:translateY(0) scale(.6) rotate(-10deg);} 20%{opacity:1;} 100%{ opacity:0; transform:translateY(-110px) scale(1.2) rotate(15deg);} }
     .grow-stage { position:relative; }
+    .ver-tag { font-size:.6rem; color:var(--text-sub); background:#f1f5f9; border-radius:999px; padding:2px 7px; font-weight:bold; }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -950,7 +951,7 @@
   <div class="app-container">
     <header>
       <div class="title-area">
-        <h1>🎀 お口トレーニング</h1>
+        <h1>🎀 お口トレーニング <span class="ver-tag" id="app-ver"></span></h1>
         <p><span id="today-summary">きょうのスタンプ: 0 / 3</span><span class="pt-chip" id="header-points">⭐ 0pt</span></p>
       </div>
       <div style="display:flex;gap:6px;"><button class="settings-btn" id="music-btn" type="button">🎵 OFF</button><button class="settings-btn" id="open-settings-btn" type="button">⚙️</button></div>
@@ -1148,6 +1149,7 @@
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal-card">
       <h2>⚙️ 回数・秒数せってい</h2>
+      <p class="small-note" id="app-ver-settings" style="margin:-4px 0 8px;"></p>
       <p class="small-note" style="margin:0 0 12px;">先生から教えてもらった回数に合わせて変えられます（時間は「秒」で入力）。</p>
       <div id="settings-list"></div>
       <h3 class="section-title" style="margin-top:16px;">ポイント設定</h3>
@@ -1212,6 +1214,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
+    const APP_VERSION = 'v17'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -2472,6 +2475,8 @@
       setTimeout(() => showView('cal'), 0);
     }
 
+    document.getElementById('app-ver').textContent = APP_VERSION;
+    document.getElementById('app-ver-settings').textContent = `アプリのバージョン：${APP_VERSION}`;
     renderMusicBtn();
     refreshAll();
     renderCurrentExercise();
