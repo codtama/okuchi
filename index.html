@@ -894,9 +894,9 @@
     .eye-stage .herd ~ .eye-girl, .eye-girl { z-index:2; }
     .herd .giant { will-change:left; }
     .giant { position:absolute; left:100%; line-height:1; animation: stampede 2.6s linear forwards; }
-    .giant > span { display:inline-block; transform:scaleX(-1); animation: gallop .3s ease-in-out infinite; }
+    .giant > span { display:inline-block; animation: gallop .3s ease-in-out infinite; }
     @keyframes stampede { from { left:110%; } to { left:-170px; } }
-    @keyframes gallop { 0%,100%{ transform:scaleX(-1) translateY(0) rotate(-3deg);} 50%{ transform:scaleX(-1) translateY(-18px) rotate(3deg);} }
+    @keyframes gallop { 0%,100%{ transform:translateY(0) rotate(3deg);} 50%{ transform:translateY(-18px) rotate(-3deg);} }
     .dust { position:absolute; bottom:20px; left:100%; font-size:36px; opacity:.8; animation: stampede 2.6s linear forwards, dustFade 2.6s linear forwards; }
     @keyframes dustFade { 60% { opacity:.8; } 100% { opacity:0; } }
     .herd-label { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:1000; background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#60a5fa,#a78bfa); color:#fff; font-weight:bold; padding:6px 14px; border-radius:999px; white-space:nowrap; text-align:center; font-size:.9rem; text-shadow:0 1px 2px rgba(0,0,0,.3); animation: popIn .5s cubic-bezier(0.34,1.56,0.64,1); }
@@ -944,6 +944,21 @@
     @keyframes noteUp { 0%{ opacity:0; transform:translateY(0) scale(.6) rotate(-10deg);} 20%{opacity:1;} 100%{ opacity:0; transform:translateY(-110px) scale(1.2) rotate(15deg);} }
     .grow-stage { position:relative; }
     .ver-tag { font-size:.6rem; color:var(--text-sub); background:#f1f5f9; border-radius:999px; padding:2px 7px; font-weight:bold; }
+    .book-cell { cursor:pointer; }
+    .zoom-card { text-align:center; overflow:hidden; }
+    .zoom-no { font-size:.8rem; color:var(--text-sub); font-weight:bold; }
+    .zoom-emoji { font-size:9rem; line-height:1.1; animation: zoomIn .6s cubic-bezier(0.34,1.56,0.64,1), zoomBounce 1.2s ease-in-out .6s infinite; }
+    .zoom-emoji.unknown { color:#cbd5e1; font-weight:bold; animation: zoomIn .5s ease; }
+    .zoom-name { font-size:1.5rem; font-weight:bold; color:var(--primary-dark); margin:4px 0; }
+    .zoom-run { font-size:2rem; white-space:nowrap; margin-top:10px; animation: zoomRun 3s linear infinite; }
+    @keyframes zoomIn { from { transform:scale(.2) rotate(-20deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
+    @keyframes zoomBounce { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-14px) rotate(4deg); } }
+    @keyframes zoomRun { from { transform:translateX(120%); } to { transform:translateX(-120%); } }
+    .grow-stage { cursor:pointer; }
+    .grow-pop .grow-svg { animation: growPop .6s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes growPop { 0% { transform:scale(.7) rotate(-8deg); } 60% { transform:scale(1.08) rotate(4deg); } 100% { transform:scale(1) rotate(0); } }
+    .grow-burst { position:absolute; left:50%; top:50%; font-size:22px; pointer-events:none; z-index:5; animation: burst .9s ease-out forwards; }
+    @keyframes burst { from { transform:translate(-50%,-50%) scale(.4); opacity:1; } to { transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity:0; } }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -1114,7 +1129,8 @@
     <section id="view-reward" class="hidden">
       <div class="card" style="text-align:center;">
         <div class="grow-name-row"><span id="grow-name" class="grow-name"></span><span class="pt-chip" id="grow-lv"></span></div>
-        <div id="grow-stage" class="grow-stage"></div>
+        <div id="grow-stage" class="grow-stage" title="タップしてみてね"></div>
+        <p class="small-note">👆 タップすると Lv.<span id="grow-block"></span> の すがたが見られるよ <b id="grow-view-lv" style="color:#e84e82;"></b></p>
         <p class="small-note" id="grow-title" style="font-weight:bold;"></p>
         <div class="progress-strip"><div id="grow-bar"></div></div>
         <p class="small-note" id="grow-next"></p>
@@ -1127,9 +1143,9 @@
       <div class="card">
         <h3 class="section-title">⭐ ポイントのもらいかた</h3>
         <div class="rule-list">
-          🌸 お口トレ1回クリア：<b id="rule-stamp">10</b>pt<br>
-          👑 1日3回ぜんぶ：ボーナス <b id="rule-crown">10</b>pt<br>
-          🧸 アイパッチ：10分で<b id="rule-e10"></b>pt ／ 30分で+<b id="rule-e30"></b>pt ／ 1時間で+<b id="rule-e60"></b>pt ／ そのあと30分ごとに+<b id="rule-es"></b>pt（3時間＝<b id="rule-emax"></b>ptまで）
+          🌸 お口トレ：1メニューごとに<b id="rule-menu"></b>pt ／ 7つぜんぶで合計<b id="rule-full"></b>pt<br>
+          🐹 マンチー：5分ごとに +<b id="rule-munchy"></b>pt ボーナス<br>
+          🧸 お目トレ：2分ごとに<b id="rule-e2"></b>pt ／ はじめの10分で+<b id="rule-e10"></b>pt ／ 30分ごとに+<b id="rule-e30"></b>pt（3時間＝<b id="rule-emax"></b>ptまで）
         </div>
         <p class="small-note">ポイントがたまると女の子がそだちます（ぜんぶで300パターン）。</p>
       </div>
@@ -1153,9 +1169,12 @@
       <p class="small-note" style="margin:0 0 12px;">先生から教えてもらった回数に合わせて変えられます（時間は「秒」で入力）。</p>
       <div id="settings-list"></div>
       <h3 class="section-title" style="margin-top:16px;">ポイント設定</h3>
-      <div class="setting-item"><span class="setting-label">お口トレ1回</span><div class="setting-input-wrap"><input class="setting-input" id="pt-stamp" type="number" min="0"/>pt</div></div>
-      <div class="setting-item"><span class="setting-label">3回ボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-crown" type="number" min="0"/>pt</div></div>
-      <div class="setting-item"><span class="setting-label">アイパッチ 10分</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e10" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 30分</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e30" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 1時間</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e60" type="number" min="0"/>pt</div></div><div class="setting-item"><span class="setting-label">アイパッチ 以降30分ごと</span><div class="setting-input-wrap"><input class="setting-input" id="pt-es" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">お口トレ 1メニュー</span><div class="setting-input-wrap"><input class="setting-input" id="pt-menu" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">お口トレ 7つぜんぶ（合計）</span><div class="setting-input-wrap"><input class="setting-input" id="pt-full" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">マンチー 5分ごとボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-munchy" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">お目トレ 2分ごと</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e2" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">お目トレ はじめの10分ボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e10" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">お目トレ 30分ごとボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e30" type="number" min="0"/>pt</div></div>
       <div class="btn-row" style="margin-top:18px;">
         <button class="sub-btn" id="reset-defaults-btn" type="button">初期値にもどす</button>
         <button class="action-btn" id="save-settings-btn" type="button">ほぞんする</button>
@@ -1205,6 +1224,11 @@
     </div>
   </div>
 
+  <!-- ZOOM (動物図鑑) -->
+  <div class="modal-backdrop" id="zoom-modal">
+    <div class="modal-card zoom-card"></div>
+  </div>
+
   <!-- CELEBRATION OVERLAY -->
   <div class="celebration-overlay" id="celebration-overlay">
     <div class="big-stamp" id="celebration-icon">🌸</div>
@@ -1214,7 +1238,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v17'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v18'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -1238,7 +1262,9 @@
         video:'https://youtu.be/aodXF_f061Q', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
         points:['マンチーをお口の中に入れて、もぐもぐかむ'] }
     ];
-    const DEFAULT_POINTS = { stamp:10, crown:10, e10:10, e30:15, e60:15, es:15 };
+    // v18 のポイント：お口トレ1メニュー1pt／7つ全部で10pt／マンチー5分ごと+2pt
+    //                お目トレ2分ごと1pt＋はじめの10分で+10pt＋30分ごとに+10pt（3時間まで）
+    const DEFAULT_POINTS = { menu:1, full:10, munchy:2, e2:1, e10:10, e30:10 };
     const POINT_KEYS = Object.keys(DEFAULT_POINTS);
     const DEFAULT_REWARDS = [
       { name:'シール1まい', cost:30 }, { name:'すきなおやつ', cost:60 },
@@ -1257,14 +1283,10 @@
     let savedTargets = load('mft_targets_v6', {});
     let exercises = DEFAULT_EXERCISES.map(ex => ({ ...ex, target: savedTargets[ex.id] || ex.target }));
     let stampRecords = load('mft_stamps_v1', {});
+    // 回ごとの「おわったメニュー」と「マンチーのボーナス回数」 { 'YYYY-MM-DD': [ {m:[0,3,..], b:1}, {..}, {..} ] }
+    let menuRecords = load('mft_menus_v1', {});
     let eyeRecords = load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
-    let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v1', {}) };
-    // v10：アイパッチの点数を半分に（前に保存した設定も1回だけ半分にする）
-    if (!load('mft_eyehalf_v1', false)) {
-      const saved = load('mft_pointcfg_v1', null);
-      if (saved) { ['e10','e30','e60','es'].forEach(k => { if (saved[k] != null) pointCfg[k] = Math.round(saved[k] / 2); }); store('mft_pointcfg_v1', pointCfg); }
-      store('mft_eyehalf_v1', true);
-    }
+    let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v2', {}) };
     let rewards = load('mft_rewards_v1', null) || clone(DEFAULT_REWARDS);
     let redeemLog = load('mft_redeem_v1', []);     // [{ id, date, name, cost }]
 
@@ -1297,33 +1319,41 @@
     }
 
     // --- Points ---
+    function sessionPoints(date, idx) {
+      const done = (stampRecords[date] || [])[idx];
+      const rec = ((menuRecords[date] || [])[idx]) || { m: [], b: 0 };
+      const bonus = (rec.b || 0) * pointCfg.munchy;
+      if (done) return pointCfg.full + bonus;
+      return (rec.m || []).length * pointCfg.menu + bonus;
+    }
+    function mouthPoints(date) { return [0,1,2].reduce((a, i) => a + sessionPoints(date, i), 0); }
+    function allDates() { return [...new Set([...Object.keys(stampRecords), ...Object.keys(menuRecords)])]; }
     function earnedPoints() {
       let total = 0;
-      Object.values(stampRecords).forEach(s => {
-        const n = s.filter(Boolean).length;
-        total += n * pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
-      });
+      allDates().forEach(d => total += mouthPoints(d));
       Object.values(eyeRecords).forEach(e => { total += eyePoints(eyeMin(e)); });
       return total;
+    }
+    function recordMenuDone(date, sess, menuIdx, munchyUnits) {
+      const day = menuRecords[date] || (menuRecords[date] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
+      const r = day[sess] || (day[sess] = { m: [], b: 0 });
+      if (!r.m.includes(menuIdx)) r.m.push(menuIdx);
+      if (munchyUnits) r.b = Math.max(r.b || 0, munchyUnits);
+      store('mft_menus_v1', menuRecords);
     }
     function eyeMin(e) { if (!e) return 0; return e.min || (e.done ? 10 : 0); }
     const EYE_MAX_MIN = 180; // ポイントは3時間まで（時間の記録はそれ以上もOK）
     function eyePoints(m) {
       m = Math.min(m, EYE_MAX_MIN);
-      let p = 0;
-      if (m >= 10) p += pointCfg.e10;
-      if (m >= 30) p += pointCfg.e30;
-      if (m >= 60) p += pointCfg.e60;
-      if (m >= 90) p += Math.floor((m - 60) / 30) * pointCfg.es;
+      let p = Math.floor(m / 2) * pointCfg.e2;      // 2分ごと
+      if (m >= 10) p += pointCfg.e10;               // はじめの10分ボーナス
+      p += Math.floor(m / 30) * pointCfg.e30;       // 30分ごとボーナス
       return p;
     }
     // ポイントのうちわけ（date を渡すとその日だけ）
     function pointBreakdown(date) {
       let mouth = 0, eye = 0;
-      Object.entries(stampRecords).forEach(([d, st]) => {
-        if (date && d !== date) return;
-        const n = st.filter(Boolean).length; mouth += n * pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
-      });
+      allDates().forEach(d => { if (date && d !== date) return; mouth += mouthPoints(d); });
       Object.entries(eyeRecords).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
       return { mouth, eye, total: mouth + eye };
     }
@@ -1662,7 +1692,7 @@
       ['🐜','アリ'],['🦉','フクロウ'],['🦅','ワシ'],['🦆','アヒル'],['🐦','ことり'],['🐤','ひよこ'],['🦇','コウモリ'],['🐸','カエル'],
       ['🐍','ヘビ'],['🦎','トカゲ'],['🐉','ドラゴン'],['🦄','ユニコーン'],['🐻‍❄️','シロクマ'],['🐈‍⬛','くろネコ']
     ];
-    const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-silhouette','herd-neon','herd-pastel'];
+    const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-neon','herd-pastel','herd-plain'];
     const SECRET_CHANCE = 0.04; // 1メニューごとに4%（1日21メニューで約0.8回＝ほぼ毎日1回）
     let secretSeen = load('mft_secret_v1', {}); // { emoji: 回数 }
     function maybeSecretHerd() { if (Math.random() < SECRET_CHANCE) setTimeout(secretHerd, 1500 + Math.random() * 6000); }
@@ -1728,8 +1758,22 @@
       const el = document.getElementById('secret-book'); if (!el) return;
       const got = SECRET_ANIMALS.filter(([e]) => secretSeen[e]).length;
       document.getElementById('secret-count').textContent = `${got} / ${SECRET_ANIMALS.length}`;
-      el.innerHTML = SECRET_ANIMALS.map(([e, n]) => secretSeen[e]
-        ? `<div class="book-cell" title="${n}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown">？<small>？？？</small></div>`).join('');
+      el.innerHTML = SECRET_ANIMALS.map(([e, n], i) => secretSeen[e]
+        ? `<div class="book-cell" data-i="${i}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown" data-i="${i}">？<small>？？？</small></div>`).join('');
+      el.querySelectorAll('.book-cell').forEach(c => c.onclick = () => openAnimalZoom(Number(c.dataset.i)));
+    }
+    // 図鑑の動物を大きく表示
+    function openAnimalZoom(i) {
+      const [e, n] = SECRET_ANIMALS[i], seen = secretSeen[e];
+      const box = document.getElementById('zoom-modal');
+      box.querySelector('.zoom-card').innerHTML = seen
+        ? `<div class="zoom-no">No.${i + 1}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div>
+           <div class="small-note">これまでに ${seen} 回 見たよ！</div><div class="zoom-run">${e.repeat(5)}</div>`
+        : `<div class="zoom-no">No.${i + 1}</div><div class="zoom-emoji unknown">？</div><div class="zoom-name">？？？</div>
+           <div class="small-note">まだ見つけていないよ。トレーニングをがんばると会えるかも！</div>`;
+      box.classList.add('open');
+      if (seen) { [523,659,784,1047].forEach((f, k) => playTone(f, .14, 'triangle', k * .08)); speak(n); }
+      else playTone(330, .2, 'sine');
     }
 
     // --- Effects ---
@@ -1990,28 +2034,35 @@
     // --- Completion ---
     function handleMenuComplete() {
       counterActiveUntil = 0; setTimeout(updateMusic, 0);
+      const before = sessionPoints(todayStr(), currentSession);
+      const exDone = exercises[currentMenuIdx];
+      const munchyUnits = exDone.id === 'munchy' ? Math.floor(exDone.target / 300) : 0;
+      recordMenuDone(todayStr(), currentSession, currentMenuIdx, munchyUnits);
       completedMenus.add(currentMenuIdx);
       renderMenuDots();
       if (completedMenus.size >= exercises.length) {
         setDayStamp(todayStr(), currentSession, true);
         const icon = SESSION_STAMPS[currentSession];
         const n = getDayStamps(todayStr()).filter(Boolean).length;
-        let gained = pointCfg.stamp + (n === 3 ? pointCfg.crown : 0);
+        const gained = sessionPoints(todayStr(), currentSession) - before;
         document.getElementById('celebration-icon').textContent = n === 3 ? '👑' : icon;
         document.getElementById('celebration-text').innerHTML =
           `${SESSION_NAMES[currentSession]}のスタンプ（${icon}）ゲット！<br><b style="color:#d97706">+${gained}pt</b>（${escapeHtml(nameChan())} Lv.${currentLv()}）`
-          + (n === 3 ? '<br>きょうは3回ぜんぶ！👑ボーナス！' : '');
+          + `<br>この回は ${sessionPoints(todayStr(), currentSession)}pt` + (n === 3 ? '<br>きょうは3回ぜんぶ！👑' : '');
         document.getElementById('celebration-overlay').classList.add('show');
         document.querySelectorAll('.tap-toast-back').forEach(x => x.remove());
         playFanfare(); confetti(60);
       } else {
         const ex = exercises[currentMenuIdx];
+        window._menuGain = sessionPoints(todayStr(), currentSession) - before;
+        window._munchyBonus = munchyUnits * pointCfg.munchy;
+        refreshAll();
         playFanfare(); confetti(30, ex.animals.concat(['🎉','✨']));
         document.querySelectorAll('.tap-toast-back').forEach(x => x.remove());
         let next = currentMenuIdx + 1;
         while (next < exercises.length && completedMenus.has(next)) next++;
         if (next >= exercises.length) next = exercises.findIndex((_, i) => !completedMenus.has(i));
-        tapToast(`🎉 ${ex.animals[0]} ${ex.name}<br>クリア！`, () => { if (next !== -1) selectMenu(next); });
+        tapToast(`🎉 ${ex.animals[0]} ${ex.name}<br>クリア！ +${window._menuGain}pt${window._munchyBonus ? `<br>（マンチーボーナス +${window._munchyBonus}pt）` : ''}`, () => { if (next !== -1) selectMenu(next); });
       }
     }
 
@@ -2060,7 +2111,7 @@
 
     // --- Share ---
     function encodeShare() {
-      const data = { v:1, stamps: stampRecords, eye: eyeRecords, redeem: redeemLog, secret: secretSeen };
+      const data = { v:1, stamps: stampRecords, eye: eyeRecords, redeem: redeemLog, secret: secretSeen, menus: menuRecords };
       return 'MFT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     }
     function decodeShare(code) {
@@ -2099,6 +2150,12 @@
         const cur = eyeRecords[d] || {};
         const m = Math.max(eyeMin(cur), eyeMin(e)); if (m) eyeRecords[d] = { min: m };
       });
+      Object.entries(data.menus || {}).forEach(([d, arr]) => {
+        (arr || []).forEach((r, i) => { if (!r) return;
+          (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0));
+          if (r.b) recordMenuDone(d, i, (r.m || [])[0] ?? 6, r.b);
+        });
+      });
       Object.entries(data.secret || {}).forEach(([e, c]) => { secretSeen[e] = Math.max(secretSeen[e] || 0, Number(c) || 1); });
       store('mft_secret_v1', secretSeen);
       const ids = new Set(redeemLog.map(r => r.id));
@@ -2121,10 +2178,7 @@
         list.appendChild(row);
       });
       const pc = useDefaults ? DEFAULT_POINTS : pointCfg;
-      document.getElementById('pt-stamp').value = pc.stamp; document.getElementById('pt-crown').value = pc.crown;
-      document.getElementById('pt-stamp').value = pc.stamp;
-      document.getElementById('pt-crown').value = pc.crown;
-      POINT_KEYS.filter(k => k[0] === 'e').forEach(k => document.getElementById('pt-' + k).value = pc[k]);
+      POINT_KEYS.forEach(k => document.getElementById('pt-' + k).value = pc[k]);
       document.getElementById('settings-modal').classList.add('open');
     }
     function saveSettings() {
@@ -2138,7 +2192,7 @@
         const v = Number(document.getElementById('pt-' + k).value);
         pointCfg[k] = isNaN(v) || v < 0 ? pointCfg[k] : v;
       });
-      store('mft_pointcfg_v1', pointCfg);
+      store('mft_pointcfg_v2', pointCfg);
       document.getElementById('settings-modal').classList.remove('open');
       renderCurrentExercise(); refreshAll();
     }
@@ -2320,13 +2374,41 @@
     function currentLv() { return levelFromPts(growPts()); }
     function nameChan() { return childName ? `${childName}ちゃん` : 'おんなのこ'; }
 
+    // キャラをタップ：いまの10レベルの中の姿を順番に見られる＋演出
+    let growViewLv = null;
+    function growTap() {
+      const lv = currentLv(), base = Math.floor((lv - 1) / 10) * 10 + 1;
+      growViewLv = growViewLv && growViewLv >= base && growViewLv < lv ? growViewLv + 1 : base;
+      if (growViewLv === lv && lv === base) growViewLv = lv;
+      const st = document.getElementById('grow-stage');
+      st.innerHTML = growSVG(growViewLv);
+      st.classList.remove('grow-pop'); void st.offsetWidth; st.classList.add('grow-pop');
+      document.getElementById('grow-title').textContent =
+        (growViewLv === lv ? '✨いまのすがた：' : `（Lv.${growViewLv}のころ）`) + lvTitle(growViewLv);
+      document.getElementById('grow-view-lv').textContent = `Lv.${growViewLv}`;
+      const items = ['✨','💖','⭐','🌸','🎀','🫧'];
+      for (let k = 0; k < 10; k++) {
+        const sp = document.createElement('span'); sp.className = 'grow-burst';
+        sp.textContent = items[k % items.length];
+        const a = (k / 10) * Math.PI * 2;
+        sp.style.setProperty('--dx', Math.cos(a) * 110 + 'px'); sp.style.setProperty('--dy', Math.sin(a) * 110 + 'px');
+        st.appendChild(sp); setTimeout(() => sp.remove(), 900);
+      }
+      const notes = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319];
+      playTone(notes[(growViewLv - 1) % 10], .18, 'triangle'); playTone(notes[(growViewLv - 1) % 10] * 1.5, .22, 'sine', .08);
+      if (growViewLv === lv) speak(`いまの ${nameChan()}だよ！`);
+    }
     function renderGrowth() {
+      growViewLv = null;
       renderSecretBook();
       const pts = growPts(), lv = currentLv();
       document.getElementById('grow-stage').innerHTML = growSVG(lv);
       document.getElementById('grow-name').textContent = nameChan();
       document.getElementById('grow-lv').textContent = `Lv.${lv} / ${MAX_LV}`;
       document.getElementById('grow-title').textContent = lvTitle(lv);
+      const gb = Math.floor((lv - 1) / 10) * 10 + 1;
+      document.getElementById('grow-block').textContent = gb === lv ? `${lv}` : `${gb}〜${lv}`;
+      document.getElementById('grow-view-lv').textContent = '';
       document.getElementById('child-name-input').value = childName;
       if (lv >= MAX_LV) {
         document.getElementById('grow-bar').style.width = '100%';
@@ -2336,9 +2418,7 @@
         document.getElementById('grow-bar').style.width = ((pts - a) / (b - a) * 100) + '%';
         document.getElementById('grow-next').textContent = `つぎのLvまで あと ${b - pts}pt（これまで ${pts}pt）`;
       }
-      document.getElementById('rule-stamp').textContent = pointCfg.stamp;
-      document.getElementById('rule-crown').textContent = pointCfg.crown;
-      ['e10','e30','e60','es'].forEach(k => document.getElementById('rule-' + k).textContent = pointCfg[k]);
+      POINT_KEYS.forEach(k => { const el = document.getElementById('rule-' + k); if (el) el.textContent = pointCfg[k]; });
       const em = document.getElementById('rule-emax'); if (em) em.textContent = eyePoints(EYE_MAX_MIN);
       const all = pointBreakdown(), td = pointBreakdown(todayStr());
       document.getElementById('pt-summary').innerHTML = `
@@ -2452,6 +2532,8 @@
     }
     document.getElementById('eye-start-btn').onclick = eyeStartPause;
     document.getElementById('eye-stop-btn').onclick = () => { if (confirm('おわりにして きろくする？')) eyeStop(); };
+    document.getElementById('grow-stage').onclick = growTap;
+    document.getElementById('zoom-modal').onclick = () => document.getElementById('zoom-modal').classList.remove('open');
     document.getElementById('child-name-input').onchange = e => {
       childName = e.target.value.trim().slice(0, 12); store('mft_child_name', childName); renderGrowth();
     };
