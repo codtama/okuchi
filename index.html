@@ -1091,7 +1091,7 @@
         <h3 class="section-title">📤 きろくを共有する</h3>
         <p class="small-note">「共有コードを送る」でLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
         <div class="btn-row" style="flex-wrap:wrap;">
-          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る</button>
+          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る<small id="share-code-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
           <button class="sub-btn" id="share-text-btn" type="button">📝 今月のまとめ</button>
         </div>
         <textarea class="text-input" id="import-area" placeholder="ここに共有コードをはりつけ" style="margin-top:12px;"></textarea>
@@ -1238,7 +1238,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v18'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v19'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -1919,7 +1919,7 @@
       document.getElementById('header-points').textContent = `🌱 Lv.${currentLv()}・⭐${earnedPoints()}pt`;
       checkLevelUp();
       renderSessionBar();
-      if (!document.getElementById('view-cal').classList.contains('hidden')) renderCalendar();
+      if (!document.getElementById('view-cal').classList.contains('hidden')) { renderCalendar(); refreshShareCode(); }
       if (!document.getElementById('view-reward').classList.contains('hidden')) renderRewards();
     }
     function renderSessionBar() {
@@ -2110,15 +2110,61 @@
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     // --- Share ---
-    function encodeShare() {
-      const data = { v:1, stamps: stampRecords, eye: eyeRecords, redeem: redeemLog, secret: secretSeen, menus: menuRecords };
-      return 'MFT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    // ===== 共有コード（v19：短いコード MFT2） =====
+    // 日付は 2025-01-01 からの日数、からっぽの日は入れない、さらに圧縮して短くする
+    const SHARE_EPOCH = Date.UTC(2025, 0, 1);
+    const d2n = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - SHARE_EPOCH) / 864e5).toString(36); };
+    const n2d = n => { const t = new Date(SHARE_EPOCH + parseInt(n, 36) * 864e5); return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`; };
+    function compactData() {
+      const st = [], ey = [], mn = [], sc = [];
+      Object.entries(stampRecords).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
+      Object.entries(eyeRecords).forEach(([d, e]) => { const m = eyeMin(e); if (m) ey.push(d2n(d) + '.' + m.toString(36)); });
+      Object.entries(menuRecords).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
+        if (!r || (!(r.m || []).length && !r.b)) return;
+        const mask = (r.m || []).reduce((v, x) => v | (1 << x), 0);
+        mn.push(d2n(d) + '.' + i + mask.toString(36) + (r.b ? '.' + r.b : ''));
+      }));
+      SECRET_ANIMALS.forEach(([e], i) => { if (secretSeen[e]) sc.push(i.toString(36) + (secretSeen[e] > 1 ? '.' + secretSeen[e] : '')); });
+      return [st.join(','), ey.join(','), mn.join(','), sc.join(',')].join('~');
     }
-    function decodeShare(code) {
-      const m = code.trim().match(/MFT1:([A-Za-z0-9+/=]+)/);
-      if (!m) throw new Error('code');
-      return JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    function expandData(txt) {
+      const [st = '', ey = '', mn = '', sc = ''] = txt.split('~');
+      const data = { stamps:{}, eye:{}, menus:{}, secret:{} };
+      st.split(',').filter(Boolean).forEach(x => { const bits = Number(x.slice(-1)); data.stamps[n2d(x.slice(0, -1))] = [0,1,2].map(i => !!(bits & (1 << i))); });
+      ey.split(',').filter(Boolean).forEach(x => { const [d, m] = x.split('.'); data.eye[n2d(d)] = { min: parseInt(m, 36) }; });
+      mn.split(',').filter(Boolean).forEach(x => {
+        const [d, sm, b] = x.split('.'); const sess = Number(sm[0]), mask = parseInt(sm.slice(1), 36);
+        const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
+        day[sess] = { m: [0,1,2,3,4,5,6,7,8,9].filter(k => mask & (1 << k)), b: Number(b) || 0 };
+      });
+      sc.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = SECRET_ANIMALS[parseInt(i, 36)]; if (a) data.secret[a[0]] = Number(c) || 1; });
+      return data;
     }
+    const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    async function pipeBytes(bytes, stream) {
+      return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+    }
+    async function encodeShare() {
+      const raw = new TextEncoder().encode(compactData());
+      try { if ('CompressionStream' in window) return 'MFT2z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
+      return 'MFT2p' + b64u(raw);
+    }
+    async function decodeShare(code) {
+      const c = code.replace(/\s+/g, '');
+      let m = c.match(/MFT2([zp])([A-Za-z0-9_-]+)/);
+      if (m) {
+        let bytes = unb64u(m[2]);
+        if (m[1] === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+        return expandData(new TextDecoder().decode(bytes));
+      }
+      m = c.match(/MFT1:([A-Za-z0-9+/=]+)/);   // 前の長いコードもそのまま読める
+      if (m) return JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      throw new Error('code');
+    }
+    // ボタンを押したときにすぐ送れるよう、コードは先に作っておく（iPhoneの共有のため）
+    let shareCodeCache = '';
+    function refreshShareCode() { encodeShare().then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; }); }
     async function shareText(text) {
       if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(text); alert('コピーしました。LINEなどにはりつけてね'); }
@@ -2138,10 +2184,10 @@
       lines.push(`お口トレ ${tot}回 ／ アイパッチ ${eyeDays}日 ／ ポイント ${currentPoints()}pt`);
       return lines.join('\n');
     }
-    function importShare() {
+    async function importShare() {
       let data;
-      try { data = decodeShare(document.getElementById('import-area').value); }
-      catch (e) { alert('共有コードが読みこめませんでした。「MFT1:」からはじまるコードをはりつけてね'); return; }
+      try { data = await decodeShare(document.getElementById('import-area').value); }
+      catch (e) { alert('共有コードが読みこめませんでした。「MFT2」か「MFT1:」からはじまるコードをはりつけてね'); return; }
       if (!confirm('このきろくを今のカレンダーに合体しますか？')) return;
       Object.entries(data.stamps || {}).forEach(([d, s]) => {
         const cur = getDayStamps(d); stampRecords[d] = cur.map((v, i) => v || !!s[i]);
@@ -2204,7 +2250,7 @@
         document.getElementById('tab-' + v).classList.toggle('active', v === name);
         document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
       });
-      if (name === 'cal') renderCalendar();
+      if (name === 'cal') { renderCalendar(); refreshShareCode(); }
       if (name === 'reward') renderRewards();
       if (name === 'train') renderCurrentExercise();
       if (name === 'eye') renderEye();
@@ -2255,7 +2301,7 @@
     document.getElementById('eye-clear').onclick = () => setEyeMin(0);
     document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
 
-    document.getElementById('share-code-btn').onclick = () => shareText('お口トレーニングの共有コード\n' + encodeShare());
+    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare()));
     document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
     document.getElementById('import-btn').onclick = importShare;
 

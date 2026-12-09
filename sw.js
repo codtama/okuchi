@@ -1,5 +1,5 @@
 // アプリを更新したら index.html の APP_VERSION と同じ番号にする
-const CACHE = 'okuchi-v18';
+const CACHE = 'okuchi-v19';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
