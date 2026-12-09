@@ -844,6 +844,12 @@
     @keyframes girlJump { 50%{ transform:translateY(-10px) scale(1.04);} }
     .cloud { position:absolute; top:14px; font-size:22px; opacity:.6; animation: cloudMove 30s linear infinite; z-index:0; }
     @keyframes cloudMove { from { left:-40px; } to { left:110%; } }
+    .app-foot { max-width:520px; margin:8px auto 28px; padding:0 16px; text-align:center; font-size:.85rem; color:#9a7b86; }
+    .howto { background:#fff; border-radius:16px; box-shadow:0 2px 10px #0001; text-align:left; margin-bottom:12px; }
+    .howto summary { cursor:pointer; padding:12px 16px; font-weight:bold; color:#db2777; list-style:none; text-align:center; }
+    .howto-body { padding:0 16px 12px; color:#4b3a40; line-height:1.6; }
+    .howto-body h4 { margin:10px 0 2px; color:#be185d; } .howto-body ul { margin:0; padding-left:1.2em; }
+    .credit { margin:0; line-height:1.6; }
     #svg-container { position:relative; z-index:2; }
     .girl-pic { width:215px; height:215px; margin:0 auto; position:relative; }
     .girl-pic .bob { position:absolute; inset:0; animation: girlBob 3s ease-in-out infinite; transform-origin:50% 90%; }
@@ -1238,6 +1244,44 @@
     <div class="modal-card zoom-card"></div>
   </div>
 
+  <!-- FOOTER：使い方と製作 -->
+  <footer class="app-foot">
+    <details class="howto">
+      <summary>📖 使い方</summary>
+      <div class="howto-body">
+        <h4>✨ お口トレ</h4>
+        <ul>
+          <li>「あさ・ひる・よる」を選んで、メニュー1〜7を順番にやります。</li>
+          <li>時間のメニューは「▶ スタート」、回数のメニューは女の子か「タップ」ボタンを押して数えます。</li>
+          <li>半分で「がんばれー」、終わると「クリア！」。7つ全部でその回のスタンプがもらえます。</li>
+          <li>「先生の動画でかくにん」でお手本を見られます。</li>
+          <li>ときどき、どうぶつの大群（かくへん）が走ってきます。見たどうぶつは図鑑に入ります。</li>
+        </ul>
+        <h4>🧸 お目トレ（アイパッチ）</h4>
+        <ul>
+          <li>パッチをつけたらストップウォッチをスタート。はずしたらストップ。</li>
+          <li>時間がきろくに入り、ポイントがたまります（1日3時間まで）。</li>
+        </ul>
+        <h4>📅 きろく</h4>
+        <ul>
+          <li>カレンダーの日にちを押すと、その日のスタンプやアイパッチ時間をあとから直せます。</li>
+          <li>「共有コード」を家族に送り、受け取った人が「読みこむ」と記録が合わさります（上書きはされません）。</li>
+        </ul>
+        <h4>🌱 そだてる</h4>
+        <ul>
+          <li>ポイントがたまると女の子がレベルアップ（Lv.300まで）。名前もつけられます。</li>
+          <li>アルバムで、これまでのすがたを見返せます。</li>
+        </ul>
+        <h4>🎵 おんがく・せってい</h4>
+        <ul>
+          <li>右上の 🔇 で音のオン・オフ、⚙️ で音楽（ランダム100曲・自分のmp3）や音量をえらべます。</li>
+          <li>ホーム画面に追加すると、電波がなくても使えます。</li>
+        </ul>
+      </div>
+    </details>
+    <p class="credit">🎀 おくちトレーニング <span id="foot-ver"></span><br>つくった人：codtama（Claude といっしょに製作）<br>© 2026 codtama</p>
+  </footer>
+
   <!-- CELEBRATION OVERLAY -->
   <div class="celebration-overlay" id="celebration-overlay">
     <div class="big-stamp" id="celebration-icon">🌸</div>
@@ -1247,7 +1291,8 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v22'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v23';
+    document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
