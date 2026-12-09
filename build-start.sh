@@ -6,6 +6,6 @@ mkdir -p start
 sed "s/const APP_PLAN = 'full'/const APP_PLAN = 'lite'/" index.html > start/index.html
 sed "s/okuchi-v/okuchi-start-v/" sw.js > start/sw.js
 sed 's/"お口トレーニング"/"おくちトレ"/; s/"お口トレ"/"おくちトレ"/' manifest.webmanifest > start/manifest.webmanifest
-cp icon-*.png start/
+cp icon-*.png start/ && cp icons-start/icon-*.png start/  # おくちトレは3Dの女の子アイコン
 rm -rf start/girl && cp -r girl start/girl
 echo "start/ を作りました"
