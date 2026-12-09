@@ -806,18 +806,22 @@
     /* Running animals */
     .animal-lane { position:absolute; left:0; right:0; bottom:30px; height:40px; pointer-events:none; z-index:1; }
     .animal-lane .ground { position:absolute; left:0; right:0; bottom:2px; border-bottom:2px dotted #bbf7d0; }
-    .runner { position:absolute; bottom:4px; font-size:38px; left:-60px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
+    .runner { position:absolute; bottom:4px; font-size:44px; left:-70px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
     .runner span { display:inline-block; animation-play-state: inherit; }
-    .runner .body img { width:46px; height:46px; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
+    .runner .body img { width:1.25em; height:1.25em; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
     .runner-img-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
     .runner-img-list div { position:relative; } .runner-img-list img { width:48px; height:48px; object-fit:cover; border-radius:50%; border:2px solid #fbcfe8; }
     .runner-img-list button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#ef4444; color:#fff; font-size:11px; padding:0; }
     .runner .body { transform:scaleX(-1); animation: hop .5s ease-in-out infinite paused; }
     .runner .trail { font-size:13px; vertical-align:top; opacity:0; animation: trailPop 1s ease-out infinite paused; }
     .running .runner, .running .runner span { animation-play-state: running; }
-    .runner.r2 { animation-duration:7s; animation-delay:-3s; font-size:22px; }
+    .runner.r2 { animation-duration:7s; animation-delay:-3s; font-size:36px; }
     .runner.r2 .body { animation-name: hopSpin; animation-duration: 1.6s; }
-    .runner.r3 { animation-duration:11s; animation-delay:-6s; font-size:25px; }
+    .runner.r3 { animation-duration:11s; animation-delay:-6s; font-size:40px; }
+    .runner.r5 { animation-duration:8.5s; animation-delay:-5s; font-size:38px; bottom:10px; }
+    .runner.r5 .body { animation-duration:.7s; }
+    .runner.r6 { animation-duration:10s; animation-delay:-8s; font-size:42px; bottom:2px; }
+    .runner.r6 .body { animation-name: wiggle; animation-duration:.8s; }
     .runner.r3 .body { animation-name: wiggle; animation-duration: .6s; }
     .runner.r4 { animation-duration:13s; animation-delay:-2s; bottom:150px; font-size:20px; }
     .runner.r4 .body { animation-name: flutter; animation-duration: 1.2s; }
@@ -1306,7 +1310,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v31';
+    const APP_VERSION = 'v32';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1855,12 +1859,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
     // ===== 走るなかまに自分の画像（このスマホの中だけ） =====
     let customRunners = load('mft_custom_runners', []);
-    // 画像があるときは、どのメニューでも走る3びきのうち最低1つは画像（ほかは半分くらいの確率）
+    // 画像があるときは、どのメニューでも走る5ひきのうち最低1つは画像（ほかは半分くらいの確率）
     let runnerSlot = 0, runnerMust = 0, runnerPool = [];
     function runnerIcon(emoji) {
       if (!customRunners.length) return emoji;
-      if (runnerSlot % 3 === 0) { runnerMust = Math.floor(Math.random() * 3); runnerPool = customRunners.slice().sort(() => Math.random() - .5); }
-      const useImg = (runnerSlot % 3) === runnerMust || Math.random() < 0.5;
+      if (runnerSlot % 5 === 0) { runnerMust = Math.floor(Math.random() * 5); runnerPool = customRunners.slice().sort(() => Math.random() - .5); }
+      const useImg = (runnerSlot % 5) === runnerMust || Math.random() < 0.5;
       runnerSlot++;
       if (!useImg) return emoji;
       const u = runnerPool.length ? runnerPool.pop() : customRunners[Math.floor(Math.random() * customRunners.length)];
@@ -1874,7 +1878,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function shrinkImage(file) { // まるく切りやすい正方形 128px にちぢめる
       return new Promise((ok, ng) => { const img = new Image(); img.onload = () => {
         const c = document.createElement('canvas'), z = 128, m = Math.min(img.width, img.height); c.width = c.height = z;
-        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z);
+        const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, z, z); cx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z);
         URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .85)); }; img.onerror = ng; img.src = URL.createObjectURL(file); });
     }
     document.addEventListener('DOMContentLoaded', () => {
@@ -2119,7 +2123,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const trail = ['🎵','💖','⭐','🎶','✨'];
       document.getElementById('animal-lane').innerHTML = `<div class="ground"></div>
         <div class="flowers">🌷　　🌼　　　🌸　　🌷　　　🌼　　🌸</div>
-        ${[0,1,2].map(k => `<div class="runner r${k+1}"><span class="body">${runnerIcon(a[k % a.length])}</span><span class="trail">${trail[k]}</span></div>`).join('')}
+        ${[0,1,2,3,4].map(k => `<div class="runner r${[1,2,3,5,6][k]}"><span class="body">${runnerIcon(a[k % a.length])}</span><span class="trail">${trail[k]}</span></div>`).join('')}
         <div class="runner r4 flyer"><span class="body">🦋</span></div>`;
       setRunning(false);
 
