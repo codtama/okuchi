@@ -808,6 +808,10 @@
     .animal-lane .ground { position:absolute; left:0; right:0; bottom:2px; border-bottom:2px dotted #bbf7d0; }
     .runner { position:absolute; bottom:4px; font-size:28px; left:-60px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
     .runner span { display:inline-block; animation-play-state: inherit; }
+    .runner .body img { width:34px; height:34px; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
+    .runner-img-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .runner-img-list div { position:relative; } .runner-img-list img { width:48px; height:48px; object-fit:cover; border-radius:50%; border:2px solid #fbcfe8; }
+    .runner-img-list button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#ef4444; color:#fff; font-size:11px; padding:0; }
     .runner .body { transform:scaleX(-1); animation: hop .5s ease-in-out infinite paused; }
     .runner .trail { font-size:13px; vertical-align:top; opacity:0; animation: trailPop 1s ease-out infinite paused; }
     .running .runner, .running .runner span { animation-play-state: running; }
@@ -1216,7 +1220,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       <p class="small-note">💪 トレーニング画面：お口トレ・お目トレの画面を開いている間ずっと<br>⏱️ メニュー中だけ：タイマーやお目トレのストップウォッチが動いている間／回数メニューはタップしてから6秒間だけ。止まると一時停止して、次は続きから流れます。</p>
       <h3 class="section-title" style="margin-top:12px;">どの曲？</h3>
       <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr;">
-        <button class="manual-stamp-btn" data-msrc="random" type="button">🎲 ランダム（30曲）</button>
+        <button class="manual-stamp-btn" data-msrc="random" type="button">🎲 ランダム（100曲）</button>
         <button class="manual-stamp-btn" data-msrc="file" type="button">📁 音楽ファイル</button>
       </div>
       <div id="music-file-box" style="margin-top:10px;">
@@ -1237,6 +1241,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <div id="music-file-list" style="margin-top:6px;"></div>
       </div>
       <p class="small-note" id="now-playing" style="text-align:center;font-weight:bold;color:#e84e82;"></p>
+      <div style="margin-top:14px;border-top:1px dashed #f3c6d6;padding-top:10px;">
+        <b style="color:#db2777;">🖼️ 走るなかまに画像を追加</b>
+        <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（12まいまで・このスマホの中だけに保存）。</p>
+        <input type="file" id="runner-img-input" accept="image/*" multiple class="text-input" />
+        <div id="runner-img-list" class="runner-img-list"></div>
+      </div>
       <div class="btn-row" style="margin-top:12px;">
         <button class="sub-btn" id="music-next-btn" type="button">⏭ 曲をかえる</button>
         <button class="action-btn" id="music-close-btn" type="button">とじる</button>
@@ -1842,6 +1852,33 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         }
       });
     });
+
+    // ===== 走るなかまに自分の画像（このスマホの中だけ） =====
+    let customRunners = load('mft_custom_runners', []);
+    function runnerIcon(emoji) {
+      if (customRunners.length && Math.random() < 0.5) return `<img src="${customRunners[Math.floor(Math.random() * customRunners.length)]}" alt="">`;
+      return emoji;
+    }
+    function renderRunnerImgList() {
+      const box = document.getElementById('runner-img-list'); if (!box) return;
+      box.innerHTML = customRunners.map((u, i) => `<div><img src="${u}" alt=""><button type="button" data-i="${i}">✖</button></div>`).join('') || '<span class="small-note">まだありません</span>';
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { customRunners.splice(Number(b.dataset.i), 1); store('mft_custom_runners', customRunners); renderRunnerImgList(); renderCurrentExercise(); });
+    }
+    function shrinkImage(file) { // まるく切りやすい正方形 128px にちぢめる
+      return new Promise((ok, ng) => { const img = new Image(); img.onload = () => {
+        const c = document.createElement('canvas'), z = 128, m = Math.min(img.width, img.height); c.width = c.height = z;
+        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z);
+        URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .85)); }; img.onerror = ng; img.src = URL.createObjectURL(file); });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const inp = document.getElementById('runner-img-input'); if (!inp) return;
+      inp.onchange = async () => {
+        for (const f of inp.files) { if (customRunners.length >= 12) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
+        store('mft_custom_runners', customRunners); inp.value = ''; renderRunnerImgList(); renderCurrentExercise();
+        miniToast('🖼️ 走るなかまに追加したよ！');
+      };
+      renderRunnerImgList();
+    });
     // 図鑑の動物を大きく表示
     function openAnimalZoom(i) {
       const [e, n] = SECRET_ANIMALS[i], seen = secretSeen[e];
@@ -2075,7 +2112,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const trail = ['🎵','💖','⭐','🎶','✨'];
       document.getElementById('animal-lane').innerHTML = `<div class="ground"></div>
         <div class="flowers">🌷　　🌼　　　🌸　　🌷　　　🌼　　🌸</div>
-        ${[0,1,2].map(k => `<div class="runner r${k+1}"><span class="body">${a[k % a.length]}</span><span class="trail">${trail[k]}</span></div>`).join('')}
+        ${[0,1,2].map(k => `<div class="runner r${k+1}"><span class="body">${runnerIcon(a[k % a.length])}</span><span class="trail">${trail[k]}</span></div>`).join('')}
         <div class="runner r4 flyer"><span class="body">🦋</span></div>`;
       setRunning(false);
 
