@@ -850,6 +850,8 @@
     .howto-body { padding:0 16px 12px; color:#4b3a40; line-height:1.6; }
     .howto-body h4 { margin:10px 0 2px; color:#be185d; } .howto-body ul { margin:0; padding-left:1.2em; }
     .credit { margin:0; line-height:1.6; }
+    .edit-mode .book-cell:not(.unknown) { outline:2px dashed #ef4444; position:relative; }
+    .edit-mode .book-cell:not(.unknown)::after { content:'✖'; position:absolute; top:-6px; right:-4px; font-size:12px; color:#ef4444; }
     #svg-container { position:relative; z-index:2; }
     .girl-pic { width:215px; height:215px; margin:0 auto; position:relative; }
     .girl-pic .bob { position:absolute; inset:0; animation: girlBob 3s ease-in-out infinite; transform-origin:50% 90%; }
@@ -1291,7 +1293,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v24';
+    const APP_VERSION = 'v25';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1815,8 +1817,28 @@
       document.getElementById('secret-count').textContent = `${got} / ${SECRET_ANIMALS.length}`;
       el.innerHTML = SECRET_ANIMALS.map(([e, n], i) => secretSeen[e]
         ? `<div class="book-cell" data-i="${i}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown" data-i="${i}">？<small>？？？</small></div>`).join('');
-      el.querySelectorAll('.book-cell').forEach(c => c.onclick = () => openAnimalZoom(Number(c.dataset.i)));
+      el.querySelectorAll('.book-cell').forEach(c => c.onclick = () => {
+        const i = Number(c.dataset.i), [e, n] = SECRET_ANIMALS[i];
+        if (bookEditMode && secretSeen[e]) {
+          if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete secretSeen[e]; store('mft_secret_v1', secretSeen); renderSecretBook(); }
+          return;
+        }
+        openAnimalZoom(i);
+      });
+      el.classList.toggle('edit-mode', bookEditMode);
     }
+    // 裏コマンド：「ひみつ図鑑」の見出しを3秒以内に5回タップで、図鑑のへんしゅうモード
+    let bookEditMode = false, bookTaps = [];
+    document.addEventListener('DOMContentLoaded', () => {
+      const h = document.getElementById('secret-count')?.parentElement; if (!h) return;
+      h.addEventListener('click', () => {
+        const now = Date.now(); bookTaps = bookTaps.filter(t => now - t < 3000); bookTaps.push(now);
+        if (bookTaps.length >= 5) {
+          bookTaps = []; bookEditMode = !bookEditMode; renderSecretBook();
+          miniToast(bookEditMode ? '🛠️ へんしゅうモード<br>消したいどうぶつをタップ' : '🔒 へんしゅうモードおわり');
+        }
+      });
+    });
     // 図鑑の動物を大きく表示
     function openAnimalZoom(i) {
       const [e, n] = SECRET_ANIMALS[i], seen = secretSeen[e];
