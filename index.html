@@ -806,9 +806,9 @@
     /* Running animals */
     .animal-lane { position:absolute; left:0; right:0; bottom:30px; height:40px; pointer-events:none; z-index:1; }
     .animal-lane .ground { position:absolute; left:0; right:0; bottom:2px; border-bottom:2px dotted #bbf7d0; }
-    .runner { position:absolute; bottom:4px; font-size:28px; left:-60px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
+    .runner { position:absolute; bottom:4px; font-size:38px; left:-60px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
     .runner span { display:inline-block; animation-play-state: inherit; }
-    .runner .body img { width:34px; height:34px; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
+    .runner .body img { width:46px; height:46px; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
     .runner-img-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
     .runner-img-list div { position:relative; } .runner-img-list img { width:48px; height:48px; object-fit:cover; border-radius:50%; border:2px solid #fbcfe8; }
     .runner-img-list button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#ef4444; color:#fff; font-size:11px; padding:0; }
@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v29';
+    const APP_VERSION = 'v30';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
