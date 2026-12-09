@@ -892,6 +892,7 @@
     .animal-lane { bottom:30px; }
     .tap-hint { white-space:nowrap; z-index:3; }
     .tap-toast-back { position:fixed; inset:0; z-index:240; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.35); cursor:pointer; }
+    .tap-toast-back.bottom { align-items:flex-end; padding-bottom:calc(24px + env(safe-area-inset-bottom)); background:transparent; }
     .tap-toast { position:static; transform:none; font-size:1.4rem; padding:22px 30px; }
     .tap-close { font-size:.8rem; color:var(--text-sub); margin-top:10px; animation: blinkTxt 1.2s infinite; }
     @keyframes blinkTxt { 50% { opacity:.3; } }
@@ -1246,7 +1247,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v20'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v21'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -1798,10 +1799,13 @@
       }
     }
     // タップで消えるお知らせ（はんぶん・クリア用）
-    function tapToast(html, onClose) {
-      const back = document.createElement('div'); back.className = 'tap-toast-back';
-      back.innerHTML = `<div class="mini-toast tap-toast">${html}<div class="tap-close">👆 タップでとじる</div></div>`;
-      back.onclick = () => { back.remove(); onClose && onClose(); };
+    function tapToast(html, onClose, opt = {}) {
+      const back = document.createElement('div'); back.className = 'tap-toast-back' + (opt.bottom ? ' bottom' : '');
+      back.innerHTML = `<div class="mini-toast tap-toast">${html}${opt.auto ? '' : '<div class="tap-close">👆 タップでとじる</div>'}</div>`;
+      let closed = false;
+      const close = () => { if (closed) return; closed = true; back.remove(); onClose && onClose(); };
+      back.onclick = close;
+      if (opt.auto) setTimeout(close, opt.auto);
       document.body.appendChild(back);
     }
     function miniToast(html) {
@@ -2051,7 +2055,7 @@
         if (left === timeLeft) return;
         timeLeft = left; updateTimerDisplay();
         const half = Math.floor(exercises[currentMenuIdx].target / 2);
-        if (timeLeft === half && half >= 20) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣'); }
+        if (timeLeft === half && half >= 20) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣', null, { auto: 2500 }); }
         if (timeLeft > 0 && timeLeft <= 3) playTone(587.33, .08);
         if (timeLeft <= 0) { stopTimer(); playChime(); handleMenuComplete(); }
       }, 250);
@@ -2070,7 +2074,7 @@
       currentCount++;
       document.getElementById('count-current').textContent = currentCount;
       playTone(523.25 + (currentCount % 12) * 22, .1, 'triangle');
-      if (currentCount === Math.floor(ex.target / 2) && ex.target >= 10) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣'); }
+      if (currentCount === Math.floor(ex.target / 2) && ex.target >= 10) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣', null, { auto: 2500 }); }
       if (currentCount >= ex.target) setTimeout(() => { playChime(); handleMenuComplete(); }, 220);
     }
 
@@ -2106,7 +2110,7 @@
         let next = currentMenuIdx + 1;
         while (next < exercises.length && completedMenus.has(next)) next++;
         if (next >= exercises.length) next = exercises.findIndex((_, i) => !completedMenus.has(i));
-        tapToast(`🎉 ${ex.animals[0]} ${ex.name}<br>クリア！ +${window._menuGain}pt${window._munchyBonus ? `<br>（マンチーボーナス +${window._munchyBonus}pt）` : ''}`, () => { if (next !== -1) selectMenu(next); });
+        tapToast(`🎉 ${ex.animals[0]} ${ex.name}<br>クリア！ +${window._menuGain}pt${window._munchyBonus ? `<br>（マンチーボーナス +${window._munchyBonus}pt）` : ''}`, () => { if (next !== -1) selectMenu(next); }, { bottom: true });
       }
     }
 
