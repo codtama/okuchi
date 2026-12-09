@@ -6,9 +6,9 @@
 .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px 24px}button{font-size:15px;padding:8px 12px;border-radius:12px;border:0;background:#ffc6d6}button.a{background:#ff7fa5;color:#fff}</style>
 <h3>新しい女の子（見るだけ）</h3><div class="st" id="st"></div><div class="bt" id="bt"></div>
 <script>
-const imgs=['base','blink','scream','pinch','lookup','tock','pop','rolled','pucker','nspot','smile','laugh','half','wow','m1','m2','m3'];
+const imgs=['base','blink','scream','pinch','lookup','tock','pop','rolled','pucker','nspot','smile','laugh','half','wow','m1','m2','m3','p0','p1','p2','p3','p4','n1','n2'];
 const M={'ふつう':[['base',2600],['blink',140]],'Nスポット上唇':[['base',900],['laugh',1800]],'ティックトック':[['nspot',400],['pucker',400]],
-'腹式呼吸':[['blink',2500],['half',2500]],'鼻づまり解消':[['pinch',2400]],'リップポップ':[['rolled',2000],['pop',400]],
+'腹式呼吸':[['blink',2500],['half',2500]],'鼻づまり解消':[['p0',900],['p1',1200],['p0',600],['p2',1200],['p0',600],['p3',1200],['p0',600],['p4',1200],['p0',900],['n1',1500],['n2',2000],['n1',1500]],'リップポップ':[['rolled',2000],['pop',400]],
 'サプライズフェイススクリーマー':[['scream',1400],['wow',1000],['half',1400]],'マンチーもぐもぐ':[['m1',400],['m3',400],['m2',400],['m3',400]],'できた！':[['laugh',900],['blink',600]]};
 const st=document.getElementById('st'),el={};imgs.forEach(k=>{const i=new Image();i.src='img/'+k+'.jpg';st.appendChild(i);el[k]=i});
 let t,cur;function show(k){Object.values(el).forEach(i=>i.classList.toggle('on',i===el[k]))}
