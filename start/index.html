@@ -1243,7 +1243,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       <p class="small-note" id="now-playing" style="text-align:center;font-weight:bold;color:#e84e82;"></p>
       <div style="margin-top:14px;border-top:1px dashed #f3c6d6;padding-top:10px;">
         <b style="color:#db2777;">🖼️ 走るなかまに画像を追加</b>
-        <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（12まいまで・このスマホの中だけに保存）。</p>
+        <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（32まいまで・このスマホの中だけに保存）。</p>
         <input type="file" id="runner-img-input" accept="image/*" multiple class="text-input" />
         <div id="runner-img-list" class="runner-img-list"></div>
       </div>
@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v28';
+    const APP_VERSION = 'v29';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1873,7 +1873,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.addEventListener('DOMContentLoaded', () => {
       const inp = document.getElementById('runner-img-input'); if (!inp) return;
       inp.onchange = async () => {
-        for (const f of inp.files) { if (customRunners.length >= 12) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
+        for (const f of inp.files) { if (customRunners.length >= 32) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
         store('mft_custom_runners', customRunners); inp.value = ''; renderRunnerImgList(); renderCurrentExercise();
         miniToast('🖼️ 走るなかまに追加したよ！');
       };
