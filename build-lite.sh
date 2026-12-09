@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p lite
 sed "s/const APP_PLAN = 'full'/const APP_PLAN = 'lite'/" index.html > lite/index.html
 sed "s/okuchi-v/okuchi-lite-v/" sw.js > lite/sw.js
-sed 's/"お口トレーニング"/"お口トレーニング ライト"/; s/"お口トレ"/"お口トレ"/' manifest.webmanifest > lite/manifest.webmanifest
+sed 's/"お口トレーニング"/"おくちトレ"/; s/"お口トレ"/"おくちトレ"/' manifest.webmanifest > lite/manifest.webmanifest
 cp icon-*.png lite/
 rm -rf lite/girl && cp -r girl lite/girl
 echo "lite/ を作りました"

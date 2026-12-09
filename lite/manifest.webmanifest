@@ -1,6 +1,6 @@
 {
-  "name": "お口トレーニング ライト",
-  "short_name": "お口トレ",
+  "name": "おくちトレ",
+  "short_name": "おくちトレ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
