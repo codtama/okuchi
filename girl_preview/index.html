@@ -6,9 +6,9 @@
 .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px 24px}button{font-size:15px;padding:8px 12px;border-radius:12px;border:0;background:#ffc6d6}button.a{background:#ff7fa5;color:#fff}</style>
 <h3>新しい女の子（見るだけ）</h3><div class="st" id="st"></div><div class="bt" id="bt"></div>
 <script>
-const imgs=['base','blink','scream','pinch','lookup','tock','pop','rolled','pucker','nspot','smile','laugh'];
+const imgs=['base','blink','scream','pinch','lookup','tock','pop','rolled','pucker','nspot','smile','laugh','half'];
 const M={'ふつう':[['base',2600],['blink',140]],'Nスポット上唇':[['base',900],['laugh',1800]],'ティックトック':[['nspot',400],['pucker',400]],
-'腹式呼吸':[['base',2000],['pucker',2000]],'鼻づまり解消':[['pinch',2400]],'リップポップ':[['rolled',2000],['pop',400]],
+'腹式呼吸':[['blink',2500],['half',2500]],'鼻づまり解消':[['pinch',2400]],'リップポップ':[['rolled',2000],['pop',400]],
 'サプライズフェイススクリーマー':[['lookup',1200],['scream',1400]],'マンチーもぐもぐ':[['rolled',380],['smile',380]],'できた！':[['laugh',900],['blink',600]]};
 const st=document.getElementById('st'),el={};imgs.forEach(k=>{const i=new Image();i.src='img/'+k+'.jpg';st.appendChild(i);el[k]=i});
 let t,cur;function show(k){Object.values(el).forEach(i=>i.classList.toggle('on',i===el[k]))}
