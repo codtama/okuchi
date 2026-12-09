@@ -852,6 +852,7 @@
     .credit { margin:0; line-height:1.6; }
     .edit-mode .book-cell:not(.unknown) { outline:2px dashed #ef4444; position:relative; }
     .edit-mode .book-cell:not(.unknown)::after { content:'✖'; position:absolute; top:-6px; right:-4px; font-size:12px; color:#ef4444; }
+.plan-lite .eye-only { display:none !important; }
     #svg-container { position:relative; z-index:2; }
     .girl-pic { width:215px; height:215px; margin:0 auto; position:relative; }
     .girl-pic .bob { position:absolute; inset:0; animation: girlBob 3s ease-in-out infinite; transform-origin:50% 90%; }
@@ -980,6 +981,8 @@
   </style>
 </head>
 <body>
+<script>const APP_PLAN = 'full'; // 'full'＝お口＋お目トレ ／ 'lite'＝お口トレだけ（build-lite.sh が書きかえる）
+if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</script>
   <div class="app-container">
     <header>
       <div class="title-area">
@@ -991,7 +994,7 @@
 
     <div class="nav-tabs">
       <button class="tab-btn active" id="tab-train" type="button">✨ お口トレ</button>
-      <button class="tab-btn" id="tab-eye" type="button">🧸 お目トレ</button>
+      <button class="tab-btn eye-only" id="tab-eye" type="button">🧸 お目トレ</button>
       <button class="tab-btn" id="tab-cal" type="button">📅 きろく</button>
       <button class="tab-btn" id="tab-reward" type="button">🌱 そだてる</button>
     </div>
@@ -1079,7 +1082,7 @@
           <div class="cal-weekday sat">土</div>
         </div>
         <div class="cal-grid" id="cal-days" style="margin-top:6px;"></div>
-        <p class="small-note">🌸⭐💖＝お口トレ ／ 🧸＝アイパッチ（1h＝1時間以上） ／ 👑＝お口トレ3回</p>
+        <p class="small-note">🌸⭐💖＝お口トレ<span class="eye-only"> ／ 🧸＝アイパッチ（1h＝1時間以上）</span> ／ 👑＝お口トレ3回</p>
 
         <div class="day-detail-box">
           <p class="day-detail-title" id="selected-date-label"></p>
@@ -1089,13 +1092,13 @@
             <button class="manual-stamp-btn" id="manual-btn-1" type="button">⭐ ひる</button>
             <button class="manual-stamp-btn" id="manual-btn-2" type="button">💖 よる</button>
           </div>
-          <div class="eye-row">
+          <div class="eye-row eye-only">
             <span style="font-weight:bold;color:#6d28d9;">🧸 アイパッチ</span>
             <input class="setting-input" id="eye-min" type="number" min="0" max="1440" placeholder="0" style="width:80px;" />
             <span class="small-note">分</span>
             <span class="small-note" id="eye-pt-label" style="color:#b45309;font-weight:bold;"></span>
           </div>
-          <div class="eye-row">
+          <div class="eye-row eye-only">
             <button class="eye-btn" data-add="10" type="button">+10分</button>
             <button class="eye-btn" data-add="30" type="button">+30分</button>
             <button class="eye-btn" data-add="60" type="button">+1時間</button>
@@ -1161,8 +1164,8 @@
         <h3 class="section-title">⭐ ポイントのもらいかた</h3>
         <div class="rule-list">
           🌸 お口トレ：1メニューごとに<b id="rule-menu"></b>pt ／ 7つぜんぶで合計<b id="rule-full"></b>pt<br>
-          🐹 マンチー：5分ごとに +<b id="rule-munchy"></b>pt ボーナス<br>
-          🧸 お目トレ：2分ごとに<b id="rule-e2"></b>pt ／ はじめの10分で+<b id="rule-e10"></b>pt ／ 30分ごとに+<b id="rule-e30"></b>pt（3時間＝<b id="rule-emax"></b>ptまで）
+          🐹 マンチー：5分ごとに +<b id="rule-munchy"></b>pt ボーナス<span class="eye-only"><br>
+          🧸 お目トレ：2分ごとに<b id="rule-e2"></b>pt ／ はじめの10分で+<b id="rule-e10"></b>pt ／ 30分ごとに+<b id="rule-e30"></b>pt（3時間＝<b id="rule-emax"></b>ptまで）</span>
         </div>
         <p class="small-note">ポイントがたまると女の子がそだちます（ぜんぶで300パターン）。</p>
       </div>
@@ -1259,8 +1262,8 @@
           <li>「先生の動画でかくにん」でお手本を見られます。</li>
           <li>ときどき、どうぶつの大群（かくへん）が走ってきます。見たどうぶつは図鑑に入ります。</li>
         </ul>
-        <h4>🧸 お目トレ（アイパッチ）</h4>
-        <ul>
+        <h4 class="eye-only">🧸 お目トレ（アイパッチ）</h4>
+        <ul class="eye-only">
           <li>パッチをつけたらストップウォッチをスタート。はずしたらストップ。</li>
           <li>時間がきろくに入り、ポイントがたまります（1日3時間まで）。</li>
         </ul>
@@ -1332,7 +1335,7 @@
     function load(key, fallback) {
       try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
     }
-    function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    function store(key, val) { if (APP_PLAN === 'lite' && key === 'mft_eye_v1') return; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
     const clone = o => JSON.parse(JSON.stringify(o));
 
     // exercises: keep user's targets per id, but use new definitions
@@ -1341,7 +1344,7 @@
     let stampRecords = load('mft_stamps_v1', {});
     // 回ごとの「おわったメニュー」と「マンチーのボーナス回数」 { 'YYYY-MM-DD': [ {m:[0,3,..], b:1}, {..}, {..} ] }
     let menuRecords = load('mft_menus_v1', {});
-    let eyeRecords = load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
+    let eyeRecords = APP_PLAN === 'lite' ? {} : load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
     let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v2', {}) };
     let rewards = load('mft_rewards_v1', null) || clone(DEFAULT_REWARDS);
     let redeemLog = load('mft_redeem_v1', []);     // [{ id, date, name, cost }]
@@ -2594,7 +2597,7 @@
         <div class="pt-total">⭐ ごうけい <b>${all.total}</b> pt</div>
         <div class="pt-grid">
           <div><span>🌸 お口トレ</span><b>${all.mouth}</b>pt</div>
-          <div><span>🧸 アイパッチ</span><b>${all.eye}</b>pt</div>
+          <div class="eye-only"><span>🧸 アイパッチ</span><b>${all.eye}</b>pt</div>
           <div><span>☀️ きょう</span><b>${td.total}</b>pt</div>
         </div>`;
       // アルバム：10Lvごと
