@@ -845,6 +845,14 @@
     .cloud { position:absolute; top:14px; font-size:22px; opacity:.6; animation: cloudMove 30s linear infinite; z-index:0; }
     @keyframes cloudMove { from { left:-40px; } to { left:110%; } }
     #svg-container { position:relative; z-index:2; }
+    .girl-pic { width:215px; height:215px; margin:0 auto; position:relative; }
+    .girl-pic .bob { position:absolute; inset:0; animation: girlBob 3s ease-in-out infinite; transform-origin:50% 90%; }
+    .running .girl-pic .bob { animation-duration:1.4s; }
+    .tap-pop .girl-pic .bob { animation: girlJump .35s ease-out; }
+    .girl-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; mix-blend-mode:multiply; opacity:0; transition:opacity .15s; }
+    .girl-pic img.gif { object-fit:contain; border-radius:12px; }
+    .girl-pic img.on { opacity:1; }
+
     .progress-strip { height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
     .progress-strip div { height:100%; background:linear-gradient(90deg,#4ecdc4,#ff6b9d); width:0; transition:width .4s; }
 
@@ -1238,7 +1246,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v19'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v20'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -1509,7 +1517,7 @@
       const spin = danceStep % DANCE_MOVES.length === DANCE_MOVES.length - 1;
       danceStep++;
       const up = Math.min(0.35, gap * 0.45), down = Math.min(0.4, gap * 0.5);
-      document.querySelectorAll('svg.girl-face .bob, .grow-svg .g-bob').forEach(el => {
+      document.querySelectorAll('svg.girl-face .bob, .girl-pic .bob, .grow-svg .g-bob').forEach(el => {
         if (!el.getClientRects().length) return; // 見えていないものはスキップ
         el.style.transition = `transform ${spin ? up * 2 : up}s cubic-bezier(.3,1.6,.6,1)`;
         el.style.transform = move;
@@ -1804,6 +1812,41 @@
     }
 
     // --- Girl SVG ---
+
+    // ===== AIで作った女の子の画像（メニューごとにコマを切りかえる） =====
+    const GIRL_FRAMES = {
+      idle:[['base',2600],['blink',140]],
+      nspot:[['base',900],['laugh',1800]],
+      ticktock:[['nspot',400],['pucker',400]],
+      breath:[['blink',2500],['half',2500]],
+      nosepinch:[['p0',900],['p1',1200],['p0',600],['p2',1200],['p0',600],['p3',1200],['p0',600],['p4',1200],['p0',900],['n1',1500],['n2',2000],['n1',1500]],
+      lippop:[['rolled',2000],['pop',400]],
+      surprise:[['scream',1400],['wow',1000],['half',1400]],
+      munchy:[['m1',400],['m3',400],['m2',400],['m3',400]],
+      done:[['done.gif',3500]]
+    };
+    let girlTimer = null, girlEx = 'idle';
+    const girlSrc = k => 'girl/' + (k.includes('.') ? k : k + '.jpg');
+    function renderImageGirl(id) {
+      girlEx = id;
+      const keys = [...new Set(Object.values(GIRL_FRAMES).flat().map(f => f[0]))];
+      document.getElementById('svg-container').innerHTML = '<div class="girl-pic"><div class="bob">' +
+        keys.map(k => `<img data-k="${k}" class="${k.includes('.') ? 'gif' : ''}" src="${girlSrc(k)}" alt="">`).join('') + '</div></div>';
+      playGirl(id);
+    }
+    function playGirl(name, then) {
+      clearTimeout(girlTimer);
+      const seq = GIRL_FRAMES[name] || GIRL_FRAMES.idle;
+      let n = 0;
+      (function step() {
+        if (then && n >= seq.length) { then(); return; }
+        const [k, d] = seq[n++ % seq.length];
+        document.querySelectorAll('.girl-pic img').forEach(i => i.classList.toggle('on', i.dataset.k === k));
+        girlTimer = setTimeout(step, d);
+      })();
+    }
+    function girlCheer() { playGirl('done', () => playGirl(girlEx)); }
+
     function getGirlIllustrationSVG(id) {
       let extraClass = '', mouthSVG = '', overlaySVG = '', cheekClass = '';
       const lookUp = (id === 'surprise');
@@ -1942,7 +1985,7 @@
       });
       document.getElementById('progress-fill').style.width = (completedMenus.size / exercises.length * 100) + '%';
     }
-    function setRunning(on) { document.getElementById('illustration-stage').classList.toggle('running', on); updateMusic(); }
+    function setRunning(on) { document.getElementById('illustration-stage').classList.toggle('running', on); updateMusic(); if (document.querySelector('.girl-pic')) playGirl(girlEx); }
 
     function renderCurrentExercise() {
       stopTimer();
@@ -1952,7 +1995,7 @@
       document.getElementById('exercise-desc').innerHTML = '<ul>' + ex.points.map(p => `<li>${p}</li>`).join('') + '</ul>';
       document.getElementById('video-link').href = ex.video;
       document.getElementById('guide-bubble').textContent = ex.guide;
-      document.getElementById('svg-container').innerHTML = getGirlIllustrationSVG(ex.id);
+      renderImageGirl(ex.id);
       const a = ex.animals;
       const trail = ['🎵','💖','⭐','🎶','✨'];
       document.getElementById('animal-lane').innerHTML = `<div class="ground"></div>
@@ -2040,6 +2083,7 @@
       recordMenuDone(todayStr(), currentSession, currentMenuIdx, munchyUnits);
       completedMenus.add(currentMenuIdx);
       renderMenuDots();
+      girlCheer();
       if (completedMenus.size >= exercises.length) {
         setDayStamp(todayStr(), currentSession, true);
         const icon = SESSION_STAMPS[currentSession];
