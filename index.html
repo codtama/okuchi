@@ -1247,7 +1247,7 @@
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v21'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
+    const APP_VERSION = 'v22'; // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
         video:'https://youtu.be/sprsrb3eSCI', animals:['🐰','🐥','🐿️'],
@@ -1438,7 +1438,8 @@
       ['かえるのジャンプ','mixo',.20,'square'],['ひよこのうた','penta',.24,'triangle'],['キャンディポップ','major',.22,'square'],
       ['うみのいるか','lydian',.32,'sine'],['もりのこみち','penta',.34,'triangle'],['ぱんだのおやつ','major',.28,'triangle'],
       ['ほしぞらオルゴール','major',.38,'sine'],['リスのかくれんぼ','mixo',.24,'triangle'],['たんぽぽのわたげ','penta',.36,'sine'],
-      ['ぴかぴかおひさま','major',.24,'square'],['ゆめのおしろ','lydian',.34,'triangle']
+      ['ぴかぴかおひさま','major',.24,'square'],['ゆめのおしろ','lydian',.34,'triangle'],
+      ['すやすやでんしゃ','lydian',0.36,'triangle'],['くるくるおにぎり','major',0.24,'triangle'],['ぴょんぴょんおばけ','penta',0.32,'square'],['きらきらペガサス','penta',0.2,'square'],['ふわふわかぼちゃ','lydian',0.24,'sine'],['にこにこゆきうさぎ','penta',0.4,'square'],['くるくるちょうちょ','penta',0.2,'triangle'],['ふわふわバナナ','penta',0.24,'sine'],['ぴょんぴょんりんご','penta',0.24,'square'],['ふわふわはりねずみ','lydian',0.2,'sine'],['ゆらゆらおさかな','penta',0.28,'triangle'],['ぴょんぴょんかたつむり','major',0.4,'square'],['ぴょんぴょんゆきうさぎ','lydian',0.3,'sine'],['くるくるあひる','penta',0.34,'sine'],['にこにこおほしさま','lydian',0.2,'square'],['ぴょんぴょんふくろう','major',0.36,'sine'],['ぴょんぴょんはりねずみ','major',0.34,'triangle'],['にこにこさくらんぼ','penta',0.22,'triangle'],['くるくるきつね','lydian',0.36,'sine'],['くるくるふうせん','lydian',0.28,'triangle'],['ゆらゆらクッキー','penta',0.3,'square'],['すやすやたぬき','penta',0.3,'sine'],['わくわくクッキー','lydian',0.3,'sine'],['にこにこクッキー','penta',0.28,'sine'],['きらきらあじさい','mixo',0.2,'triangle'],['すやすやきつね','lydian',0.34,'square'],['ゆらゆらてんとうむし','major',0.2,'sine'],['ぴょんぴょんバナナ','penta',0.4,'triangle'],['ゆらゆらふうせん','penta',0.32,'sine'],['ゆらゆらおふね','penta',0.34,'square'],['にこにこまほうつかい','mixo',0.34,'square'],['るんるんおふね','mixo',0.32,'triangle'],['きらきらはりねずみ','penta',0.34,'sine'],['くるくるひこうき','lydian',0.22,'sine'],['すやすやことり','lydian',0.3,'square'],['るんるんにんじゃ','lydian',0.28,'sine'],['にこにこひまわり','major',0.34,'square'],['るんるんあひる','lydian',0.34,'sine'],['わくわくきつね','lydian',0.28,'square'],['ぴょんぴょんかぼちゃ','lydian',0.24,'square'],['くるくるたぬき','lydian',0.36,'triangle'],['わくわくおさかな','penta',0.3,'sine'],['るんるんクッキー','mixo',0.24,'square'],['すやすやまほうつかい','mixo',0.28,'square'],['わくわくひこうき','major',0.26,'triangle'],['すやすやもみじ','penta',0.26,'square'],['にこにこことり','mixo',0.26,'triangle'],['ぽかぽかちょうちょ','major',0.3,'triangle'],['くるくるりんご','major',0.32,'sine'],['すやすやゆきうさぎ','penta',0.26,'square'],['ぴょんぴょんこねこ','lydian',0.32,'sine'],['ゆらゆらめだか','lydian',0.2,'square'],['すやすやかたつむり','major',0.28,'square'],['わくわくこぐま','lydian',0.3,'triangle'],['ゆらゆらかぼちゃ','lydian',0.34,'triangle'],['にこにこあじさい','mixo',0.4,'sine'],['ふわふわちょうちょ','major',0.3,'square'],['ぽかぽかはりねずみ','major',0.3,'square'],['すやすやロボット','penta',0.3,'square'],['すやすやはりねずみ','mixo',0.32,'triangle'],['くるくるおふね','mixo',0.32,'sine'],['るんるんかぼちゃ','major',0.3,'sine'],['にこにこおばけ','major',0.22,'square'],['ふわふわおふね','major',0.24,'sine'],['ぽかぽかおばけ','lydian',0.26,'sine'],['ぽかぽかおにぎり','mixo',0.28,'triangle'],['くるくるあじさい','mixo',0.36,'square'],['すやすやめだか','major',0.24,'sine'],['るんるんロボット','lydian',0.4,'sine'],['わくわくひつじ','mixo',0.3,'sine']
     ];
     function composeSong([name, scaleName, beat, wave], seed) {
       const rnd = makeRng(seed + 7), sc = SCALES[scaleName];
@@ -2386,8 +2387,13 @@
     ];
     const PETS = [null,null,'🐥','🐰','🐱','🐶','🐹','🦊','🐼','🦄'];
 
+    // Lv6まではこれまでと同じ。Lv7からは1つ上がるごとに服・かざり・もちもの・ばしょ・ペット・おまけがぜんぶ変わる
+    const GROW_EXTRA = ['🌈','🎈','🫧','🦋','🌟','🎐','🍀','🪁','🎆','☁️','🌸','🐦','🎶','💫','🍂','❄️'];
+    const PETS2 = ['🐥','🐰','🐱','🐶','🐹','🦊','🐼','🦄','🐿️','🐧','🐨','🦔'];
     function lvInfo(lv) {
       const i = lv - 1, age = Math.min(9, Math.floor(i / 30)), k = i % 30;
+      if (lv >= 7) return { lv, age, k, outfit: (lv * 3) % 10, acc: (age * 3 + lv * 7) % 30, pattern: (lv * 2) % PATTERNS.length,
+        held: HELD[(lv * 4) % HELD.length], scene: (lv * 3 + age) % 10, pet: PETS2[(lv * 5) % PETS2.length], extra: GROW_EXTRA[(lv * 7) % GROW_EXTRA.length] };
       const outfit = (k + age * 3) % 10;
       const acc = age * 3 + Math.floor(k / 10);
       const pattern = (Math.floor(k / 2) + age) % PATTERNS.length;
@@ -2450,7 +2456,9 @@
       const head = `<g transform="translate(100 70) scale(${hs}) translate(-100 -70)">${backHair}${face}${frontHair}
         <text x="${A.hair === 0 ? 100 : 128}" y="${A.hair === 0 ? 30 : 40}" text-anchor="middle" font-size="22">${ACCESSORIES[f.acc][0]}</text></g>`;
       const held = f.held ? `<text x="${134}" y="${176}" text-anchor="middle" font-size="22">${f.held}</text>` : '';
-      const pet = PETS[f.age] ? `<text class="g-pet" x="40" y="222" font-size="${18 + f.age * 1.6}">${PETS[f.age]}</text>` : '';
+      const petE = f.pet || PETS[f.age];
+      const pet = petE ? `<text class="g-pet" x="40" y="222" font-size="${18 + f.age * 1.6}">${petE}</text>` : '';
+      const extra = f.extra ? `<text x="92" y="34" font-size="20" opacity=".95">${f.extra}</text>` : '';
       const girl = `<g class="g-bob"><g transform="translate(100 230) scale(${s}) translate(-100 -230)">${head}${body}${held}</g></g>`;
       const bg = opts.noBg ? '' : `
         <rect x="0" y="0" width="200" height="240" fill="${S[1]}"/>
@@ -2458,7 +2466,7 @@
         <text x="28" y="${dark ? 40 : 60}" font-size="26" opacity=".9">${S[3][0]}</text>
         <text x="160" y="${dark ? 70 : 52}" font-size="22" opacity=".9">${S[3][1]}</text>
         ${dark ? '<text x="70" y="30" font-size="10">⭐</text><text x="140" y="110" font-size="8">⭐</text><text x="20" y="130" font-size="8">✨</text>' : ''}`;
-      return `<svg class="grow-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">${bg}${pet}${girl}
+      return `<svg class="grow-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">${bg}${extra}${pet}${girl}
         <text class="sparkle s1" x="150" y="140" font-size="12">✨</text><text class="sparkle s2" x="40" y="110" font-size="10">💖</text></svg>`;
     }
 
