@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v33';
+    const APP_VERSION = 'v34';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1643,25 +1643,27 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function setFileVol(v) { musicCfg.vol = Number(v); store('mft_music_v2', musicCfg); applyFileVol(); renderVol(); }
     function playFileSong() {
       if (!fileList.length) { playSynthSong(); return; }
-      if (!audioEl) { audioEl = new Audio(); hookFileGain(); applyFileVol(); audioEl.onended = () => { fileIdx = (fileIdx + 1) % fileList.length; playFileSong(); }; }
+      if (!audioEl) { audioEl = new Audio(); hookFileGain(); applyFileVol(); audioEl.onended = () => { if (!bgmPlaying || bgmSrcNow !== 'file') return; fileIdx = (fileIdx + 1) % fileList.length; playFileSong(); }; }
       const item = fileList[fileIdx % fileList.length];
       if (audioEl._url) URL.revokeObjectURL(audioEl._url);
       audioEl._url = URL.createObjectURL(item.blob); audioEl.src = audioEl._url;
       document.getElementById('now-playing').textContent = '♪ ' + item.name;
       audioEl.play().catch(() => {});
     }
+    let bgmSrcNow = '';
     function startBgm() {
       if (bgmPlaying) return;
       bgmPlaying = true;
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       if (musicCfg.src === 'file' && fileList.length) {
-        fileIdx = Math.floor(Math.random() * fileList.length); playFileSong();
-      } else playSynthSong();
+        bgmSrcNow = 'file'; fileIdx = Math.floor(Math.random() * fileList.length); playFileSong();
+      } else { bgmSrcNow = 'random'; if (audioEl) audioEl.pause(); playSynthSong(); }
     }
     function stopBgm() {
       bgmPlaying = false;
       if (bgmTimer) clearTimeout(bgmTimer); bgmTimer = null;
-      if (audioEl) audioEl.pause();
+      if (audioEl) { audioEl.pause(); try { audioEl.currentTime = 0; } catch (e) {} }
+      bgmSrcNow = '';
       const np = document.getElementById('now-playing'); if (np) np.textContent = '';
     }
     function musicShouldPlay() {
@@ -1678,7 +1680,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const want = musicShouldPlay();
       if (musicCfg.mode === 'active' && bgmPlaying) {   // 小メニューの合間は「一時停止」して続きから
         bgmPaused = !want;
-        if (audioEl) want ? audioEl.play().catch(() => {}) : audioEl.pause();
+        if (audioEl) (want && bgmSrcNow === 'file') ? audioEl.play().catch(() => {}) : audioEl.pause(); // いま流しているほうだけ再開
         return;
       }
       bgmPaused = false;
