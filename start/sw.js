@@ -1,5 +1,5 @@
 // アプリを更新したら index.html の APP_VERSION と同じ番号にする
-const CACHE = 'okuchi-start-v37';
+const CACHE = 'okuchi-start-v38';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './girl/base.jpg', './girl/blink.jpg', './girl/done.gif', './girl/half.jpg', './girl/laugh.jpg', './girl/lookup.jpg', './girl/m1.jpg', './girl/m2.jpg', './girl/m3.jpg', './girl/n1.jpg', './girl/n2.jpg', './girl/nspot.jpg', './girl/p0.jpg', './girl/p1.jpg', './girl/p2.jpg', './girl/p3.jpg', './girl/p4.jpg', './girl/pinch.jpg', './girl/pop.jpg', './girl/pucker.jpg', './girl/rolled.jpg', './girl/scream.jpg', './girl/smile.jpg', './girl/tock.jpg', './girl/wow.jpg'];
 
 self.addEventListener('install', e => {

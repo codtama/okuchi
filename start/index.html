@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v37';
+    const APP_VERSION = 'v38';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2371,7 +2371,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       Object.entries(data.menus || {}).forEach(([d, arr]) => {
         (arr || []).forEach((r, i) => { if (!r) return;
           (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0));
-          if (r.b) recordMenuDone(d, i, (r.m || [])[0] ?? 6, r.b);
+          if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
         });
       });
       Object.entries(data.secret || {}).forEach(([e, c]) => { secretSeen[e] = Math.max(secretSeen[e] || 0, Number(c) || 1); });
@@ -2783,7 +2783,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     };
 
     // Accept share code from URL (#MFT1:...)
-    if (location.hash.startsWith('#MFT1:')) {
+    if (/^#MFT[12]/.test(location.hash)) {
       document.getElementById('import-area').value = decodeURIComponent(location.hash.slice(1));
       setTimeout(() => showView('cal'), 0);
     }
