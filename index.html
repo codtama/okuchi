@@ -1211,7 +1211,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
   <div class="modal-backdrop" id="share-all-modal">
     <div class="modal-card">
       <h2>📦 ぜんぶのきろくを送る</h2>
-      <p class="small-note">はじめからの<b>ぜんぶ</b>のきろくをコードにします。機種変更のときや、はじめて共有する人に使ってね。ふだんは「共有コードを送る（1か月）」で十分です。</p>
+      <p class="small-note">はじめからの<b>ぜんぶ</b>のきろくをコードにします。機種変更のときや、はじめて共有する人に使ってね。ふだんは「共有コードを送る（1か月）」で十分です。<br>相手が1か月以上取りこんでいないときも、こちらを送ってね。</p>
       <div class="btn-row" style="margin-top:12px;">
         <button class="action-btn secondary" id="share-all-btn" type="button">📦 ぜんぶ送る<small id="share-all-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
       </div>
@@ -1302,7 +1302,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <h4>🎵 おんがく・せってい</h4>
         <ul>
           <li>右上の 🔇 で音のオン・オフ、⚙️ で音楽（ランダム100曲・自分のmp3）や音量をえらべます。</li>
-          <li>ホーム画面に追加すると、電波がなくても使えます。</li>
+          <li>ホーム画面に追加すると、電波がなくても使えます。<b>きろくはこの端末の中だけに保存される</b>ので、ホーム画面に追加して使うと消えにくく安心です（iPhoneのSafariは、しばらく開かないとデータが消えることがあります）。</li>
         </ul>
       </div>
     </details>
@@ -1318,7 +1318,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v39';
+    const APP_VERSION = 'v40';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1357,7 +1357,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function load(key, fallback) {
       try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
     }
-    function store(key, val) { if (APP_PLAN === 'lite' && key === 'mft_eye_v1') return; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    let storeWarned = false;
+    function store(key, val) { if (APP_PLAN === 'lite' && key === 'mft_eye_v1') return; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { if (!storeWarned) { storeWarned = true; alert('⚠️ きろくを保存できませんでした。\n端末の空きが少ないか、プライベートブラウズになっていないか確認してね。\n（登録した画像を減らすと直ることがあります）'); } } }
+    // 端末の整理でデータが消されないよう、ブラウザにお願いしておく
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
     const clone = o => JSON.parse(JSON.stringify(o));
 
     // exercises: keep user's targets per id, but use new definitions
@@ -2186,12 +2189,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       document.getElementById('timer-toggle-btn').textContent = '⏸ いちじていし';
       playTone(440, .08);
       let endAt = Date.now() + timeLeft * 1000;
+      const half = Math.floor(exercises[currentMenuIdx].target / 2);
+      let halfShown = timeLeft <= half;
       timerInterval = setInterval(() => {
         const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
         if (left === timeLeft) return;
         timeLeft = left; updateTimerDisplay();
-        const half = Math.floor(exercises[currentMenuIdx].target / 2);
-        if (timeLeft === half && half >= 20) { playCheer(); tapToast('🐾 はんぶんきたよ！<br>がんばれー！📣', null, { auto: 2500 }); }
+        if (!halfShown && timeLeft <= half && timeLeft > 0 && half >= 20) { halfShown = true; playCheer(); tapToast('🐾 はんぶん！がんばれー📣', null, { auto: 1300 }); }
         if (timeLeft > 0 && timeLeft <= 3) playTone(587.33, .08);
         if (timeLeft <= 0) { stopTimer(); playChime(); handleMenuComplete(); }
       }, 250);
@@ -2649,7 +2653,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       playTone(notes[(growViewLv - 1) % 10], .18, 'triangle'); playTone(notes[(growViewLv - 1) % 10] * 1.5, .22, 'sine', .08);
       if (growViewLv === lv) speak(`いまの ${nameChan()}だよ！`);
     }
+    // おくちトレ：今のレベル前後の3D画像を先に読んでおく（オフライン用）
+    let growPrefetched = 0;
+    function prefetchGrow() {
+      if (APP_PLAN === 'full' || !navigator.onLine) return;
+      const lv = currentLv(); if (lv === growPrefetched) return; growPrefetched = lv;
+      const go = () => { for (let L = Math.max(1, lv - 10); L <= Math.min(300, lv + 10); L++) fetch(`grow3d/lv${String(L).padStart(3, '0')}.webp`).catch(() => {}); };
+      setTimeout(go, 1500);
+    }
     function renderGrowth() {
+      prefetchGrow();
       growViewLv = null;
       renderSecretBook();
       const pts = growPts(), lv = currentLv();
