@@ -1117,15 +1117,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
       <div class="card">
         <h3 class="section-title">📤 きろくを共有する</h3>
-        <p class="small-note">「共有コードを送る」でLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
+        <p class="small-note">「共有コードを送る」で<b>直近1か月</b>のきろくをLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
         <div class="btn-row" style="flex-wrap:wrap;">
-          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る<small id="share-code-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
+          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る（1か月）<small id="share-code-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
           <button class="sub-btn" id="share-text-btn" type="button">📝 今月のまとめ</button>
         </div>
         <textarea class="text-input" id="import-area" placeholder="ここに共有コードをはりつけ" style="margin-top:12px;"></textarea>
         <div class="btn-row" style="margin-top:8px;">
           <button class="sub-btn" id="import-btn" type="button">📥 取りこむ</button>
         </div>
+        <p style="text-align:center;margin-top:10px;"><a href="#" id="share-all-open" style="font-size:.8rem;color:#999;">ぜんぶのきろくを送る（きしゅへんこう・はじめての人に）</a></p>
       </div>
     </section>
 
@@ -1207,6 +1208,17 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
   </div>
 
   <!-- MUSIC MODAL -->
+  <div class="modal-backdrop" id="share-all-modal">
+    <div class="modal-card">
+      <h2>📦 ぜんぶのきろくを送る</h2>
+      <p class="small-note">はじめからの<b>ぜんぶ</b>のきろくをコードにします。機種変更のときや、はじめて共有する人に使ってね。ふだんは「共有コードを送る（1か月）」で十分です。</p>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="action-btn secondary" id="share-all-btn" type="button">📦 ぜんぶ送る<small id="share-all-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;"><button class="sub-btn" id="share-all-close" type="button">とじる</button></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="music-modal">
     <div class="modal-card">
       <h2>🎵 音楽せってい</h2>
@@ -1280,7 +1292,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <h4>📅 きろく</h4>
         <ul>
           <li>カレンダーの日にちを押すと、その日のスタンプやアイパッチ時間をあとから直せます。</li>
-          <li>「共有コード」を家族に送り、受け取った人が「読みこむ」と記録が合わさります（上書きはされません）。</li>
+          <li>「共有コード」を家族に送り、受け取った人が「取りこむ」と記録が合わさります（上書きはされません）。ふだんは直近1か月分、機種変更などは下の「ぜんぶのきろくを送る」を使います。</li>
         </ul>
         <h4>🌱 そだてる</h4>
         <ul>
@@ -1306,7 +1318,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v38';
+    const APP_VERSION = 'v39';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1423,7 +1435,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function pointBreakdown(date) {
       let mouth = 0, eye = 0;
       allDates().forEach(d => { if (date && d !== date) return; mouth += mouthPoints(d); });
-      Object.entries(eyeRecords).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
+      Object.entries(eyeRecords).filter(([d]) => ok(d)).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
       return { mouth, eye, total: mouth + eye };
     }
     function currentPoints() { return earnedPoints() - redeemLog.reduce((a, r) => a + r.cost, 0); }
@@ -2287,11 +2299,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const SHARE_EPOCH = Date.UTC(2025, 0, 1);
     const d2n = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - SHARE_EPOCH) / 864e5).toString(36); };
     const n2d = n => { const t = new Date(SHARE_EPOCH + parseInt(n, 36) * 864e5); return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`; };
-    function compactData() {
+    function compactData(since = '') {
       const st = [], ey = [], mn = [], sc = [];
-      Object.entries(stampRecords).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
+      const ok = d => d >= since;
+      Object.entries(stampRecords).filter(([d]) => ok(d)).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
       Object.entries(eyeRecords).forEach(([d, e]) => { const m = eyeMin(e); if (m) ey.push(d2n(d) + '.' + m.toString(36)); });
-      Object.entries(menuRecords).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
+      Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
         if (!r || (!(r.m || []).length && !r.b)) return;
         const mask = (r.m || []).reduce((v, x) => v | (1 << x), 0);
         mn.push(d2n(d) + '.' + i + mask.toString(36) + (r.b ? '.' + r.b : ''));
@@ -2317,8 +2330,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     async function pipeBytes(bytes, stream) {
       return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
     }
-    async function encodeShare() {
-      const raw = new TextEncoder().encode(compactData());
+    const monthAgo = () => { const t = new Date(); t.setDate(t.getDate() - 31); return formatDate(t); };
+    async function encodeShare(since = '') {
+      const raw = new TextEncoder().encode(compactData(since));
       try { if ('CompressionStream' in window) return 'MFT2z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
       return 'MFT2p' + b64u(raw);
     }
@@ -2335,8 +2349,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       throw new Error('code');
     }
     // ボタンを押したときにすぐ送れるよう、コードは先に作っておく（iPhoneの共有のため）
-    let shareCodeCache = '';
-    function refreshShareCode() { encodeShare().then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; }); }
+    let shareCodeCache = '', shareAllCache = '';
+    function refreshShareCode() {
+      encodeShare().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShare(monthAgo()).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
+    }
     async function shareText(text) {
       if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(text); alert('コピーしました。LINEなどにはりつけてね'); }
@@ -2473,7 +2490,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.getElementById('eye-clear').onclick = () => setEyeMin(0);
     document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
 
-    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare()));
+    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare(monthAgo())));
+    document.getElementById('share-all-open').onclick = e => { e.preventDefault(); refreshShareCode(); document.getElementById('share-all-modal').classList.add('open'); };
+    document.getElementById('share-all-close').onclick = () => document.getElementById('share-all-modal').classList.remove('open');
+    document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShare()));
     document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
     document.getElementById('import-btn').onclick = importShare;
 
