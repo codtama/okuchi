@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v35';
+    const APP_VERSION = 'v36';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2532,6 +2532,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
 
     function growSVG(lv, opts = {}) {
+      if (APP_PLAN !== 'full') { // おくちトレは3D画像
+        const n = String(Math.min(Math.max(lv, 1), 300)).padStart(3, '0');
+        return `<img src="grow3d/lv${n}.webp" alt="Lv.${lv}" loading="lazy" style="display:block;width:100%;aspect-ratio:1;object-fit:cover">`;
+      }
       const f = lvInfo(lv), A = AGES[f.age], O = OUTFITS[f.outfit], S = SCENES[f.scene];
       const dark = f.scene === 7 || f.scene === 9;
       const hairC = '#6b4423';
