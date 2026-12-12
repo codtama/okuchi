@@ -1306,7 +1306,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v36';
+    const APP_VERSION = 'v37';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2524,8 +2524,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const scene = (age + Math.floor(k / 10) * 3) % 10;
       return { lv, age, k, outfit, acc, pattern, held, scene };
     }
+    const SPECIAL3D = { 50: '🌸スペシャルドレス・さくらのドレス・おはなばたけ', 100: '👑とくべつ・プリンセスドレス・ティアラ・おしろ', 150: '🌙スペシャルドレス・ほしぞらのドレス・よぞら', 200: '🧚とくべつ・ようせいドレス・はね・まほうのもり', 250: '🐚スペシャルドレス・うみのドレス・さんごのうみ', 300: '👑とくべつ・クイーンドレス・おうかん・にじのおしろ' };
     function lvTitle(lv) {
       const f = lvInfo(lv);
+      if (APP_PLAN !== 'full' && SPECIAL3D[lv]) return `${AGES[f.age].name}・${SPECIAL3D[lv]}`;
       const parts = [`${OUTFITS[f.outfit][0]}のふく`, ACCESSORIES[f.acc][1]];
       if (f.held) parts.push(f.held);
       return `${AGES[f.age].name}・${parts.join('・')}・${SCENES[f.scene][0]}`;
