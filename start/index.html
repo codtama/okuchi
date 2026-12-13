@@ -1189,10 +1189,15 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal-card">
-      <h2 id="settings-title">⚙️ 回数・秒数せってい</h2>
+      <h2>⚙️ 回数・秒数せってい</h2>
       <p class="small-note" id="app-ver-settings" style="margin:-4px 0 8px;"></p>
       <p class="small-note" style="margin:0 0 12px;">先生から教えてもらった回数に合わせて変えられます（時間は「秒」で入力）。</p>
       <div id="settings-list"></div>
+      <h3 class="section-title" style="margin-top:16px;">女の子の絵</h3>
+      <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr;">
+        <button class="manual-stamp-btn" data-gstyle="2d" type="button">🖍️ 2D（イラスト）</button>
+        <button class="manual-stamp-btn" data-gstyle="3d" type="button">✨ 3D</button>
+      </div>
       <h3 class="section-title" style="margin-top:16px;">ポイント設定</h3>
       <div class="setting-item"><span class="setting-label">お口トレ 1メニュー</span><div class="setting-input-wrap"><input class="setting-input" id="pt-menu" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">お口トレ 7つぜんぶ（合計）</span><div class="setting-input-wrap"><input class="setting-input" id="pt-full" type="number" min="0"/>pt</div></div>
@@ -1306,7 +1311,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <ul>
           <li>右上の 🎵 で音楽をえらべます（OFF／いつも など、ランダム100曲か自分のmp3）。</li>
           <li>🎵 の画面で、女の子のうしろを走るなかまに自分の画像（32枚まで）を追加できます。</li>
-          <li>⚙️ で、メニューの回数・秒数や、もらえるポイントを変えられます。</li>
+          <li>⚙️ を5回つづけてタップすると設定が開きます。メニューの回数・秒数、もらえるポイント、女の子の絵（2D／3D）を変えられます。</li>
         </ul>
         <h4>🔒 データについて</h4>
         <ul>
@@ -1327,7 +1332,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v42';
+    const APP_VERSION = 'v43';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2418,6 +2423,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // --- Settings ---
     function openSettingsModal(useDefaults) {
       stopTimer();
+      renderGirlStyleBtns();
       const src = useDefaults ? DEFAULT_EXERCISES : exercises;
       const list = document.getElementById('settings-list'); list.innerHTML = '';
       src.forEach((ex, idx) => {
@@ -2431,14 +2437,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       POINT_KEYS.forEach(k => document.getElementById('pt-' + k).value = pc[k]);
       document.getElementById('settings-modal').classList.add('open');
     }
-    // 裏コマンド：設定の見出しを3秒以内に5回タップで、女の子の絵を 2D ⇔ 3D に切りかえ
-    let styleTaps = [];
-    document.getElementById('settings-title').addEventListener('click', () => {
-      const now = Date.now(); styleTaps = styleTaps.filter(t => now - t < 3000); styleTaps.push(now);
-      if (styleTaps.length < 5) return;
-      styleTaps = []; girlStyle = is3D() ? '2d' : '3d'; store('mft_girl_style', girlStyle);
+    function renderGirlStyleBtns() { document.querySelectorAll('[data-gstyle]').forEach(b => b.classList.toggle('active', b.dataset.gstyle === girlStyle)); }
+    document.querySelectorAll('[data-gstyle]').forEach(b => b.onclick = () => {
+      girlStyle = b.dataset.gstyle; store('mft_girl_style', girlStyle); renderGirlStyleBtns();
       renderCurrentExercise(); renderGrowth(); try { renderEye(); } catch (e) {}
-      miniToast(is3D() ? '✨ 女の子を3Dにしたよ' : '🖍️ 女の子を2Dにしたよ');
     });
     function saveSettings() {
       document.querySelectorAll('#settings-list .setting-input').forEach(inp => {
@@ -2823,7 +2825,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     };
     runEyeTick();
 
-    document.getElementById('open-settings-btn').onclick = () => openSettingsModal(false);
+    // 設定は子どもがさわらないよう、⚙️ を3秒以内に5回タップで開く
+    let setTaps = [];
+    document.getElementById('open-settings-btn').onclick = () => {
+      const now = Date.now(); setTaps = setTaps.filter(t => now - t < 3000); setTaps.push(now);
+      if (setTaps.length >= 5) { setTaps = []; openSettingsModal(false); }
+      else miniToast(`⚙️ あと${5 - setTaps.length}回タップで設定`);
+    };
     document.getElementById('save-settings-btn').onclick = saveSettings;
     document.getElementById('reset-defaults-btn').onclick = () => openSettingsModal(true);
     document.getElementById('settings-modal').onclick = e => {
