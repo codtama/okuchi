@@ -1332,7 +1332,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v45';
+    const APP_VERSION = 'v46';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2755,6 +2755,25 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function eyeLiveMinutes() { return eyeMin(eyeRecords[eyeDateKey()]) + Math.floor(eyeElapsedMs() / 60000); }
     const EYE_MILESTONES = [10, 30, 60, 90, 120, 150, 180];
     let eyeLastAnnounced = 0;
+    // お目トレの女の子：3Dはアイパッチの絵（ときどき表情が変わる）、2Dはそだてるの絵
+    const EYE3D_FACES = ['base', 'glance', 'grin', 'open', 'grin2', 'tongue', 'wink', 'laugh'];
+    let eyeGirlMode = '', eyeFaceTimer = null;
+    function setEyeFace(n) { const im = document.querySelector('#eye-girl .eye3d'); if (im) im.src = `eye3d/${n}.jpg`; }
+    function renderEyeGirl() {
+      const el = document.getElementById('eye-girl');
+      if (!is3D()) { eyeGirlMode = '2d'; clearInterval(eyeFaceTimer); eyeFaceTimer = null; el.innerHTML = growSVG(currentLv(), { noBg: true }); return; }
+      if (eyeGirlMode !== '3d') {
+        eyeGirlMode = '3d';
+        el.innerHTML = '<img class="eye3d" src="eye3d/base.jpg" alt="" style="display:block;width:100%;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.12)">';
+        el.onclick = () => { if (is3D()) { setEyeFace('laugh'); setTimeout(() => setEyeFace('base'), 1200); } };
+      }
+      if (!eyeFaceTimer) eyeFaceTimer = setInterval(() => {
+        if (!is3D() || document.getElementById('view-eye').classList.contains('hidden')) return;
+        if (Math.random() < .35) { setEyeFace('closed'); setTimeout(() => setEyeFace('base'), 180); return; } // まばたき
+        const run = eyeWatchRunning();
+        setEyeFace(run ? EYE3D_FACES[Math.floor(Math.random() * EYE3D_FACES.length)] : 'base');
+      }, 2600);
+    }
     function renderEye() {
       const recorded = eyeMin(eyeRecords[todayStr()]);
       const live = eyeWatch.date && eyeWatch.date !== todayStr() ? recorded : (eyeWatchRunning() || eyeWatch.acc ? eyeLiveMinutes() : recorded);
@@ -2766,7 +2785,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       document.getElementById('eye-start-btn').textContent = run ? '⏸ いちじていし' : (eyeWatch.acc ? '▶ さいかい' : '▶ スタート');
       document.getElementById('eye-stop-btn').disabled = !run && !eyeWatch.acc;
       document.getElementById('eye-stage').classList.toggle('running', run);
-      document.getElementById('eye-girl').innerHTML = growSVG(currentLv(), { noBg: true });
+      renderEyeGirl();
       // 区切りでおうえん（タップで消える）
       const nowMin = run || eyeWatch.acc ? live : 0;
       const hit = EYE_MILESTONES.filter(m => m <= nowMin).pop() || 0;
