@@ -1332,7 +1332,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v44';
+    const APP_VERSION = 'v45';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1454,7 +1454,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function pointBreakdown(date) {
       let mouth = 0, eye = 0;
       allDates().forEach(d => { if (date && d !== date) return; mouth += mouthPoints(d); });
-      Object.entries(eyeRecords).filter(([d]) => ok(d)).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
+      Object.entries(eyeRecords).forEach(([d, e]) => { if (date && d !== date) return; eye += eyePoints(eyeMin(e)); });
       return { mouth, eye, total: mouth + eye };
     }
     function currentPoints() { return earnedPoints() - redeemLog.reduce((a, r) => a + r.cost, 0); }
@@ -2323,7 +2323,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const st = [], ey = [], mn = [], sc = [];
       const ok = d => d >= since;
       Object.entries(stampRecords).filter(([d]) => ok(d)).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
-      Object.entries(eyeRecords).forEach(([d, e]) => { const m = eyeMin(e); if (m) ey.push(d2n(d) + '.' + m.toString(36)); });
+      Object.entries(eyeRecords).filter(([d]) => ok(d)).forEach(([d, e]) => { const m = eyeMin(e); if (m) ey.push(d2n(d) + '.' + m.toString(36)); });
       Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
         if (!r || (!(r.m || []).length && !r.b)) return;
         const mask = (r.m || []).reduce((v, x) => v | (1 << x), 0);
