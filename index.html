@@ -933,7 +933,7 @@
     .herd-neon .giant { filter: drop-shadow(0 0 6px #f0f) drop-shadow(0 0 14px #0ff) saturate(2); }
     .herd-pastel .giant { filter: saturate(.5) brightness(1.25) drop-shadow(4px 6px 0 rgba(244,114,182,.5)); }
     .rumble { animation: rumble .12s linear infinite; }
-    /* ===== レアかくへん ===== */
+    /* ===== レアラッキー ===== */
     .omen { position:absolute; inset:0; z-index:5; pointer-events:none; display:flex; align-items:flex-start; justify-content:center; animation: omenSky 2.2s ease-in-out forwards; }
     .omen b { margin-top:10px; background:rgba(0,0,0,.55); color:#fff; padding:6px 14px; border-radius:999px; font-size:.95rem; animation: blinkTxt .5s infinite; }
     .omen.t0 { background:rgba(30,41,59,.25); } .omen.t1 { background:radial-gradient(circle, rgba(250,204,21,.45), rgba(30,41,59,.3)); }
@@ -953,6 +953,34 @@
     .herd-myth .herd-label, .herd-label.myth { background:linear-gradient(90deg,#312e81,#7c3aed,#db2777); }
     .herd-label.super { background:linear-gradient(90deg,#f59e0b,#fde047,#f59e0b); color:#7c2d12; text-shadow:none; }
     .rare-title { margin:14px 0 4px; font-size:.95rem; }
+    /* レインボー・まぼろし：画面ぜんたい。左右左とせまってきて通りすぎる */
+    .fs-herd { position:fixed; inset:0; z-index:250; pointer-events:none; overflow:hidden; animation: fsFade 10s ease-in-out forwards; }
+    @keyframes fsFade { 0% { opacity:0; } 6%,90% { opacity:1; } 100% { opacity:0; } }
+    .fs-herd.t2 { background:linear-gradient(135deg, rgba(244,114,182,.35), rgba(250,204,21,.35), rgba(74,222,128,.35), rgba(96,165,250,.35), rgba(167,139,250,.35)); }
+    .fs-herd.t2::before { content:''; position:absolute; left:-30%; right:-30%; top:8%; height:120vw; border-radius:50%;
+      background: radial-gradient(ellipse at 50% 50%, transparent 52%, #a78bfa 53%, #60a5fa 56%, #4ade80 59%, #facc15 62%, #fb923c 65%, #f472b6 68%, transparent 70%); opacity:.8; }
+    .fs-herd.t3 { background:radial-gradient(circle at 50% 50%, #312e81 0%, #0b0820 75%); }
+    .fs-star { position:absolute; color:#fff; font-size:14px; animation: sparkleIn 1.6s ease-in-out infinite; }
+    .fs-c { position:absolute; left:50%; top:50%; font-size:110px; line-height:1; opacity:0; animation: zigL 4.2s ease-in forwards; }
+    .fs-c.rev { animation-name: zigR; }
+    .fs-c > span { display:inline-block; animation: gallop .35s ease-in-out infinite; }
+    .fs-herd.t2 .fs-c > span { animation: gallop .35s ease-in-out infinite, rainbowHue 1s linear infinite; }
+    .fs-herd.t3 .fs-c { font-size:150px; animation-duration:7s; filter: drop-shadow(0 0 24px #f0abfc) drop-shadow(0 0 50px #a78bfa); }
+    @keyframes zigL {
+      0%   { transform:translate(-50%,-50%) translate(-28vw,-14vh) scale(.12); opacity:0; }
+      12%  { opacity:1; }
+      38%  { transform:translate(-50%,-50%) translate(26vw,-8vh) scale(.45); }
+      66%  { transform:translate(-50%,-50%) translate(-24vw,2vh) scale(1.1); opacity:1; }
+      100% { transform:translate(-50%,-50%) translate(18vw,18vh) scale(4.5); opacity:0; } }
+    @keyframes zigR {
+      0%   { transform:translate(-50%,-50%) translate(28vw,-14vh) scale(.12); opacity:0; }
+      12%  { opacity:1; }
+      38%  { transform:translate(-50%,-50%) translate(-26vw,-8vh) scale(.45); }
+      66%  { transform:translate(-50%,-50%) translate(24vw,2vh) scale(1.1); opacity:1; }
+      100% { transform:translate(-50%,-50%) translate(-18vw,18vh) scale(4.5); opacity:0; } }
+    .fs-label { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); white-space:nowrap; text-align:center; font-weight:bold; font-size:1.3rem; color:#fff; padding:8px 18px; border-radius:999px; text-shadow:0 1px 3px rgba(0,0,0,.4); animation: popIn .6s cubic-bezier(0.34,1.56,0.64,1); }
+    .fs-herd.t2 .fs-label { background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#60a5fa,#a78bfa); }
+    .fs-herd.t3 .fs-label { background:linear-gradient(90deg,#312e81,#7c3aed,#db2777); }
     #rare-book { grid-template-columns:repeat(5, minmax(0,1fr)); }
     .book-cell.r3.unknown { background:#1e1b4b; border-color:#7c3aed; }
     .book-cell.r1 { border:2px solid #f59e0b; background:#fffbeb; }
@@ -1317,7 +1345,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           <li>時間のメニューは「▶ スタート」、回数のメニューは女の子か「タップ」ボタンを押して数えます。</li>
           <li>半分で「はんぶん！がんばれー」、終わると「クリア！」。7つ全部でその回のスタンプがもらえます。</li>
           <li>「先生の動画でかくにん」でお手本を見られます。</li>
-          <li>ときどき、どうぶつの大群（かくへん）が走ってきます。見たどうぶつは「ひみつ図鑑」に入ります。</li>
+          <li>ときどき、どうぶつの大群が走ってきます。見たどうぶつは「ひみつ図鑑」に入ります。とってもめずらしい「ラッキー」が出ることも！</li>
         </ul>
         <h4 class="eye-only">🧸 お目トレ（アイパッチ）</h4>
         <ul class="eye-only">
@@ -1362,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v54';
+    const APP_VERSION = 'v55';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1856,18 +1884,18 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       else pool = Math.random() < SEEN_RATE ? seen : unseen;
       return pool[Math.floor(Math.random() * pool.length)];
     }
-    // ===== レアかくへん（3だんかい）=====
+    // ===== レアラッキー（3だんかい）=====
     const RARE_ANIMALS = [
       [1,'🦁','きんいろライオン'],[1,'🐘','きんいろゾウ'],[1,'🐎','きんいろウマ'],[1,'🦒','きんいろキリン'],[1,'🐼','きんいろパンダ'],[1,'🐇','きんいろウサギ'],
       [2,'🦄','にじいろユニコーン'],[2,'🐉','にじいろドラゴン'],[2,'🐬','にじいろイルカ'],[2,'🦋','にじいろチョウ'],
       [3,'🐲','まぼろしのりゅうおう'],[3,'🦅','まぼろしのふしちょう'],[3,'🐋','まぼろしのクジラ'],[3,'🦢','まぼろしのはくちょう']
     ];
-    const RARE_TIER = { 1:{ cls:'herd-super', lab:'super', title:'⭐ スーパーかくへん！', say:'スーパーかくへん！' },
-                        2:{ cls:'herd-rainbow2', lab:'', title:'🌈 レインボーかくへん！！', say:'レインボーかくへん！' },
-                        3:{ cls:'herd-myth', lab:'myth', title:'👑 まぼろしかくへん！！！', say:'まぼろしかくへん！' } };
-    const RARE_RATE = { 3: 1/500, 2: 1/100, 1: 1/20 }; // かくへん1回あたりの確率
+    const RARE_TIER = { 1:{ cls:'herd-super', lab:'super', title:'⭐ ラッキー！', say:'ラッキー！' },
+                        2:{ cls:'herd-rainbow2', lab:'', title:'🌈 レインボーラッキー！！', say:'レインボーラッキー！' },
+                        3:{ cls:'herd-myth', lab:'myth', title:'👑 まぼろしラッキー！！！', say:'まぼろしラッキー！' } };
+    const RARE_RATE = { 3: 1/500, 2: 1/100, 1: 1/20 }; // ラッキー1回あたりの確率
     let rareSeen = load('mft_rare_v1', {}); // { なまえ: 回数 }
-    // テストモード（アドレスの最後に ?test）：かくへんを好きに出せる。図鑑には記録しない
+    // テストモード（アドレスの最後に ?test）：ラッキーを好きに出せる。図鑑には記録しない
     const TEST_MODE = /[?&]test\b/.test(location.search);
     function rollTier() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
     function herdStage() {
@@ -1900,7 +1928,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const [, emo, name] = list[Math.floor(Math.random() * list.length)];
       const isNew = !rareSeen[name];
       if (!TEST_MODE) { rareSeen[name] = (rareSeen[name] || 0) + 1; store('mft_rare_v1', rareSeen); }
-      const T = RARE_TIER[tier], herd = document.createElement('div');
+      const T = RARE_TIER[tier];
+      if (tier >= 2) return fullScreenHerd(tier, T, emo, name, isNew);
+      const herd = document.createElement('div');
       herd.className = 'herd ' + T.cls;
       let html = '';
       if (tier === 3) { // 1ぴきだけ、ゆっくり大きく
@@ -1922,6 +1952,26 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       playHerdJingle(name, T.say);
       if (tier >= 2) [0, .3, .6].forEach(d => [1047, 1319, 1568, 2093].forEach((f, i) => playTone(f, .5, 'triangle', 2.6 + d + i * .08)));
       setTimeout(() => { herd.remove(); stage.classList.remove('rumble'); renderSecretBook(); }, 11000);
+    }
+    function fullScreenHerd(tier, T, emo, name, isNew) {
+      const fs = document.createElement('div');
+      fs.className = 'fs-herd t' + tier;
+      let html = '';
+      if (tier === 3) {
+        for (let k = 0; k < 40; k++) html += `<span class="fs-star" style="left:${Math.random()*100}%; top:${Math.random()*100}%; animation-delay:${(Math.random()*2).toFixed(2)}s">✦</span>`;
+        html += `<span class="fs-c" style="animation-delay:1s"><span>${emo}</span></span>`;
+      } else {
+        for (let k = 0; k < 8; k++) html += `<span class="fs-c${k % 2 ? ' rev' : ''}" style="animation-delay:${(k * .7).toFixed(2)}s; font-size:${90 + Math.random() * 50}px"><span>${emo}</span></span>`;
+        for (let k = 0; k < 10; k++) html += `<span class="sparkle" style="left:${Math.random()*95}%; top:${Math.random()*90}%; animation-delay:${(Math.random()*2).toFixed(2)}s">${k % 2 ? '🌈' : '✨'}</span>`;
+      }
+      html += `<div class="fs-label">${T.title}<br>${name}${isNew ? '　🆕 はじめて！' : ''}</div>`;
+      fs.innerHTML = html; document.body.appendChild(fs);
+      playHerdJingle(name, T.say);
+      [0, .3, .6].forEach(d => [1047, 1319, 1568, 2093].forEach((f, i) => playTone(f, .5, 'triangle', 2.6 + d + i * .08)));
+      setTimeout(() => {
+        fs.remove(); renderSecretBook();
+        if (tier === 3) tapToast(`<div style="font-size:4rem;line-height:1.1">${emo}</div>👑 まぼろしラッキー！<br>${escapeHtml(name)}に あえたよ！`);
+      }, 10000);
     }
     function normalHerd(forceIdx) {
       // いま見えている画面（お口トレ or お目トレ）のステージに出す
@@ -1976,7 +2026,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const [t, e, n] = RARE_ANIMALS[Number(c.dataset.r)], seen = rareSeen[n];
         if (bookEditMode && seen) { if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete rareSeen[n]; store('mft_rare_v1', rareSeen); renderSecretBook(); } return; }
         const box = document.getElementById('zoom-modal');
-        box.querySelector('.zoom-card').innerHTML = `<div class="zoom-no">${['','⭐ スーパー','🌈 レインボー','👑 まぼろし'][t]}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div><div class="small-note">これまでに ${seen} 回 見たよ！</div>`;
+        box.querySelector('.zoom-card').innerHTML = `<div class="zoom-no">${['','⭐ ラッキー','🌈 レインボーラッキー','👑 まぼろしラッキー'][t]}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div><div class="small-note">これまでに ${seen} 回 見たよ！</div>`;
         box.classList.add('open');
       });
     }
@@ -2986,7 +3036,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const tp = document.createElement('div');
       tp.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:300;background:rgba(30,27,75,.92);color:#fff;border-radius:14px;padding:8px;font-size:.8rem;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;';
       tp.innerHTML = '<div style="width:100%;text-align:center;">🧪 テストモード（図鑑には記録されません）</div>' +
-        [['ふつう', 'n'], ['前ぶれ＋ふつう', 0], ['⭐スーパー', 1], ['🌈レインボー', 2], ['👑まぼろし', 3]].map(([l, t]) => `<button type="button" data-tt="${t}" style="border:0;border-radius:999px;padding:6px 10px;font-weight:bold;">${l}</button>`).join('');
+        [['ふつう', 'n'], ['前ぶれ＋ふつう', 0], ['⭐ラッキー', 1], ['🌈レインボー', 2], ['👑まぼろし', 3]].map(([l, t]) => `<button type="button" data-tt="${t}" style="border:0;border-radius:999px;padding:6px 10px;font-weight:bold;">${l}</button>`).join('');
       document.body.appendChild(tp);
       tp.querySelectorAll('button').forEach(b => b.onclick = () => {
         audioUnlocked = true;
