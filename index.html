@@ -1332,7 +1332,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v46';
+    const APP_VERSION = 'v47';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2579,10 +2579,14 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       return `${AGES[f.age].name}・${parts.join('・')}・${SCENES[f.scene][0]}`;
     }
 
+    // 3Dの絵：お目トレありの版は3さい（Lv.61）からメガネの絵
+    function grow3dSrc(lv) {
+      const L = Math.min(Math.max(lv, 1), 300), n = String(L).padStart(3, '0');
+      return APP_PLAN === 'full' && L >= 61 ? `grow3dg/g${n}.webp` : `grow3d/lv${n}.webp`;
+    }
     function growSVG(lv, opts = {}) {
       if (is3D()) { // 3D画像
-        const n = String(Math.min(Math.max(lv, 1), 300)).padStart(3, '0');
-        return `<img src="grow3d/lv${n}.webp" alt="Lv.${lv}" loading="lazy" style="display:block;width:100%;aspect-ratio:1;object-fit:cover">`;
+        return `<img src="${grow3dSrc(lv)}" alt="Lv.${lv}" loading="lazy" style="display:block;width:100%;aspect-ratio:1;object-fit:cover">`;
       }
       const f = lvInfo(lv), A = AGES[f.age], O = OUTFITS[f.outfit], S = SCENES[f.scene];
       const dark = f.scene === 7 || f.scene === 9;
@@ -2680,7 +2684,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function prefetchGrow() {
       if (!is3D() || !navigator.onLine) return;
       const lv = currentLv(); if (lv === growPrefetched) return; growPrefetched = lv;
-      const go = () => { for (let L = Math.max(1, lv - 10); L <= Math.min(300, lv + 10); L++) fetch(`grow3d/lv${String(L).padStart(3, '0')}.webp`).catch(() => {}); };
+      const go = () => { for (let L = Math.max(1, lv - 10); L <= Math.min(300, lv + 10); L++) fetch(grow3dSrc(L)).catch(() => {}); };
       setTimeout(go, 1500);
     }
     function renderGrowth() {
