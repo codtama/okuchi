@@ -1390,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v57';
+    const APP_VERSION = 'v58';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1969,12 +1969,17 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       [60, 64, 67, 72, 76, 79, 84].forEach(m => { playTone(mf(m), 1.6, 'triangle', 5.5); playTone(mf(m), 1.4, 'sine', 5.5); });
     }
     function playMythMusic() {
-      // しずかでふしぎな ひくい音 → ゆっくりの鐘 → さいごに明るい和音
-      for (let k = 0; k < 4; k++) { playTone(mf(33), 2.4, 'sine', k * 1.6); playTone(mf(40), 2.4, 'sine', k * 1.6 + .2); }
-      [[81,.6],[84,1.4],[88,2.2],[92,3.0],[91,3.6],[88,4.2],[84,4.8],[83,5.4]].forEach(([m, t]) => bell(m, t, 1.4));
-      for (let k = 0; k < 24; k++) playTone(mf(96 + Math.floor(Math.random() * 12)), .25, 'sine', .4 + k * .25);
-      [57, 61, 64, 69, 73, 76, 81].forEach((m, i) => { playTone(mf(m), 2.6, 'triangle', 6.4 + i * .06); playTone(mf(m), 2.8, 'sine', 6.4 + i * .06); });
-      [93, 97, 100, 105].forEach((m, i) => bell(m, 6.6 + i * .12, 1.2));
+      // 神秘的でおごそか：ティンパニのロール → 聖歌のような和音 → 堂々としたファンファーレ
+      for (let k = 0; k < 18; k++) playTone(mf(38) * (1 + Math.random() * .01), .18, 'sine', k * .08);   // ゴロゴロ…
+      playTone(mf(26), 1.8, 'sine', 1.45); playTone(mf(38), 1.4, 'triangle', 1.45);                      // ドーン
+      const pad = (ms, t, d) => ms.forEach(m => [0, .006, -.006].forEach(dt => playTone(mf(m) * (1 + dt), d, 'sine', t)));
+      pad([62, 65, 69], 1.6, 1.6); pad([60, 64, 67], 3.0, 1.6); pad([58, 62, 65], 4.4, 1.4);            // Dm → C → B♭
+      [[74,1.6],[77,2.1],[81,2.6],[79,3.0],[76,3.5],[72,4.0],[74,4.4],[77,4.9]].forEach(([m, t]) => bell(m, t, 1.1));
+      for (let k = 0; k < 4; k++) { playTone(mf(33), .15, 'sine', 5.6 + k * .1); }                      // タタタタ
+      [[69,5.9,.25],[74,6.15,.25],[78,6.4,.25],[81,6.65,1.4]].forEach(([m, t, d]) => {                  // ファンファーレ（D major）
+        playTone(mf(m), d, 'square', t); playTone(mf(m - 12), d, 'triangle', t); });
+      pad([62, 66, 69, 74], 6.65, 2.6); playTone(mf(38), 2.4, 'sine', 6.65); playTone(mf(26), 2.4, 'sine', 6.65);
+      [86, 90, 93, 98].forEach((m, i) => bell(m, 6.8 + i * .15, 1.5));
     }
     function fullScreenHerd(tier, T, emo, name, isNew) {
       const fs = document.createElement('div');
