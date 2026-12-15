@@ -1390,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v55';
+    const APP_VERSION = 'v56';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1888,7 +1888,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const RARE_ANIMALS = [
       [1,'🦁','きんいろライオン'],[1,'🐘','きんいろゾウ'],[1,'🐎','きんいろウマ'],[1,'🦒','きんいろキリン'],[1,'🐼','きんいろパンダ'],[1,'🐇','きんいろウサギ'],
       [2,'🦄','にじいろユニコーン'],[2,'🐉','にじいろドラゴン'],[2,'🐬','にじいろイルカ'],[2,'🦋','にじいろチョウ'],
-      [3,'🐲','まぼろしのりゅうおう'],[3,'🦅','まぼろしのふしちょう'],[3,'🐋','まぼろしのクジラ'],[3,'🦢','まぼろしのはくちょう']
+      [3,'🐲','まぼろしのりゅうおう'],[3,'🦅','まぼろしのふしちょう'],[3,'🐋','まぼろしのクジラ'],[3,'🦢','まぼろしのはくちょう'],
+      [1,'🐈','きんいろネコ'],[2,'🐈','にじいろネコ'],[3,'🐈‍⬛','まぼろしのくろネコ']
     ];
     const RARE_TIER = { 1:{ cls:'herd-super', lab:'super', title:'⭐ ラッキー！', say:'ラッキー！' },
                         2:{ cls:'herd-rainbow2', lab:'', title:'🌈 レインボーラッキー！！', say:'レインボーラッキー！' },
