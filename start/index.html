@@ -1390,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v64';
+    const APP_VERSION = 'v65';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1854,12 +1854,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       ['🐍','ヘビ'],['🦎','トカゲ'],['🐉','ドラゴン'],['🦄','ユニコーン'],['🐻‍❄️','シロクマ'],['🐈‍⬛','くろネコ']
     ];
     const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-neon','herd-pastel','herd-plain'];
-    const SECRET_CHANCE = 0.06; // 1メニューごとに6%（1日21メニューで約1.3回）
+    
     let secretSeen = load('mft_secret_v1', {}); // { emoji: 回数 }
-    // メニューをえらんだときに抽選 → 当たったら、タイマーやカウントの途中（20〜70%のところ）で出す
-    let herdAt = null;
-    function maybeSecretHerd() { herdAt = Math.random() < SECRET_CHANCE ? 0.2 + Math.random() * 0.5 : null; }
-    function checkHerdProgress(prog) { if (herdAt !== null && prog >= herdAt) { herdAt = null; secretHerd(); } }
+    // トレーニング中に抽選：タイマーは1秒ごと、カウントは1タップごと（1回分で約0.4回＝1日3回で約1.3回）
+    const HERD_PER_SEC = 0.0006, HERD_PER_TAP = 0.0015;
+    let lastHerdAt = 0;
+    function maybeSecretHerd() {}
+    function herdTick(p) {
+      if (Date.now() - lastHerdAt < 60000 || Math.random() >= p) return; // つづけて出すぎないよう1分あける
+      lastHerdAt = Date.now(); secretHerd();
+    }
     // 2だんかいの抽選：①「まだ見ていない動物」か「見たことある動物」かを決める → ②そのなかからランダム
     const SEEN_RATE = 0.25; // 見たことある動物が出る確率（25%）。まだ見ていない動物は75%
     // 確変の合図：よそ見していても気づける、大きめのジングル＋声
@@ -2424,7 +2428,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
         if (left === timeLeft) return;
         timeLeft = left; updateTimerDisplay();
-        checkHerdProgress(1 - timeLeft / exercises[currentMenuIdx].target);
+        if (timeLeft > 0) herdTick(HERD_PER_SEC);
         if (!halfShown && timeLeft <= half && timeLeft > 0 && half >= 20) { halfShown = true; playCheer(); tapToast('🐾 はんぶん！がんばれー📣', null, { auto: 1300 }); }
         if (timeLeft > 0 && timeLeft <= 3) playTone(587.33, .08);
         if (timeLeft <= 0) { stopTimer(); playChime(); handleMenuComplete(); }
@@ -2445,7 +2449,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       document.getElementById('count-current').textContent = currentCount;
       playTone(523.25 + (currentCount % 12) * 22, .1, 'triangle');
       if (currentCount === Math.floor(ex.target / 2) && ex.target >= 10) { playCheer(); tapToast('🐾 はんぶん！がんばれー📣', null, { auto: 1300 }); }
-      if (currentCount < ex.target) checkHerdProgress(currentCount / ex.target);
+      if (currentCount < ex.target) herdTick(HERD_PER_TAP);
       if (currentCount >= ex.target) setTimeout(() => { playChime(); handleMenuComplete(); }, 220);
     }
 
