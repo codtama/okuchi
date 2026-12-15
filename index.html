@@ -933,6 +933,32 @@
     .herd-neon .giant { filter: drop-shadow(0 0 6px #f0f) drop-shadow(0 0 14px #0ff) saturate(2); }
     .herd-pastel .giant { filter: saturate(.5) brightness(1.25) drop-shadow(4px 6px 0 rgba(244,114,182,.5)); }
     .rumble { animation: rumble .12s linear infinite; }
+    /* ===== レアかくへん ===== */
+    .omen { position:absolute; inset:0; z-index:5; pointer-events:none; display:flex; align-items:flex-start; justify-content:center; animation: omenSky 2.2s ease-in-out forwards; }
+    .omen b { margin-top:10px; background:rgba(0,0,0,.55); color:#fff; padding:6px 14px; border-radius:999px; font-size:.95rem; animation: blinkTxt .5s infinite; }
+    .omen.t0 { background:rgba(30,41,59,.25); } .omen.t1 { background:radial-gradient(circle, rgba(250,204,21,.45), rgba(30,41,59,.3)); }
+    .omen.t2 { background:linear-gradient(90deg, rgba(244,114,182,.35), rgba(250,204,21,.35), rgba(74,222,128,.35), rgba(96,165,250,.35), rgba(167,139,250,.35)); }
+    .omen.t3 { background:rgba(15,10,40,.8); }
+    @keyframes omenSky { 0% { opacity:0; } 20%,85% { opacity:1; } 100% { opacity:0; } }
+    .herd-super .giant { filter: sepia(1) saturate(5) brightness(1.2) drop-shadow(0 0 16px #facc15); }
+    .herd-super { background:radial-gradient(circle at 50% 40%, rgba(253,224,71,.45), transparent 70%); }
+    .sparkle { position:absolute; font-size:22px; animation: sparkleIn 1.2s ease-in-out infinite; }
+    @keyframes sparkleIn { 0%,100% { opacity:0; transform:scale(.4) rotate(0); } 50% { opacity:1; transform:scale(1.2) rotate(90deg); } }
+    .herd-rainbow2 .giant { animation-name: stampede, rainbowHue; animation-duration: 3.4s, 1s; animation-iteration-count: 1, infinite; }
+    .rainbow-arch { position:absolute; left:-10%; right:-10%; top:20px; height:260px; border-radius:50% 50% 0 0; z-index:0;
+      background: radial-gradient(ellipse at 50% 100%, transparent 54%, #a78bfa 55%, #60a5fa 58%, #4ade80 61%, #facc15 64%, #fb923c 67%, #f472b6 70%, transparent 72%); opacity:.85; animation: popIn .8s; }
+    .herd-myth { background:rgba(15,10,40,.78); }
+    .herd-myth .giant { animation-duration:8s !important; filter: drop-shadow(0 0 20px #f0abfc) drop-shadow(0 0 40px #a78bfa); }
+    .herd-myth .giant > span { animation-duration:1.2s; }
+    .herd-myth .herd-label, .herd-label.myth { background:linear-gradient(90deg,#312e81,#7c3aed,#db2777); }
+    .herd-label.super { background:linear-gradient(90deg,#f59e0b,#fde047,#f59e0b); color:#7c2d12; text-shadow:none; }
+    .rare-title { margin:14px 0 4px; font-size:.95rem; }
+    #rare-book { grid-template-columns:repeat(5, minmax(0,1fr)); }
+    .book-cell.r3.unknown { background:#1e1b4b; border-color:#7c3aed; }
+    .book-cell.r1 { border:2px solid #f59e0b; background:#fffbeb; }
+    .book-cell.r2 { border:2px solid transparent; background:linear-gradient(#fff,#fff) padding-box, linear-gradient(90deg,#f472b6,#facc15,#4ade80,#60a5fa,#a78bfa) border-box; }
+    .book-cell.r3 { border:2px solid #7c3aed; background:#1e1b4b; color:#fff; } .book-cell.r3 small { color:#c4b5fd; }
+    .book-cell.r1.unknown, .book-cell.r2.unknown { color:#cbd5e1; } .book-cell.r3.unknown { color:#6d28d9; }
     @keyframes rumble { 0%,100%{ transform:translate(0,0);} 25%{transform:translate(-2px,1px);} 75%{transform:translate(2px,-1px);} }
     .book-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
     .book-cell { background:#fff7ed; border:1.5px solid #fde68a; border-radius:12px; text-align:center; font-size:1.6rem; padding:4px 0; }
@@ -1182,6 +1208,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <h3 class="section-title">🔍 ひみつ図鑑 <span id="secret-count" class="pt-chip"></span></h3>
         <p class="small-note">トレーニング中に、ときどき大きな動物のむれが走っていくよ。見つけた動物がここにのります（ぜんぶで80しゅるい）。</p>
         <div class="book-grid" id="secret-book"></div>
+        <div id="rare-wrap" hidden>
+          <h4 class="rare-title">🌟 レアページ <span id="rare-count" class="pt-chip"></span></h4>
+          <div class="book-grid" id="rare-book"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -1332,7 +1362,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v52';
+    const APP_VERSION = 'v53';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1802,7 +1832,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // 2だんかいの抽選：①「まだ見ていない動物」か「見たことある動物」かを決める → ②そのなかからランダム
     const SEEN_RATE = 0.25; // 見たことある動物が出る確率（25%）。まだ見ていない動物は75%
     // 確変の合図：よそ見していても気づける、大きめのジングル＋声
-    function playHerdJingle(name) {
+    function playHerdJingle(name, rareSay) {
       const t = 0;
       // ドンドン！（たいこ）
       [0, .18].forEach(d => { playTone(90, .25, 'square', t + d); playTone(60, .3, 'sine', t + d); });
@@ -1814,7 +1844,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       }));
       // ジャーン！
       [784, 988, 1175, 1568].forEach(f => { playTone(f, .9, 'square', t + 1.4); playTone(f, 1.1, 'triangle', t + 1.4); });
-      setTimeout(() => speak(`わあ！${name}のむれが きたよ！`), 1300);
+      setTimeout(() => speak(rareSay ? `${rareSay} ${name}だ！` : `わあ！${name}のむれが きたよ！`), 1300);
     }
     function pickSecretAnimal() {
       const all = SECRET_ANIMALS.map((_, i) => i);
@@ -1826,13 +1856,74 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       else pool = Math.random() < SEEN_RATE ? seen : unseen;
       return pool[Math.floor(Math.random() * pool.length)];
     }
-    function secretHerd(forceIdx) {
-      // いま見えている画面（お口トレ or お目トレ）のステージに出す
+    // ===== レアかくへん（3だんかい）=====
+    const RARE_ANIMALS = [
+      [1,'🦁','きんいろライオン'],[1,'🐘','きんいろゾウ'],[1,'🐎','きんいろウマ'],[1,'🦒','きんいろキリン'],[1,'🐼','きんいろパンダ'],[1,'🐇','きんいろウサギ'],
+      [2,'🦄','にじいろユニコーン'],[2,'🐉','にじいろドラゴン'],[2,'🐬','にじいろイルカ'],[2,'🦋','にじいろチョウ'],
+      [3,'🐲','まぼろしのりゅうおう'],[3,'🦅','まぼろしのふしちょう'],[3,'🐋','まぼろしのクジラ'],[3,'🦢','まぼろしのはくちょう']
+    ];
+    const RARE_TIER = { 1:{ cls:'herd-super', lab:'super', title:'⭐ スーパーかくへん！', say:'スーパーかくへん！' },
+                        2:{ cls:'herd-rainbow2', lab:'', title:'🌈 レインボーかくへん！！', say:'レインボーかくへん！' },
+                        3:{ cls:'herd-myth', lab:'myth', title:'👑 まぼろしかくへん！！！', say:'まぼろしかくへん！' } };
+    const RARE_RATE = { 3: 1/500, 2: 1/100, 1: 1/20 }; // かくへん1回あたりの確率
+    let rareSeen = load('mft_rare_v1', {}); // { なまえ: 回数 }
+    function rollTier() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
+    function herdStage() {
       const onEye = !document.getElementById('view-eye').classList.contains('hidden');
       const onTrain = !document.getElementById('view-train').classList.contains('hidden');
-      if (!onEye && !onTrain) return;
-      const stage = document.getElementById(onEye ? 'eye-stage' : 'illustration-stage');
-      if (!stage || stage.querySelector('.herd')) return;
+      if (!onEye && !onTrain) return null;
+      const st = document.getElementById(onEye ? 'eye-stage' : 'illustration-stage');
+      return st && !st.querySelector('.herd,.omen') ? st : null;
+    }
+    // 前ぶれ：レアのときは必ず、ふつうのときもときどき（ハズレの前ぶれもある）
+    function secretHerd(forceIdx, forceTier) {
+      const stage = herdStage(); if (!stage) return;
+      const tier = forceTier ?? rollTier();
+      if (tier === 0 && Math.random() > 0.3) return runHerd(forceIdx, 0);
+      const om = document.createElement('div');
+      om.className = 'omen t' + tier;
+      om.innerHTML = `<b>${tier === 3 ? '…………！？' : tier ? '…なにか くる！？' : '…なにか くる？'}</b>`;
+      stage.appendChild(om); stage.classList.add('rumble');
+      [0, .5, 1, 1.5].forEach(d => playTone(70 + tier * 10, .3, 'sine', d));
+      if (tier) playTone(1568, .15, 'triangle', 1.8);
+      setTimeout(() => { om.remove(); stage.classList.remove('rumble'); runHerd(forceIdx, tier); }, 2200);
+    }
+    function runHerd(forceIdx, tier) {
+      if (tier) return rareHerd(tier);
+      normalHerd(forceIdx);
+    }
+    function rareHerd(tier) {
+      const stage = herdStage(); if (!stage) return;
+      const list = RARE_ANIMALS.filter(a => a[0] === tier);
+      const [, emo, name] = list[Math.floor(Math.random() * list.length)];
+      const isNew = !rareSeen[name];
+      rareSeen[name] = (rareSeen[name] || 0) + 1; store('mft_rare_v1', rareSeen);
+      const T = RARE_TIER[tier], herd = document.createElement('div');
+      herd.className = 'herd ' + T.cls;
+      let html = '';
+      if (tier === 3) { // 1ぴきだけ、ゆっくり大きく
+        html += `<span class="giant" style="top:10px; font-size:190px; z-index:200;"><span>${emo}</span></span>`;
+        for (let k = 0; k < 14; k++) html += `<span class="sparkle" style="left:${Math.random()*95}%; top:${Math.random()*85}%; animation-delay:${(Math.random()*2).toFixed(2)}s">✨</span>`;
+      } else {
+        if (tier === 2) html += '<div class="rainbow-arch"></div>';
+        const n = tier === 2 ? 20 : 30;
+        for (let k = 0; k < n; k++) {
+          const delay = (k / n) * 7 + Math.random() * .3, size = 75 + Math.random() * 75;
+          const top = tier === 2 ? Math.random() * 120 - 50 : Math.random() * 170 - 40;
+          html += `<span class="giant" style="animation-delay:${delay.toFixed(2)}s; animation-duration:${(tier === 2 ? 3 : 2) + Math.random()}s; top:${top.toFixed(0)}px; font-size:${size.toFixed(0)}px; z-index:${Math.round(size)};"><span>${emo}</span></span>`;
+          if (k % 3 === 0) html += `<span class="sparkle" style="left:${Math.random()*95}%; top:${Math.random()*85}%; animation-delay:${(Math.random()*2).toFixed(2)}s">${tier === 2 ? '🌈' : '✨'}</span>`;
+        }
+      }
+      html += `<div class="herd-label ${T.lab}">${T.title}<br>${name}${isNew ? '　🆕 はじめて！' : ''}</div>`;
+      herd.innerHTML = html; stage.appendChild(herd);
+      if (tier < 3) stage.classList.add('rumble');
+      playHerdJingle(name, T.say);
+      if (tier >= 2) [0, .3, .6].forEach(d => [1047, 1319, 1568, 2093].forEach((f, i) => playTone(f, .5, 'triangle', 2.6 + d + i * .08)));
+      setTimeout(() => { herd.remove(); stage.classList.remove('rumble'); renderSecretBook(); }, 11000);
+    }
+    function normalHerd(forceIdx) {
+      // いま見えている画面（お口トレ or お目トレ）のステージに出す
+      const stage = herdStage(); if (!stage) return;
       const idx = forceIdx ?? pickSecretAnimal();
       const [emo, name] = SECRET_ANIMALS[idx];
       const isNew = !secretSeen[emo];
@@ -1872,6 +1963,20 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         openAnimalZoom(i);
       });
       el.classList.toggle('edit-mode', bookEditMode);
+      const rb = document.getElementById('rare-book'); if (!rb) return;
+      // 見つけたものだけ表示（ぜんぶでいくつあるかはひみつ）
+      const rareGot = RARE_ANIMALS.map((a, i) => [a, i]).filter(([a]) => rareSeen[a[2]]);
+      document.getElementById('rare-wrap').hidden = !rareGot.length;
+      document.getElementById('rare-count').textContent = `${rareGot.length}`;
+      rb.innerHTML = rareGot.map(([[t, e, n], i]) => `<div class="book-cell r${t}" data-r="${i}">${e}<small>${n}</small></div>`).join('');
+      rb.classList.toggle('edit-mode', bookEditMode);
+      rb.querySelectorAll('.book-cell').forEach(c => c.onclick = () => {
+        const [t, e, n] = RARE_ANIMALS[Number(c.dataset.r)], seen = rareSeen[n];
+        if (bookEditMode && seen) { if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete rareSeen[n]; store('mft_rare_v1', rareSeen); renderSecretBook(); } return; }
+        const box = document.getElementById('zoom-modal');
+        box.querySelector('.zoom-card').innerHTML = `<div class="zoom-no">${['','⭐ スーパー','🌈 レインボー','👑 まぼろし'][t]}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div><div class="small-note">これまでに ${seen} 回 見たよ！</div>`;
+        box.classList.add('open');
+      });
     }
     // 裏コマンド：「ひみつ図鑑」の見出しを3秒以内に5回タップで、図鑑のへんしゅうモード
     let bookEditMode = false, bookTaps = [];
@@ -2330,11 +2435,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         mn.push(d2n(d) + '.' + i + mask.toString(36) + (r.b ? '.' + r.b : ''));
       }));
       SECRET_ANIMALS.forEach(([e], i) => { if (secretSeen[e]) sc.push(i.toString(36) + (secretSeen[e] > 1 ? '.' + secretSeen[e] : '')); });
-      return [st.join(','), ey.join(','), mn.join(','), sc.join(',')].join('~');
+      const rr = RARE_ANIMALS.map((a, i) => rareSeen[a[2]] ? i.toString(36) + (rareSeen[a[2]] > 1 ? '.' + rareSeen[a[2]] : '') : '').filter(Boolean);
+      return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(',')].join('~');
     }
     function expandData(txt) {
-      const [st = '', ey = '', mn = '', sc = ''] = txt.split('~');
-      const data = { stamps:{}, eye:{}, menus:{}, secret:{} };
+      const [st = '', ey = '', mn = '', sc = '', rr = ''] = txt.split('~');
+      const data = { stamps:{}, eye:{}, menus:{}, secret:{}, rare:{} };
+      rr.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = RARE_ANIMALS[parseInt(i, 36)]; if (a) data.rare[a[2]] = Number(c) || 1; });
       st.split(',').filter(Boolean).forEach(x => { const bits = Number(x.slice(-1)); data.stamps[n2d(x.slice(0, -1))] = [0,1,2].map(i => !!(bits & (1 << i))); });
       ey.split(',').filter(Boolean).forEach(x => { const [d, m] = x.split('.'); data.eye[n2d(d)] = { min: parseInt(m, 36) }; });
       mn.split(',').filter(Boolean).forEach(x => {
@@ -2413,6 +2520,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       });
       Object.entries(data.secret || {}).forEach(([e, c]) => { secretSeen[e] = Math.max(secretSeen[e] || 0, Number(c) || 1); });
       store('mft_secret_v1', secretSeen);
+      Object.entries(data.rare || {}).forEach(([n, c]) => { rareSeen[n] = Math.max(rareSeen[n] || 0, Number(c) || 1); });
+      store('mft_rare_v1', rareSeen);
       const ids = new Set(redeemLog.map(r => r.id));
       (data.redeem || []).forEach(r => { if (!ids.has(r.id)) redeemLog.push(r); });
       store('mft_stamps_v1', stampRecords); store('mft_eye_v1', eyeRecords); store('mft_redeem_v1', redeemLog);
