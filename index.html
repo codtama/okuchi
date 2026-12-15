@@ -1332,7 +1332,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v49';
+    const APP_VERSION = 'v50';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2526,7 +2526,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // ===== そだてる（ポイントで女の子が成長・300パターン） =====
     const MAX_LV = 300;
     // Lv n に必要な「これまでの合計ポイント」。1日100pt前後で約1年半（550日前後）でLv300
-    function lvNeed(n) { return 120 * (n - 1); } // 1レベル 120pt
+    function lvNeed(n) { return 125 * (n - 1); } // 1レベル 125pt
     function levelFromPts(p) { let n = 1; while (n < MAX_LV && p >= lvNeed(n + 1)) n++; return n; }
     const AGES = [
       { name:'あかちゃん', scale:.50, head:1.25, hair:0 }, { name:'よちよち', scale:.58, head:1.2, hair:1 },
