@@ -1390,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v62';
+    const APP_VERSION = 'v63';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1854,7 +1854,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       ['🐍','ヘビ'],['🦎','トカゲ'],['🐉','ドラゴン'],['🦄','ユニコーン'],['🐻‍❄️','シロクマ'],['🐈‍⬛','くろネコ']
     ];
     const SECRET_STYLES = ['herd-rainbow','herd-gold','herd-neon','herd-pastel','herd-plain'];
-    const SECRET_CHANCE = 0.04; // 1メニューごとに4%（1日21メニューで約0.8回＝ほぼ毎日1回）
+    const SECRET_CHANCE = 0.06; // 1メニューごとに6%（1日21メニューで約1.3回）
     let secretSeen = load('mft_secret_v1', {}); // { emoji: 回数 }
     function maybeSecretHerd() { if (Math.random() < SECRET_CHANCE) setTimeout(secretHerd, 1500 + Math.random() * 6000); }
     // 2だんかいの抽選：①「まだ見ていない動物」か「見たことある動物」かを決める → ②そのなかからランダム
@@ -3046,7 +3046,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       }
       refreshAll(); renderEye(); updateMusic(); runEyeTick();
     }
-    const EYE_HERD_CHANCE = 0.012; // 1分ごとに1.2%（1時間で約0.7回）
+    const EYE_HERD_CHANCE = 0.018; // 1分ごとに1.8%（1時間で約1回）
     let eyeHerdMin = -1;
     function runEyeTick() {
       clearInterval(eyeTick);
