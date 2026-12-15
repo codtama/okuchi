@@ -1390,7 +1390,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v60';
+    const APP_VERSION = 'v61';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2653,7 +2653,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function renderGirlStyleBtns() { document.querySelectorAll('[data-gstyle]').forEach(b => b.classList.toggle('active', b.dataset.gstyle === girlStyle)); }
     document.querySelectorAll('[data-gstyle]').forEach(b => b.onclick = () => {
-      girlStyle = b.dataset.gstyle; store('mft_girl_style', girlStyle); renderGirlStyleBtns();
+      girlStyle = b.dataset.gstyle; store('mft_girl_style', girlStyle); childName = load(nameKey(), ''); renderGirlStyleBtns();
       renderCurrentExercise(); renderGrowth(); try { renderEye(); } catch (e) {}
     });
     function saveSettings() {
@@ -2863,7 +2863,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <text class="sparkle s1" x="150" y="140" font-size="12">✨</text><text class="sparkle s2" x="40" y="110" font-size="10">💖</text></svg>`;
     }
 
-    let childName = load('mft_child_name', '');
+    // 名前は 2D と 3D で べつべつ（前の名前は、その版のはじめの絵のほうへ引きつぐ）
+    const nameKey = () => 'mft_child_name_' + girlStyle;
+    (function () { const old = load('mft_child_name', null); const k = 'mft_child_name_' + (APP_PLAN === 'full' ? '2d' : '3d');
+      if (old !== null && load(k, null) === null) store(k, old); })();
+    let childName = load(nameKey(), '');
     let lastSeenLv = load('mft_last_lv', 0);
     function growPts() { return earnedPoints(); }
     function currentLv() { return levelFromPts(growPts()); }
@@ -3058,7 +3062,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.getElementById('grow-stage').onclick = growTap;
     document.getElementById('zoom-modal').onclick = () => document.getElementById('zoom-modal').classList.remove('open');
     document.getElementById('child-name-input').onchange = e => {
-      childName = e.target.value.trim().slice(0, 12); store('mft_child_name', childName); renderGrowth();
+      childName = e.target.value.trim().slice(0, 12); store(nameKey(), childName); renderGrowth();
     };
     runEyeTick();
 
