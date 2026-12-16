@@ -1396,7 +1396,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v70';
+    const APP_VERSION = 'v71';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1866,9 +1866,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const HERD_PER_SEC = 0.0006, HERD_PER_TAP = 0.0015;
     let lastHerdAt = 0;
     function maybeSecretHerd() {}
-    let onceTicks = 0;
     function herdTick(p) {
-      if (onceRainbowPending() && ++onceTicks >= 8) { onceTicks = 0; lastHerdAt = Date.now(); secretHerd(); return; } // 【一時的】8秒（8タップ）で必ず
       if (Date.now() - lastHerdAt < 60000 || Math.random() >= p) return; // つづけて出すぎないよう1分あける
       lastHerdAt = Date.now(); secretHerd();
     }
@@ -1916,11 +1914,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     let rareSeen = load('mft_rare_v1', {}); // { なまえ: 回数 }
     // テストモード（アドレスの最後に ?test）：ラッキーを好きに出せる。図鑑には記録しない
     const TEST_MODE = /[?&]test\b/.test(location.search);
-    // 【一時的】次のトレーニングで1回だけ、必ずレインボーを出す。次の版で必ずこのブロックを消す
-    const onceRainbowPending = () => !TEST_MODE && !load('mft_once_rainbow_v70', false);
-    function onceRainbow() { if (!onceRainbowPending()) return false; store('mft_once_rainbow_v70', true); return true; }
-    function rollTier() { if (onceRainbow()) return 2; return rollTierNormal(); }
-    function rollTierNormal() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
+    function rollTier() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
     function herdStage() {
       const onEye = !document.getElementById('view-eye').classList.contains('hidden');
       const onTrain = !document.getElementById('view-train').classList.contains('hidden');
