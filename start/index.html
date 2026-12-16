@@ -1396,7 +1396,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v68';
+    const APP_VERSION = 'v69';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1914,7 +1914,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     let rareSeen = load('mft_rare_v1', {}); // { なまえ: 回数 }
     // テストモード（アドレスの最後に ?test）：ラッキーを好きに出せる。図鑑には記録しない
     const TEST_MODE = /[?&]test\b/.test(location.search);
-    function rollTier() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
+    // 【一時的・v69だけ】次のパレードを1回だけレインボーにする。次の版で必ずこのブロックを消す
+    function onceRainbow() { if (TEST_MODE || load('mft_once_rainbow_v69', false)) return false; store('mft_once_rainbow_v69', true); return true; }
+    function rollTier() { if (onceRainbow()) return 2; return rollTierNormal(); }
+    function rollTierNormal() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
     function herdStage() {
       const onEye = !document.getElementById('view-eye').classList.contains('hidden');
       const onTrain = !document.getElementById('view-train').classList.contains('hidden');
