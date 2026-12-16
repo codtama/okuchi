@@ -1041,7 +1041,10 @@
     .grow-burst { position:absolute; left:50%; top:50%; font-size:22px; pointer-events:none; z-index:5; animation: burst .9s ease-out forwards; }
     @keyframes burst { from { transform:translate(-50%,-50%) scale(.4); opacity:1; } to { transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity:0; } }
     .hidden { display:none !important; }
-  </style>
+  .replay-ov{position:fixed;inset:0;z-index:255;background:rgba(255,250,240,.85);display:flex;align-items:center;}
+.replay-ov.clear{background:transparent;}
+.replay-stage{position:relative;width:100%;height:280px;overflow:hidden;}
+</style>
 </head>
 <body>
 <script>const APP_PLAN = 'lite'; // 'full'＝お口＋お目トレ ／ 'lite'＝お口トレだけ（build-start.sh が書きかえる）
@@ -1396,7 +1399,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v71';
+    const APP_VERSION = 'v72';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1915,7 +1918,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // テストモード（アドレスの最後に ?test）：ラッキーを好きに出せる。図鑑には記録しない
     const TEST_MODE = /[?&]test\b/.test(location.search);
     function rollTier() { const r = Math.random(); return r < RARE_RATE[3] ? 3 : r < RARE_RATE[3] + RARE_RATE[2] ? 2 : r < RARE_RATE[3] + RARE_RATE[2] + RARE_RATE[1] ? 1 : 0; }
+    let replayStage = null; // 図鑑から見なおし中のステージ（記録しない）
     function herdStage() {
+      if (replayStage) return replayStage;
       const onEye = !document.getElementById('view-eye').classList.contains('hidden');
       const onTrain = !document.getElementById('view-train').classList.contains('hidden');
       if (!onEye && !onTrain) return null;
@@ -1974,12 +1979,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       if (tier) return rareHerd(tier);
       normalHerd(forceIdx);
     }
-    function rareHerd(tier) {
+    function rareHerd(tier, forceIdx) {
       const stage = herdStage(); if (!stage) return;
       const list = RARE_ANIMALS.filter(a => a[0] === tier);
-      const [, emo, name] = list[Math.floor(Math.random() * list.length)];
+      const [, emo, name] = forceIdx != null ? RARE_ANIMALS[forceIdx] : list[Math.floor(Math.random() * list.length)];
       const isNew = !rareSeen[name];
-      if (!TEST_MODE) { rareSeen[name] = (rareSeen[name] || 0) + 1; store('mft_rare_v1', rareSeen); }
+      if (!TEST_MODE && !replayStage) { rareSeen[name] = (rareSeen[name] || 0) + 1; store('mft_rare_v1', rareSeen); }
       const T = RARE_TIER[tier];
       if (tier >= 2) return fullScreenHerd(tier, T, emo, name, isNew);
       const herd = document.createElement('div');
@@ -2069,12 +2074,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         for (let k = 0; k < 10; k++) html += `<span class="sparkle" style="left:${Math.random()*95}%; top:${Math.random()*90}%; animation-delay:${(Math.random()*2).toFixed(2)}s">${k % 2 ? '🌈' : '✨'}</span>`;
       }
       html += `<div class="fs-label">${T.title}<br>${name}${isNew ? '　🆕 はじめて！' : ''}</div>`;
+      if (replayStage) fs.dataset.replay = 1;
       fs.innerHTML = html; document.body.appendChild(fs);
       (tier === 3 ? playMythMusic : playRainbowMusic)();
       setTimeout(() => speak(`${T.say} ${name}だ！`), tier === 3 ? 2500 : 1500);
       setTimeout(() => {
         fs.remove(); renderSecretBook();
-        if (tier === 3) tapToast(`<div style="font-size:4rem;line-height:1.1">${emo}</div>👑 まぼろしラッキー！<br>${escapeHtml(name)}に あえたよ！`);
+        if (tier === 3 && !fs.dataset.replay) tapToast(`<div style="font-size:4rem;line-height:1.1">${emo}</div>👑 まぼろしラッキー！<br>${escapeHtml(name)}に あえたよ！`);
       }, 10000);
     }
     function normalHerd(forceIdx) {
@@ -2083,7 +2089,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const idx = forceIdx ?? pickSecretAnimal();
       const [emo, name] = SECRET_ANIMALS[idx];
       const isNew = !secretSeen[emo];
-      if (!TEST_MODE) { secretSeen[emo] = (secretSeen[emo] || 0) + 1; store('mft_secret_v1', secretSeen); }
+      if (!TEST_MODE && !replayStage) { secretSeen[emo] = (secretSeen[emo] || 0) + 1; store('mft_secret_v1', secretSeen); }
       const herd = document.createElement('div');
       herd.className = 'herd ' + SECRET_STYLES[Math.floor(Math.random() * SECRET_STYLES.length)];
       const n = 30;             // 30頭のむれ
@@ -2104,6 +2110,24 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       for (let k = 0; k < 40; k++) playTone(60 + Math.random() * 50, .2, 'sawtooth', 1.6 + k * .2);
       setTimeout(() => { herd.remove(); stage.classList.remove('rumble'); }, (SPAN + 3.2) * 1000);
     }
+    // 図鑑タップで、その子の演出をもう一度（記録はふえない）
+    function replayHerd(kind, i, done) {
+      if (replayStage) return;
+      const ov = document.createElement('div'); ov.className = 'replay-ov';
+      const st = document.createElement('div'); st.className = 'replay-stage';
+      ov.appendChild(st); document.body.appendChild(ov);
+      replayStage = st;
+      let fin = false;
+      const end = () => { if (fin) return; fin = true; ov.remove(); document.querySelectorAll('.fs-herd[data-replay]').forEach(x => x.remove()); replayStage = null; done && done(); };
+      ov.onclick = end;
+      if (kind === 'n') { normalHerd(i); setTimeout(end, 10800); }
+      else {
+        const t = RARE_ANIMALS[i][0];
+        if (t >= 2) { ov.classList.add('clear'); }
+        try { luckySting(t); flashScreen(t); } catch (e) {}
+        rareHerd(t, i); setTimeout(end, t >= 2 ? 10000 : 11000);
+      }
+    }
     function renderSecretBook() {
       const el = document.getElementById('secret-book'); if (!el) return;
       const got = SECRET_ANIMALS.filter(([e]) => secretSeen[e]).length;
@@ -2116,7 +2140,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete secretSeen[e]; store('mft_secret_v1', secretSeen); renderSecretBook(); }
           return;
         }
-        openAnimalZoom(i);
+        replayHerd('n', i, () => openAnimalZoom(i));
       });
       el.classList.toggle('edit-mode', bookEditMode);
       const rb = document.getElementById('rare-book'); if (!rb) return;
@@ -2129,9 +2153,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       rb.querySelectorAll('.book-cell').forEach(c => c.onclick = () => {
         const [t, e, n] = RARE_ANIMALS[Number(c.dataset.r)], seen = rareSeen[n];
         if (bookEditMode && seen) { if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete rareSeen[n]; store('mft_rare_v1', rareSeen); renderSecretBook(); } return; }
+        replayHerd('r', Number(c.dataset.r), () => {
         const box = document.getElementById('zoom-modal');
         box.querySelector('.zoom-card').innerHTML = `<div class="zoom-no">${['','⭐ ラッキー','🌈 レインボーラッキー','👑 まぼろしラッキー'][t]}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div><div class="small-note">これまでに ${seen} 回 見たよ！</div>`;
         box.classList.add('open');
+        });
       });
     }
     // 裏コマンド：「ひみつ図鑑」の見出しを3秒以内に5回タップで、図鑑のへんしゅうモード
