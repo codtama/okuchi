@@ -1422,7 +1422,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v79';
+    const APP_VERSION = 'v80';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1502,7 +1502,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function setDayStamp(dateStr, idx, val) {
       const s = [...getDayStamps(dateStr)]; s[idx] = val; stampRecords[dateStr] = s;
-      store('mft_stamps_v1', stampRecords); if (val) fillStampMenus(); refreshAll();
+      store('mft_stamps_v1', stampRecords); if (val) fillStampMenus(); else unfillStampMenus(dateStr, idx); refreshAll();
     }
     // スタンプがある回は、メニューぜんぶを「やった」にそろえる（手押し・むかしの記録・共有コード）
     function fillStampMenus() {
@@ -1511,9 +1511,15 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         if (!v) return;
         const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
         const r = day[i] || (day[i] = { m: [], b: 0 });
-        exercises.forEach((_, k) => { if (!r.m.includes(k)) { r.m.push(k); ch = true; } });
+        exercises.forEach((_, k) => { if (!r.m.includes(k)) { r.m.push(k); (r.f || (r.f = [])).push(k); ch = true; } });
       }));
       if (ch) store('mft_menus_v1', menuRecords);
+    }
+    // スタンプを消したら、スタンプでつけた◯だけ消す（自分で終えたメニューは残す）
+    function unfillStampMenus(d, i) {
+      const r = (menuRecords[d] || [])[i]; if (!r || !r.f) return;
+      r.m = r.m.filter(k => !r.f.includes(k)); delete r.f;
+      store('mft_menus_v1', menuRecords);
     }
     function fmtTime(sec) {
       if (sec < 60) return String(sec);
@@ -1540,6 +1546,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const day = menuRecords[date] || (menuRecords[date] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
       const r = day[sess] || (day[sess] = { m: [], b: 0 });
       if (!r.m.includes(menuIdx)) r.m.push(menuIdx);
+      if (r.f) r.f = r.f.filter(k => k !== menuIdx);
       // くわしい記録：{ メニュー番号: [秒または回数, 'HH:MM'] }（印刷用）
       if (val != null) { const n = new Date(); (r.d || (r.d = {}))[menuIdx] = [val, `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`, tgt ?? val]; }
       if (munchyUnits) r.b = Math.max(r.b || 0, munchyUnits);
