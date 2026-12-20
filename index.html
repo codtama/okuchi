@@ -1422,7 +1422,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v78';
+    const APP_VERSION = 'v79';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1476,6 +1476,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // 回ごとの「おわったメニュー」と「プレオルソのボーナス回数」 { 'YYYY-MM-DD': [ {m:[0,3,..], b:1}, {..}, {..} ] }
     let menuRecords = load('mft_menus_v1', {});
     let eyeRecords = APP_PLAN === 'lite' ? {} : load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
+    setTimeout(() => fillStampMenus(), 0);
     let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v2', {}) };
     let rewards = load('mft_rewards_v1', null) || clone(DEFAULT_REWARDS);
     let redeemLog = load('mft_redeem_v1', []);     // [{ id, date, name, cost }]
@@ -1501,7 +1502,18 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function setDayStamp(dateStr, idx, val) {
       const s = [...getDayStamps(dateStr)]; s[idx] = val; stampRecords[dateStr] = s;
-      store('mft_stamps_v1', stampRecords); refreshAll();
+      store('mft_stamps_v1', stampRecords); if (val) fillStampMenus(); refreshAll();
+    }
+    // スタンプがある回は、メニューぜんぶを「やった」にそろえる（手押し・むかしの記録・共有コード）
+    function fillStampMenus() {
+      let ch = false;
+      Object.entries(stampRecords).forEach(([d, a]) => (a || []).forEach((v, i) => {
+        if (!v) return;
+        const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
+        const r = day[i] || (day[i] = { m: [], b: 0 });
+        exercises.forEach((_, k) => { if (!r.m.includes(k)) { r.m.push(k); ch = true; } });
+      }));
+      if (ch) store('mft_menus_v1', menuRecords);
     }
     function fmtTime(sec) {
       if (sec < 60) return String(sec);
@@ -2646,7 +2658,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
       pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）　<small>スタンプ ${stampN}回 ／ ${tot}pt</small></h1>
         <table class="pr-cal"><tr>${wdh}</tr><tr>${cells}</tr></table>
-        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプのみ</div>
+        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプ（時刻の記録なし）</div>
         <table class="pr-tbl">${h1}${h2}${rows}</table>`;
       setTimeout(() => window.print(), 100);
     }
@@ -2687,10 +2699,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       }));
       SECRET_ANIMALS.forEach(([e], i) => { if (secretSeen[e]) sc.push(i.toString(36) + (secretSeen[e] > 1 ? '.' + secretSeen[e] : '')); });
       const rr = RARE_ANIMALS.map((a, i) => rareSeen[a[2]] ? i.toString(36) + (rareSeen[a[2]] > 1 ? '.' + rareSeen[a[2]] : '') : '').filter(Boolean);
-      return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(',')].join('~');
+      // くわしい記録（時間・回数・時刻・設定）：日.回.メニュー-数-HHMM-設定（設定が数と同じなら省略）
+      const dt = [];
+      Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
+        const e = Object.entries((r && r.d) || {}); if (!e.length) return;
+        dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), String(t || '').replace(':', '')].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
+      }));
+      return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), dt.join(',')].join('~');
     }
     function expandData(txt) {
-      const [st = '', ey = '', mn = '', sc = '', rr = ''] = txt.split('~');
+      const [st = '', ey = '', mn = '', sc = '', rr = '', dt = ''] = txt.split('~');
       const data = { stamps:{}, eye:{}, menus:{}, secret:{}, rare:{} };
       rr.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = RARE_ANIMALS[parseInt(i, 36)]; if (a) data.rare[a[2]] = Number(c) || 1; });
       st.split(',').filter(Boolean).forEach(x => { const bits = Number(x.slice(-1)); data.stamps[n2d(x.slice(0, -1))] = [0,1,2].map(i => !!(bits & (1 << i))); });
@@ -2699,6 +2717,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const [d, sm, b] = x.split('.'); const sess = Number(sm[0]), mask = parseInt(sm.slice(1), 36);
         const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
         day[sess] = { m: [0,1,2,3,4,5,6,7,8,9].filter(k => mask & (1 << k)), b: Number(b) || 0 };
+      });
+      dt.split(',').filter(Boolean).forEach(x => {
+        const [d, sess, list = ''] = x.split('.'); const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
+        const rec = day[Number(sess)] || (day[Number(sess)] = { m: [], b: 0 }); rec.d = rec.d || {};
+        list.split(':').filter(Boolean).forEach(y => { const [k, v, t = '', g] = y.split('-'); const val = parseInt(v, 36);
+          rec.d[parseInt(k, 36)] = [val, t.length === 4 ? t.slice(0, 2) + ':' + t.slice(2) : t, g != null ? parseInt(g, 36) : val]; });
       });
       sc.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = SECRET_ANIMALS[parseInt(i, 36)]; if (a) data.secret[a[0]] = Number(c) || 1; });
       return data;
@@ -2766,6 +2790,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       Object.entries(data.menus || {}).forEach(([d, arr]) => {
         (arr || []).forEach((r, i) => { if (!r) return;
           (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0));
+          if (r.d) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 });
+            t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
           if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
         });
       });
@@ -2776,6 +2802,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const ids = new Set(redeemLog.map(r => r.id));
       (data.redeem || []).forEach(r => { if (!ids.has(r.id)) redeemLog.push(r); });
       store('mft_stamps_v1', stampRecords); store('mft_eye_v1', eyeRecords); store('mft_redeem_v1', redeemLog);
+      fillStampMenus();
       document.getElementById('import-area').value = '';
       alert('取りこみました！'); refreshAll();
     }
