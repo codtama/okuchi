@@ -1418,7 +1418,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v75';
+    const APP_VERSION = 'v76';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1520,12 +1520,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       Object.values(eyeRecords).forEach(e => { total += eyePoints(eyeMin(e)); });
       return total;
     }
-    function recordMenuDone(date, sess, menuIdx, munchyUnits, val) {
+    function recordMenuDone(date, sess, menuIdx, munchyUnits, val, tgt) {
       const day = menuRecords[date] || (menuRecords[date] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
       const r = day[sess] || (day[sess] = { m: [], b: 0 });
       if (!r.m.includes(menuIdx)) r.m.push(menuIdx);
       // くわしい記録：{ メニュー番号: [秒または回数, 'HH:MM'] }（印刷用）
-      if (val != null) { const n = new Date(); (r.d || (r.d = {}))[menuIdx] = [val, `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`]; }
+      if (val != null) { const n = new Date(); (r.d || (r.d = {}))[menuIdx] = [val, `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`, tgt ?? val]; }
       if (munchyUnits) r.b = Math.max(r.b || 0, munchyUnits);
       store('mft_menus_v1', menuRecords);
     }
@@ -2551,7 +2551,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const before = sessionPoints(todayStr(), currentSession);
       const exDone = exercises[currentMenuIdx];
       const munchyUnits = exDone.id === 'munchy' ? Math.floor(exDone.target / 300) : 0;
-      recordMenuDone(todayStr(), currentSession, currentMenuIdx, munchyUnits, exDone.mode === 'counter' ? Math.max(currentCount, exDone.target) : exDone.target);
+      recordMenuDone(todayStr(), currentSession, currentMenuIdx, munchyUnits, exDone.mode === 'counter' ? Math.max(currentCount, exDone.target) : exDone.target, exDone.target);
       completedMenus.add(currentMenuIdx);
       renderMenuDots();
       if (document.querySelector('.girl-pic')) girlCheer();
@@ -2640,15 +2640,15 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const wd = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
       let tbl = '';
       if (rows.length) {
-        const head = `<tr><th style="width:9%">日</th><th style="width:6%">回</th><th style="width:6%">時刻</th>${exercises.map(e => `<th>${escapeHtml(e.name)}</th>`).join('')}</tr>`;
+        const head = `<tr><th style="width:9%">日</th><th style="width:6%">回</th><th style="width:6%">時刻</th>${exercises.map(e => `<th>${escapeHtml(e.name)}<br><span style="font-weight:normal">設定 ${fmtVal(e, e.target)}</span></th>`).join('')}</tr>`;
         const body = rows.map(([ds, d, i, r]) => {
           const times = Object.values(r.d || {}).map(x => x[1]).sort();
           return `<tr><td>${mo+1}/${d}</td><td>${SN[i]}</td><td>${times[0] || ''}</td>${exercises.map((e, k) => {
             const det = (r.d || {})[k];
-            return `<td>${det ? fmtVal(e, det[0]) : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('')}</tr>`;
+            return `<td>${det ? fmtVal(e, det[0]) + (det[2] != null && det[2] !== e.target ? `<br>(設定${fmtVal(e, det[2])})` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('')}</tr>`;
         }).join('');
         tbl = `<div class="pr-page"><h1>${y}年${mo+1}月 くわしいきろく（${nm}）</h1>
-          <div class="pr-sub">数字＝やった時間・回数　◯＝やった（時間・回数の記録なし）</div>
+          <div class="pr-sub">見出しの「設定」＝いまの設定　数字＝やった時間・回数（そのときの設定がちがう日は（設定〜）も表示）　◯＝やった（時間・回数の記録なし）</div>
           <table class="pr-tbl">${head}${body}</table></div>`;
       }
       let pa = document.getElementById('print-area');
