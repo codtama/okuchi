@@ -1055,7 +1055,9 @@
 #print-area .pr-sub{text-align:center;font-size:9pt;margin-bottom:4px;}
 #print-area table{width:97%;margin:0 auto;border-collapse:collapse;table-layout:fixed;}
 #print-area th,#print-area td{border:1px solid #888;vertical-align:top;font-size:7.5pt;padding:2px 3px;}
-#print-area .pr-cal td{height:24mm;}
+#print-area .pr-cal td{height:25mm;}
+#print-area .pr-vals{font-size:6.3pt;white-space:nowrap;overflow:hidden;letter-spacing:-.2px;}
+#print-area .pr-vals s{text-decoration:none;color:#666;}
 #print-area .pr-cal th{font-size:9pt;background:#f3f3f3;}
 #print-area .pr-d{font-weight:bold;font-size:9pt;}
 #print-area .pr-line{white-space:nowrap;overflow:hidden;}
@@ -1418,7 +1420,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v76';
+    const APP_VERSION = 'v77';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2626,8 +2628,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           const r = day[i] || {}, m = (r.m || []).length, times = Object.values(r.d || {}).map(x => x[1]).sort();
           if (!st[i] && !m) return;
           if (st[i]) stampN++;
-          h += `<div class="pr-line">${SESSION_STAMPS[i]}${SN[i]} ${times[0] || ''} ${st[i] ? '✔' : ''}${m}/${exercises.length}${r.b ? ` 🦷${r.b*5}分` : ''}</div>`;
-          if (m || r.d) rows.push([ds, d, i, r]);
+          h += `<div class="pr-line">${SESSION_STAMPS[i]}${SN[i]} ${times[0] || ''} ${st[i] ? '✔' : ''}${m}/${exercises.length}</div>`;
+          if (m) h += `<div class="pr-vals">${exercises.map((e, k) => { const det = (r.d || {})[k]; return det ? det[0] + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : '-'; }).join(' ')}</div>`;
         });
         const em = eyeMin(eyeRecords[ds]);
         if (APP_PLAN !== 'lite' && em) h += `<div class="pr-line">🧸 ${em}分</div>`;
@@ -2638,24 +2640,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       }
       const rest = (7 - (first + days) % 7) % 7; for (let i = 0; i < rest; i++) cells += '<td></td>';
       const wd = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
-      let tbl = '';
-      if (rows.length) {
-        const head = `<tr><th style="width:9%">日</th><th style="width:6%">回</th><th style="width:6%">時刻</th>${exercises.map(e => `<th>${escapeHtml(e.name)}<br><span style="font-weight:normal">設定 ${fmtVal(e, e.target)}</span></th>`).join('')}</tr>`;
-        const body = rows.map(([ds, d, i, r]) => {
-          const times = Object.values(r.d || {}).map(x => x[1]).sort();
-          return `<tr><td>${mo+1}/${d}</td><td>${SN[i]}</td><td>${times[0] || ''}</td>${exercises.map((e, k) => {
-            const det = (r.d || {})[k];
-            return `<td>${det ? fmtVal(e, det[0]) + (det[2] != null && det[2] !== e.target ? `<br>(設定${fmtVal(e, det[2])})` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('')}</tr>`;
-        }).join('');
-        tbl = `<div class="pr-page"><h1>${y}年${mo+1}月 くわしいきろく（${nm}）</h1>
-          <div class="pr-sub">見出しの「設定」＝いまの設定　数字＝やった時間・回数（そのときの設定がちがう日は（設定〜）も表示）　◯＝やった（時間・回数の記録なし）</div>
-          <table class="pr-tbl">${head}${body}</table></div>`;
-      }
+      const legend = exercises.map((e, k) => `${'①②③④⑤⑥⑦⑧⑨⑩'[k] || k+1}${escapeHtml(e.name)}（${e.mode === 'counter' ? '回' : '秒'}・設定${e.target}）`).join('　');
       let pa = document.getElementById('print-area');
       if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
       pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）</h1>
-        <div class="pr-sub">スタンプ ${stampN}回 ／ ${tot}pt　　🌸朝 ⭐昼 💖夜　✔＝ぜんぶできた　n/${exercises.length}＝できたメニュー数　🦷＝プレオルソ${APP_PLAN !== 'lite' ? '　🧸＝アイパッチ' : ''}　時刻＝はじめにおわった時刻</div>
-        <table class="pr-cal"><tr>${wd}</tr><tr>${cells}</tr></table>${tbl}`;
+        <div class="pr-sub">スタンプ ${stampN}回 ／ ${tot}pt　　🌸朝 ⭐昼 💖夜　✔＝ぜんぶできた　n/${exercises.length}＝できたメニュー数${APP_PLAN !== 'lite' ? '　🧸＝アイパッチ' : ''}　時刻＝はじめにおわった時刻</div>
+        <div class="pr-sub" style="font-size:7.5pt">日の数字の並び＝${legend}　◯＝やった（数の記録なし） -＝やってない　/数＝そのときの設定</div>
+        <table class="pr-cal"><tr>${wd}</tr><tr>${cells}</tr></table>`;
       setTimeout(() => window.print(), 100);
     }
     document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('print-month-btn'); if (b) b.onclick = printMonth; });
