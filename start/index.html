@@ -1046,24 +1046,26 @@
 .replay-stage{position:relative;width:100%;height:280px;overflow:hidden;}
 #print-area{display:none;}
 @media print{
-  @page{size:A4 landscape;margin:8mm;}
+  @page{size:A4 landscape;margin:6mm;}
   body>*:not(#print-area){display:none!important;}
   html,body{background:#fff!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;}
   #print-area{display:block;color:#000;font-family:sans-serif;}
 }
-#print-area h1{font-size:15pt;margin:0 0 4px;text-align:center;}
-#print-area .pr-sub{text-align:center;font-size:9pt;margin-bottom:4px;}
+#print-area h1{font-size:12pt;margin:0 0 2px;text-align:center;}
+#print-area h1 small{font-size:9pt;font-weight:normal;}
+#print-area .pr-sub{font-size:6.5pt;margin:2px 0;line-height:1.3;}
 #print-area table{width:97%;margin:0 auto;border-collapse:collapse;table-layout:fixed;}
-#print-area th,#print-area td{border:1px solid #888;vertical-align:top;font-size:7.5pt;padding:2px 3px;}
-#print-area .pr-cal td{height:25mm;}
-#print-area .pr-vals{font-size:6.3pt;white-space:nowrap;overflow:hidden;letter-spacing:-.2px;}
-#print-area .pr-vals s{text-decoration:none;color:#666;}
-#print-area .pr-cal th{font-size:9pt;background:#f3f3f3;}
-#print-area .pr-d{font-weight:bold;font-size:9pt;}
-#print-area .pr-line{white-space:nowrap;overflow:hidden;}
-#print-area .pr-page{page-break-before:always;}
-#print-area .pr-tbl td,#print-area .pr-tbl th{text-align:center;font-size:7pt;}
+#print-area th,#print-area td{border:1px solid #999;font-size:7pt;padding:0 2px;line-height:1.25;}
+#print-area .pr-cal th{font-size:7pt;background:#f3f3f3;}
+#print-area .pr-cal td{height:6.5mm;white-space:nowrap;overflow:hidden;}
+#print-area .pr-cal small{font-size:6pt;color:#555;}
+#print-area .pr-d{font-weight:bold;}
+#print-area .pr-pt{float:right;font-size:6.5pt;}
+#print-area .pr-tbl td,#print-area .pr-tbl th{text-align:center;font-size:6.3pt;white-space:nowrap;overflow:hidden;}
 #print-area .pr-tbl th{background:#f3f3f3;}
+#print-area .pr-tbl td:first-child,#print-area .pr-tbl th:first-child{width:7%;}
+#print-area .pr-sep{border-left:2px solid #333!important;}
+#print-area s{text-decoration:none;color:#666;}
 </style>
 </head>
 <body>
@@ -1420,7 +1422,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v77';
+    const APP_VERSION = 'v78';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2616,37 +2618,36 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function printMonth() {
       const y = viewYear, mo = viewMonth, days = new Date(y, mo + 1, 0).getDate(), first = new Date(y, mo, 1).getDay();
-      const nm = escapeHtml(nameChan());
-      const SN = ['朝','昼','夜'];
-      let cells = '', tot = 0, stampN = 0;
+      const nm = escapeHtml(nameChan()), SN = ['朝','昼','夜'], eyeOn = APP_PLAN !== 'lite';
+      let cells = '', tot = 0, stampN = 0, rows = '';
       for (let i = 0; i < first; i++) cells += '<td></td>';
-      const rows = [];
       for (let d = 1; d <= days; d++) {
         const ds = formatDate(new Date(y, mo, d)), st = getDayStamps(ds), day = menuRecords[ds] || [];
-        let h = `<div class="pr-d">${d}${st.filter(Boolean).length === 3 ? ' 👑' : ''}</div>`;
-        [0,1,2].forEach(i => {
-          const r = day[i] || {}, m = (r.m || []).length, times = Object.values(r.d || {}).map(x => x[1]).sort();
-          if (!st[i] && !m) return;
-          if (st[i]) stampN++;
-          h += `<div class="pr-line">${SESSION_STAMPS[i]}${SN[i]} ${times[0] || ''} ${st[i] ? '✔' : ''}${m}/${exercises.length}</div>`;
-          if (m) h += `<div class="pr-vals">${exercises.map((e, k) => { const det = (r.d || {})[k]; return det ? det[0] + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : '-'; }).join(' ')}</div>`;
-        });
-        const em = eyeMin(eyeRecords[ds]);
-        if (APP_PLAN !== 'lite' && em) h += `<div class="pr-line">🧸 ${em}分</div>`;
-        const p = mouthPoints(ds) + (APP_PLAN !== 'lite' ? eyePoints(em) : 0); tot += p;
-        if (p) h += `<div class="pr-line" style="text-align:right">${p}pt</div>`;
-        cells += `<td>${h}</td>`;
+        const em = eyeMin(eyeRecords[ds]), p = mouthPoints(ds) + (eyeOn ? eyePoints(em) : 0); tot += p;
+        st.forEach(v => v && stampN++);
+        let marks = [0,1,2].map(i => st[i] ? SESSION_STAMPS[i] : ((day[i] || {}).m || []).length ? `<small>${SN[i]}${day[i].m.length}</small>` : '').join('');
+        cells += `<td><span class="pr-d">${d}</span>${st.filter(Boolean).length === 3 ? '👑' : ''} ${marks}${eyeOn && em ? ` 🧸${em}分` : ''}${p ? `<span class="pr-pt">${p}pt</span>` : ''}</td>`;
         if ((first + d) % 7 === 0 && d < days) cells += '</tr><tr>';
+        const wd = '日月火水木金土'[new Date(y, mo, d).getDay()];
+        rows += `<tr><td>${d}(${wd})</td>` + [0,1,2].map(i => {
+          const r = day[i] || {}, times = Object.values(r.d || {}).map(x => x[1]).sort();
+          return `<td class="pr-sep">${times[0] || (st[i] ? '✔' : '')}</td>` + exercises.map((e, k) => {
+            const det = (r.d || {})[k];
+            return `<td>${det ? det[0] + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('');
+        }).join('') + `<td>${eyeOn && em ? em : ''}</td></tr>`;
       }
       const rest = (7 - (first + days) % 7) % 7; for (let i = 0; i < rest; i++) cells += '<td></td>';
-      const wd = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
-      const legend = exercises.map((e, k) => `${'①②③④⑤⑥⑦⑧⑨⑩'[k] || k+1}${escapeHtml(e.name)}（${e.mode === 'counter' ? '回' : '秒'}・設定${e.target}）`).join('　');
+      const wdh = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
+      const num = k => '①②③④⑤⑥⑦⑧⑨⑩'[k] || (k + 1);
+      const legend = exercises.map((e, k) => `${num(k)}${escapeHtml(e.name)}（設定${fmtVal(e, e.target)}）`).join('　');
+      const h1 = `<tr><th rowspan="2">日</th>${[0,1,2].map(i => `<th class="pr-sep" colspan="${exercises.length + 1}">${SESSION_STAMPS[i]}${SN[i]}</th>`).join('')}<th rowspan="2">${eyeOn ? '🧸<br>分' : ''}</th></tr>`;
+      const h2 = `<tr>${[0,1,2].map(() => `<th class="pr-sep">時刻</th>` + exercises.map((e, k) => `<th>${num(k)}<br>${e.mode === 'counter' ? '回' : '秒'}</th>`).join('')).join('')}</tr>`;
       let pa = document.getElementById('print-area');
       if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
-      pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）</h1>
-        <div class="pr-sub">スタンプ ${stampN}回 ／ ${tot}pt　　🌸朝 ⭐昼 💖夜　✔＝ぜんぶできた　n/${exercises.length}＝できたメニュー数${APP_PLAN !== 'lite' ? '　🧸＝アイパッチ' : ''}　時刻＝はじめにおわった時刻</div>
-        <div class="pr-sub" style="font-size:7.5pt">日の数字の並び＝${legend}　◯＝やった（数の記録なし） -＝やってない　/数＝そのときの設定</div>
-        <table class="pr-cal"><tr>${wd}</tr><tr>${cells}</tr></table>`;
+      pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）　<small>スタンプ ${stampN}回 ／ ${tot}pt</small></h1>
+        <table class="pr-cal"><tr>${wdh}</tr><tr>${cells}</tr></table>
+        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプのみ</div>
+        <table class="pr-tbl">${h1}${h2}${rows}</table>`;
       setTimeout(() => window.print(), 100);
     }
     document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('print-month-btn'); if (b) b.onclick = printMonth; });
