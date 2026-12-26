@@ -1066,6 +1066,29 @@
 #print-area .pr-tbl td:first-child,#print-area .pr-tbl th:first-child{width:7%;}
 #print-area .pr-sep{border-left:2px solid #333!important;}
 #print-area s{text-decoration:none;color:#666;}
+.menu-dot.night-dot{flex:0 0 auto;min-width:48px;background:#1e1b4b;color:#fde68a;border-color:#312e81;}
+.menu-dot.night-dot.completed{background:#312e81;color:#fde68a;}
+.night-card{background:linear-gradient(#1e1b4b,#312e81);color:#fef3c7;text-align:center;}
+.night-card h3{margin:4px 0 2px;color:#fde68a;}
+.night-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px;}
+.night-opts button{border:2px solid #6366f1;background:#fff1;color:#fff;border-radius:14px;padding:10px 4px;font-size:1rem;font-weight:bold;cursor:pointer;}
+.night-opts button.active{background:#fde68a;color:#1e1b4b;border-color:#fde68a;}
+.night-opts button span{display:block;font-size:1.6rem;}
+.night-girl svg{width:150px;height:150px;}
+.night-zz{animation:zzUp 2.4s ease-in-out infinite;}
+@keyframes zzUp{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.anim-eeoo .ee-face{animation:tickA 1.4s steps(1) infinite;}
+.anim-eeoo .oo-face{animation:tickA 1.4s steps(1) infinite reverse;animation-delay:-.7s;}
+.anim-dash .head{animation:dashBob .5s ease-in-out infinite;transform-origin:100px 150px;}
+@keyframes dashBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.anim-dash .feet{animation:feetRun .5s steps(1) infinite;}
+@keyframes feetRun{0%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.anim-swallow .gulp{animation:gulp 2.2s ease-in-out infinite;}
+@keyframes gulp{0%,60%,100%{opacity:0;transform:translateY(-6px)}75%{opacity:1;transform:translateY(4px)}}
+.anim-lie .head{transform:rotate(-90deg);transform-origin:100px 100px;}
+.anim-lie .belly{animation:breathWave 4s ease-in-out infinite;transform-origin:150px 150px;}
+.anim-ohold .o-mouth{animation:nspotPulse 2s ease-in-out infinite;}
+.anim-clip .clip{animation:nspotPulse 2.6s ease-in-out infinite;}
 </style>
 </head>
 <body>
@@ -1172,7 +1195,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         </div>
         <div class="cal-grid" id="cal-days" style="margin-top:6px;"></div>
         <div style="text-align:center;margin-top:8px;"><button type="button" id="print-month-btn" class="cal-nav-btn" style="width:auto;padding:6px 14px;font-size:.95rem;">🖨️ この月のきろくを印刷</button></div>
-        <p class="small-note">🌸⭐💖＝お口トレ<span class="eye-only"> ／ 🧸＝アイパッチ（1h＝1時間以上）</span> ／ 👑＝お口トレ3回</p>
+        <p class="small-note">🌸⭐💖＝お口トレ<span class="eye-only"> ／ 🧸＝アイパッチ（1h＝1時間以上）</span> ／ 👑＝お口トレ3回 ／ 🌟🌙＝おやすみプレオルソ</p>
 
         <div class="day-detail-box">
           <p class="day-detail-title" id="selected-date-label"></p>
@@ -1299,6 +1322,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       <div class="setting-item"><span class="setting-label">お口トレ 1メニュー</span><div class="setting-input-wrap"><input class="setting-input" id="pt-menu" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">お口トレ 7つぜんぶ（合計）</span><div class="setting-input-wrap"><input class="setting-input" id="pt-full" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">プレオルソ 5分ごとボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-munchy" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">🌙 おやすみプレオルソ 朝まで</span><div class="setting-input-wrap"><input class="setting-input" id="pt-n3" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">🌙 おやすみプレオルソ 半分くらい</span><div class="setting-input-wrap"><input class="setting-input" id="pt-n2" type="number" min="0"/>pt</div></div>
+      <div class="setting-item"><span class="setting-label">🌙 おやすみプレオルソ すこし</span><div class="setting-input-wrap"><input class="setting-input" id="pt-n1" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">お目トレ 2分ごと</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e2" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">お目トレ はじめの10分ボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e10" type="number" min="0"/>pt</div></div>
       <div class="setting-item"><span class="setting-label">お目トレ 30分ごとボーナス</span><div class="setting-input-wrap"><input class="setting-input" id="pt-e30" type="number" min="0"/>pt</div></div>
@@ -1369,6 +1395,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
   </div>
 
   <!-- ZOOM (動物図鑑) -->
+  <div class="modal-backdrop" id="night-modal">
+    <div class="modal-card night-card"></div>
+  </div>
   <div class="modal-backdrop" id="zoom-modal">
     <div class="modal-card zoom-card"></div>
   </div>
@@ -1430,7 +1459,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v83';
+    const APP_VERSION = 'v84';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1457,10 +1486,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     ];
     // ステップ1・3（ステップ2＝DEFAULT_EXERCISES）。art＝2Dイラストの種類、tip＝絵の下の文字
     const STEP1 = [
-      { id:'s1_nhold', art:'nspot', tip:'▲ 舌の先をスポットにキープ', name:'Nスポットホールド', mode:'timer', target:60, guide:'舌の先をスポットにキープ！',
+      { id:'s1_nhold', art:'nhold', name:'Nスポットホールド', mode:'timer', target:60, guide:'舌の先をスポットにキープ！',
         video:'https://youtu.be/Fe_Vz2uwLBc', animals:['🐰','🐥','🐿️'],
         points:['スポットに舌の先端を保持する','位置がズレないように、スポットを意識する'] },
-      { id:'s1_hbreath', art:'breath', name:'水平腹式呼吸', mode:'timer', target:60, guide:'ねころんで おなかで呼吸♪',
+      { id:'s1_hbreath', art:'hbreath', name:'水平腹式呼吸', mode:'timer', target:60, guide:'ねころんで おなかで呼吸♪',
         video:'https://youtu.be/aEziDYMs17E', animals:['🐢','🐌','🐨'],
         points:['床に横になる','舌を上あごに付け、唇は閉じたままにする','両手をうえに上げて、肩ではなくお腹を使ってゆっくりと呼吸をする'] },
       { id:'s1_nosepinch', art:'nosepinch', name:'鼻づまり解消', mode:'counter', target:3, guide:'鼻をつまんで頭を左右に',
@@ -1469,7 +1498,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       { id:'s1_lippop', art:'lippop', name:'リップポップ', mode:'counter', target:10, guide:'まきこんで2秒…「ポン！」',
         video:'https://youtu.be/_k7P6ANzKTQ', animals:['🐸','🐇','🦘'],
         points:['唇を内側に巻き込んで2秒キープしO字型に唇を開く','ポンと音が鳴るように'] },
-      { id:'s1_surprise', art:'surprise', tip:'お口をO字型に！', name:'サプライズフェイス', mode:'timer', target:30, guide:'お口を大きく開けてO字型！',
+      { id:'s1_surprise', art:'oface', name:'サプライズフェイス', mode:'timer', target:30, guide:'お口を大きく開けてO字型！',
         video:'https://youtu.be/VHu2Xj9ZA-c', animals:['🦒','🦩','🦚'],
         points:['口を大きく開けて、唇をO字型にする','鼻呼吸を忘れないようにする'] },
       { id:'s1_munchy', art:'munchy', bonus:true, name:'プレオルソもぐもぐ', mode:'timer', target:120, guide:'プレオルソをもぐもぐ！',
@@ -1477,22 +1506,22 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         points:['プレオルソをお口の中に入れてもぐもぐ咬む'] }
     ];
     const STEP3 = [
-      { id:'s3_ticktock', art:'ticktock', name:'ティックトック（リズム）', mode:'counter', target:20, guide:'リズムよく「ティック」「トック」！',
+      { id:'s3_ticktock', art:'ticktock', tip:'♪ リズムよく ティック・トック ♪', name:'ティックトック（リズム）', mode:'counter', target:20, guide:'リズムよく「ティック」「トック」！',
         video:'https://youtu.be/mg623zNhkbk', animals:['🐴','🦓','🐎'],
         points:['舌を上あごに付けて横に笑って、「ティック」という音を立てる為に上あごから離す','舌を上あごで吸い上げて唇を前に突き出しO字型にし、「トック」という音を立てる','常に鼻で呼吸するのを忘れないように'] },
-      { id:'s3_nlower', art:'nspot', tip:'▼ 舌はスポット＆下唇にタッチ', name:'Nスポット下唇', mode:'timer', target:60, guide:'舌をスポットに！下唇にもタッチ',
+      { id:'s3_nlower', art:'nlower', name:'Nスポット下唇', mode:'timer', target:60, guide:'舌をスポットに！下唇にもタッチ',
         video:'https://youtu.be/8j6VsjA3YIo', animals:['🐰','🐥','🐿️'],
         points:['口を大きく開けて舌の先をスポットにつけ下唇に触れる','口を大きく開けて行い、鼻で呼吸するのを忘れない'] },
-      { id:'s3_dash', art:'breath', tip:'お口とじて その場でダッシュ！', name:'呼吸ダッシュ', mode:'counter', target:5, guide:'唇をとじて、その場でダッシュ！',
+      { id:'s3_dash', art:'dash', name:'呼吸ダッシュ', mode:'counter', target:5, guide:'唇をとじて、その場でダッシュ！',
         video:'https://youtu.be/zExH9wgVDXM', animals:['🐆','🐕','🐇'],
         points:['唇を閉じて鼻をつまんで、その場で軽くダッシュする','少し息があがる程度で口はとじたまま鼻で呼吸する'] },
-      { id:'s3_clip', art:'lippop', tip:'クリップをはさんで お口とじる', name:'クリップでおくち閉じる', mode:'timer', target:600, guide:'クリップをはさんで お口とじてね',
+      { id:'s3_clip', art:'clip', name:'クリップでおくち閉じる', mode:'timer', target:600, guide:'クリップをはさんで お口とじてね',
         video:'https://youtu.be/geFdkefOqgo', animals:['🐢','🐨','🦥'],
         points:['ペーパークリップを口にはさみ口を閉じる','クリップを歯で咬まないように'] },
-      { id:'s3_eeoo', art:'ticktock', tip:'イー！ ウー！', name:'イーウー', mode:'counter', target:60, guide:'「イー」「ウー」をくりかえそう！',
+      { id:'s3_eeoo', art:'eeoo', name:'イーウー', mode:'counter', target:60, guide:'「イー」「ウー」をくりかえそう！',
         video:'https://youtu.be/jlulAA-fNws', animals:['🐵','🐒','🦍'],
         points:['奥歯を軽く閉じてイーと頬を伸ばし、その後、口をウーと尖らせ交互にイーウーと続ける','鼻で呼吸するのを忘れないように'] },
-      { id:'s3_swallow', art:'munchy', tip:'ごっくん♪', name:'プレオルソで飲み込み', mode:'counter', target:5, guide:'プレオルソを入れて ごっくん！',
+      { id:'s3_swallow', art:'swallow', name:'プレオルソで飲み込み', mode:'counter', target:5, guide:'プレオルソを入れて ごっくん！',
         video:'https://youtu.be/CV928ZB3T8s', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
         points:['プレオルソをお口の中に入れて少し水を飲み込む'] }
     ];
@@ -1500,7 +1529,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const STEP1_NOTE = '🏷️ Nスポットシールを貼って、スポットを意識しよう（シールは30分ほどでとけるよ）';
     // v18 のポイント：お口トレ1メニュー1pt／7つ全部で10pt／プレオルソ5分ごと+2pt
     //                お目トレ2分ごと1pt＋はじめの10分で+10pt＋30分ごとに+10pt（3時間まで）
-    const DEFAULT_POINTS = { menu:1, full:10, munchy:2, e2:1, e10:10, e30:10 };
+    const DEFAULT_POINTS = { menu:1, full:10, munchy:2, e2:1, e10:10, e30:10, n3:10, n2:5, n1:2 };
     const POINT_KEYS = Object.keys(DEFAULT_POINTS);
     const DEFAULT_REWARDS = [
       { name:'シール1まい', cost:30 }, { name:'すきなおやつ', cost:60 },
@@ -1529,6 +1558,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     let stampRecords = load('mft_stamps_v1', {});
     // 回ごとの「おわったメニュー」と「プレオルソのボーナス回数」 { 'YYYY-MM-DD': [ {m:[0,3,..], b:1}, {..}, {..} ] }
     let menuRecords = load('mft_menus_v1', {});
+    // おやすみプレオルソ：{ 'YYYY-MM-DD'(寝た日): 3=朝まで 2=半分 1=すこし 0=つけなかった }
+    let nightRecords = load('mft_night_v1', {});
+    const NIGHT_OPTS = [[3,'🌟','朝まで'],[2,'🌙','半分くらい'],[1,'💤','すこし'],[0,'✖️','つけなかった']];
+    const nightPoints = d => { const v = nightRecords[d]; return v ? (pointCfg['n' + v] || 0) : 0; };
     let eyeRecords = APP_PLAN === 'lite' ? {} : load('mft_eye_v1', {});       // { 'YYYY-MM-DD': { done:true, min:60 } }
     setTimeout(() => fillStampMenus(), 0);
     let pointCfg = { ...DEFAULT_POINTS, ...load('mft_pointcfg_v2', {}) };
@@ -1540,6 +1573,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     let completedMenus = new Set();
     let timerInterval = null, timerRunning = false;
     let timeLeft = exercises[0].target;
+    setTimeout(() => { syncCompleted(); renderMenuDots(); }, 0);
     let currentCount = 0;
 
     const todayObj = new Date();
@@ -1588,8 +1622,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       if (done) return pointCfg.full + bonus;
       return (rec.m || []).length * pointCfg.menu + bonus;
     }
-    function mouthPoints(date) { return [0,1,2].reduce((a, i) => a + sessionPoints(date, i), 0); }
-    function allDates() { return [...new Set([...Object.keys(stampRecords), ...Object.keys(menuRecords)])]; }
+    function mouthPoints(date) { return [0,1,2].reduce((a, i) => a + sessionPoints(date, i), 0) + nightPoints(date); }
+    function allDates() { return [...new Set([...Object.keys(stampRecords), ...Object.keys(menuRecords), ...Object.keys(nightRecords)])]; }
     function earnedPoints() {
       let total = 0;
       allDates().forEach(d => total += mouthPoints(d));
@@ -2475,6 +2509,73 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
               <path d="M 154 124 L 146 128 L 154 132" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></g>`;
           overlaySVG = `<text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">もぐもぐ♪</text>`;
           break;
+        case 'nhold':
+          extraClass = 'anim-nspot';
+          mouthSVG = `
+            <ellipse cx="100" cy="134" rx="17" ry="15" fill="#9f1239" stroke="#e11d48" stroke-width="3.5"/>
+            <path d="M 86 123 Q 100 120 114 123 L 112 127 Q 100 125 88 127 Z" fill="#fff"/>
+            <circle cx="100" cy="128" r="3" fill="#fbbf24"/>
+            <path class="tongue-nspot" d="M 90 147 Q 95 131 100 129 Q 105 131 110 147 Z" fill="#fb7185"/>`;
+          overlaySVG = `<path d="M 128 112 L 108 126" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="130" y="110" font-size="10" font-weight="bold" fill="#d97706">スポット</text>
+            <text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#e11d48">舌の先を スポットにキープ！</text>`;
+          break;
+        case 'nlower':
+          extraClass = 'anim-nspot';
+          mouthSVG = `
+            <ellipse cx="100" cy="135" rx="19" ry="17" fill="#9f1239" stroke="#e11d48" stroke-width="3.5"/>
+            <path d="M 85 123 Q 100 120 115 123 L 113 127 Q 100 125 87 127 Z" fill="#fff"/>
+            <circle cx="100" cy="127" r="2.8" fill="#fbbf24"/>
+            <path class="tongue-nspot" d="M 92 128 Q 100 126 108 128 Q 112 142 104 152 L 96 152 Q 88 142 92 128 Z" fill="#fb7185"/>`;
+          overlaySVG = `<text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#e11d48">▼ 舌はスポット＆下唇にタッチ</text>`;
+          break;
+        case 'hbreath':
+          extraClass = 'anim-lie';
+          mouthSVG = `<path d="M 87 132 Q 100 137 113 132" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>`;
+          overlaySVG = `<rect x="18" y="150" width="164" height="12" rx="6" fill="#c7d2fe"/>
+            <g class="belly"><ellipse cx="150" cy="140" rx="22" ry="12" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="150" y="144" text-anchor="middle" font-size="9" font-weight="bold" fill="#be185d">おなか</text></g>
+            <text x="22" y="40" font-size="20">🙌</text>
+            <text x="100" y="180" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284c7">ねころんで おなかで すって・はいて</text>`;
+          break;
+        case 'oface':
+          extraClass = 'anim-ohold';
+          mouthSVG = `<ellipse class="o-mouth" cx="100" cy="136" rx="11" ry="15" fill="#9f1239" stroke="#be123c" stroke-width="4"/>`;
+          overlaySVG = `<text x="100" y="178" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">お口を大きく O の字！ 鼻で呼吸</text>`;
+          break;
+        case 'dash':
+          extraClass = 'anim-dash';
+          mouthSVG = `<path d="M 86 135 Q 100 139 114 135" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>
+            <g><path d="M 94 84 L 94 110 Q 94 116 99 116 L 99 96" fill="#ffe4d6" stroke="#d97706" stroke-width="2"/>
+            <path d="M 106 84 L 106 110 Q 106 116 101 116 L 101 96" fill="#ffe4d6" stroke="#d97706" stroke-width="2"/></g>`;
+          overlaySVG = `<g class="feet"><text x="62" y="176" font-size="20">👟</text><text x="116" y="176" font-size="20">👟</text></g>
+            <text x="22" y="130" font-size="16">💨</text>
+            <text x="100" y="188" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">お口とじて その場でダッシュ！</text>`;
+          break;
+        case 'clip':
+          extraClass = 'anim-clip';
+          mouthSVG = `<path d="M 84 134 Q 100 138 116 134" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>
+            <g class="clip"><rect x="95" y="128" width="10" height="22" rx="5" fill="none" stroke="#64748b" stroke-width="2.4"/>
+            <rect x="97.5" y="131" width="5" height="15" rx="2.5" fill="none" stroke="#64748b" stroke-width="2"/></g>`;
+          overlaySVG = `<text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">📎 唇ではさむ（歯でかまない）</text>`;
+          break;
+        case 'eeoo':
+          extraClass = 'anim-eeoo';
+          mouthSVG = `
+            <g class="ee-face"><path d="M 78 129 Q 100 143 122 129 Q 100 136 78 129 Z" fill="#fff" stroke="#e11d48" stroke-width="3"/>
+              <line x1="80" y1="131" x2="120" y2="131" stroke="#e2e8f0" stroke-width="1.5"/></g>
+            <g class="oo-face"><ellipse cx="100" cy="134" rx="7" ry="6" fill="#9f1239" stroke="#e11d48" stroke-width="4"/></g>`;
+          overlaySVG = `<text class="ee-face" x="146" y="128" font-size="13" font-weight="bold" fill="#0284c7">イー！</text>
+            <text class="oo-face" x="146" y="140" font-size="13" font-weight="bold" fill="#e11d48">ウー！</text>
+            <text x="100" y="177" text-anchor="middle" font-size="11" font-weight="bold" fill="#7c3aed">イー と ウー を くりかえす</text>`;
+          break;
+        case 'swallow':
+          extraClass = 'anim-swallow';
+          mouthSVG = `<path d="M 86 134 Q 100 138 114 134" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>`;
+          overlaySVG = `<text x="146" y="140" font-size="22">🥛</text>
+            <g class="gulp"><path d="M 100 150 L 100 166 M 94 160 L 100 167 L 106 160" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <text x="100" y="182" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284c7">プレオルソを入れて お水を ごっくん</text>`;
+          break;
         case 'nosepinch':
           extraClass = 'anim-nosepinch anim-headshake';
           mouthSVG = `<path d="M 85 135 Q 100 139 115 135" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>`;
@@ -2487,7 +2588,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
             <text x="100" y="178" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">頭を左右に ↔ お口は閉じる！</text>`;
           break;
       }
-      if (tip) overlaySVG = overlaySVG.replace(/(<text[^>]*y="17[78]"[^>]*>)[^<]*(<\/text>)/, `$1${tip}$2`);
+      if (tip) { const o = overlaySVG; overlaySVG = o.replace(/(<text[^>]*y="1[78][0-9]"[^>]*>)[^<]*(<\/text>)/, `$1${tip}$2`);
+        if (overlaySVG === o) overlaySVG += `<text x="100" y="180" text-anchor="middle" font-size="11" font-weight="bold" fill="#e11d48">${tip}</text>`; }
       return `<svg class="girl-face ${extraClass}" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><g class="bob"><g class="head">
           <path class="hair-l" d="M 42 85 C 28 125, 32 162, 54 170 C 66 174, 72 155, 65 135 Z" fill="#6b4423"/>
           <path class="hair-r" d="M 158 85 C 172 125, 168 162, 146 170 C 134 174, 128 155, 135 135 Z" fill="#6b4423"/>
@@ -2525,8 +2627,19 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         btn.classList.toggle('done', !!s[idx]);
       });
     }
+    // その日・その回の記録から「終わったメニュー」をもどす（アプリを閉じても消えない）
+    function syncCompleted() {
+      const r = ((menuRecords[todayStr()] || [])[currentSession]) || {};
+      completedMenus = new Set((r.s || 2) === currentStep ? (r.m || []).filter(k => k < exercises.length) : []);
+    }
+    const yesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return formatDate(d); };
     function renderMenuDots() {
       const c = document.getElementById('menu-dots'); c.innerHTML = '';
+      if (currentStep >= 3) {
+        const v = nightRecords[yesterdayStr()], o = NIGHT_OPTS.find(x => x[0] === v);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'menu-dot night-dot' + (v != null ? ' completed' : '');
+        b.textContent = o ? '🌙' + o[1] : '🌙'; b.onclick = () => openNight(); c.appendChild(b);
+      }
       exercises.forEach((ex, idx) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'menu-dot';
@@ -2540,6 +2653,39 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function setRunning(on) { document.getElementById('illustration-stage').classList.toggle('running', on); updateMusic(); if (document.querySelector('.girl-pic')) playGirl(girlEx); }
 
+    function nightGirlSVG() {
+      return `<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="160" cy="40" r="18" fill="#fde68a"/><circle cx="168" cy="34" r="16" fill="#312e81"/>
+        <path d="M 42 85 C 28 125, 32 162, 54 170 C 66 174, 72 155, 65 135 Z" fill="#6b4423"/>
+        <path d="M 158 85 C 172 125, 168 162, 146 170 C 134 174, 128 155, 135 135 Z" fill="#6b4423"/>
+        <path d="M 48 92 C 48 52, 152 52, 152 92 C 152 134, 132 156, 100 156 C 68 156, 48 134, 48 92 Z" fill="#ffe4d6"/>
+        <path d="M 47 92 C 47 44, 153 44, 153 92 C 145 72, 132 64, 122 76 C 112 62, 92 62, 82 76 C 70 64, 56 72, 47 92 Z" fill="#6b4423"/>
+        <path d="M 64 97 Q 74 104 84 97 M 116 97 Q 126 104 136 97" fill="none" stroke="#3b2314" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="63" cy="113" rx="10" ry="6" fill="#fda4af" opacity=".65"/><ellipse cx="137" cy="113" rx="10" ry="6" fill="#fda4af" opacity=".65"/>
+        <rect x="84" y="126" width="32" height="12" rx="6" fill="#bae6fd" stroke="#0ea5e9" stroke-width="2"/>
+        <path d="M 30 160 Q 100 140 170 160 L 175 190 L 25 190 Z" fill="#c7d2fe"/>
+        <text class="night-zz" x="150" y="90" font-size="18" fill="#fde68a" font-weight="bold">Z<tspan font-size="13">z</tspan></text>
+        <text x="100" y="186" text-anchor="middle" font-size="11" fill="#1e1b4b" font-weight="bold">プレオルソつけて おやすみ…</text></svg>`;
+    }
+    function openNight() {
+      const d = yesterdayStr(), [, m, dd] = d.split('-'), v = nightRecords[d];
+      const box = document.getElementById('night-modal');
+      box.querySelector('.night-card').innerHTML = `<div class="night-girl">${nightGirlSVG()}</div>
+        <h3>きのう（${Number(m)}/${Number(dd)}）の夜</h3><div>プレオルソ どれだけ つけられた？</div>
+        <div class="night-opts">${NIGHT_OPTS.map(([k, e, t]) => `<button type="button" data-n="${k}" class="${v === k ? 'active' : ''}"><span>${e}</span>${t}${pointCfg['n' + k] ? `<br><small>+${pointCfg['n' + k]}pt</small>` : ''}</button>`).join('')}</div>
+        <button type="button" class="manual-stamp-btn" data-n="x" style="background:transparent;color:#c7d2fe;border:0;">${v != null ? '記録を消す' : 'あとで'}</button>`;
+      box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+        if (b.dataset.n === 'x') { if (v != null) delete nightRecords[d]; }
+        else {
+          const k = Number(b.dataset.n); nightRecords[d] = k;
+          if (k >= 2) { playFanfare(); confetti(30, ['🌙','⭐','✨','🦷']); } else playChime();
+          if (k) speak(k === 3 ? '朝までつけられたね！すごい！' : 'がんばったね！');
+        }
+        store('mft_night_v1', nightRecords); box.classList.remove('open'); renderMenuDots(); refreshAll();
+      });
+      box.onclick = e => { if (e.target === box) box.classList.remove('open'); };
+      box.classList.add('open');
+    }
     function renderCurrentExercise() {
       stopTimer();
       const ex = exercises[currentMenuIdx];
@@ -2686,7 +2832,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         let st = ''; s.forEach((v, i) => { if (v) st += `<span>${SESSION_STAMPS[i]}</span>`; });
         cell.innerHTML = `${s.filter(Boolean).length === 3 ? '<span class="crown-badge">👑</span>' : ''}
           <span class="cal-day-num">${d}</span><div class="cal-stamps">${st}</div>
-          <div class="cal-stamps">${eye ? '🧸' + (em >= 60 ? Math.floor(em/60) + 'h' : '') : ''}</div>`;
+          <div class="cal-stamps">${eye ? '🧸' + (em >= 60 ? Math.floor(em/60) + 'h' : '') : ''}${nightRecords[ds] ? (nightRecords[ds] === 3 ? '🌟' : '🌙') : ''}</div>`;
         cell.onclick = () => { selectedDateStr = ds; renderCalendar(); };
         c.appendChild(cell);
       }
@@ -2707,6 +2853,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       for (let d = 1; d <= days; d++) (menuRecords[formatDate(new Date(y, mo, d))] || []).forEach(r => { if (r && ((r.m || []).length || r.d)) used.add(r.s || 2); });
       if (!used.size) used.add(currentStep);
       const multi = used.size > 1, steps = [...used].sort();
+      let nightOn = currentStep >= 3; for (let d = 1; d <= days; d++) if (nightRecords[formatDate(new Date(y, mo, d))] != null) nightOn = true;
       const COLS = Math.max(...steps.map(st => exercisesOf(st).length));
       for (let i = 0; i < first; i++) cells += '<td></td>';
       for (let d = 1; d <= days; d++) {
@@ -2714,6 +2861,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const em = eyeMin(eyeRecords[ds]), p = mouthPoints(ds) + (eyeOn ? eyePoints(em) : 0); tot += p;
         st.forEach(v => v && stampN++);
         let marks = [0,1,2].map(i => st[i] ? SESSION_STAMPS[i] : ((day[i] || {}).m || []).length ? `<small>${SN[i]}${day[i].m.length}</small>` : '').join('');
+        if (nightRecords[ds]) marks += nightRecords[ds] === 3 ? '🌟' : '🌙';
         cells += `<td><span class="pr-d">${d}</span>${st.filter(Boolean).length === 3 ? '👑' : ''} ${marks}${eyeOn && em ? ` 🧸${em}分` : ''}${p ? `<span class="pr-pt">${p}pt</span>` : ''}</td>`;
         if ((first + d) % 7 === 0 && d < days) cells += '</tr><tr>';
         const wd = '日月火水木金土'[new Date(y, mo, d).getDay()];
@@ -2724,20 +2872,20 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
             const e = exs[k], det = (r.d || {})[k]; if (!e) return '<td></td>';
             const u = multi ? (e.mode === 'counter' ? '回' : '秒') : '';
             return `<td>${det ? det[0] + u + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('');
-        }).join('') + `<td>${eyeOn && em ? em : ''}</td></tr>`;
+        }).join('') + `<td>${eyeOn && em ? em : ''}</td>` + (nightOn ? `<td>${nightRecords[ds] != null ? ['✖','△','◯','◎'][nightRecords[ds]] : ''}</td>` : '') + `</tr>`;
       }
       const rest = (7 - (first + days) % 7) % 7; for (let i = 0; i < rest; i++) cells += '<td></td>';
       const wdh = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
       const num = k => '①②③④⑤⑥⑦⑧⑨⑩'[k] || (k + 1);
       const legend = steps.map(st => `<b>ステップ${st}</b>：` + exercisesOf(st).map((e, k) => `${num(k)}${escapeHtml(e.name)}（設定${fmtVal(e, e.target)}）`).join('　')).join('<br>');
       const one = exercisesOf(steps[0]);
-      const h1 = `<tr><th rowspan="2">日</th>${[0,1,2].map(i => `<th class="pr-sep" colspan="${COLS + 1}">${SESSION_STAMPS[i]}${SN[i]}</th>`).join('')}<th rowspan="2">${eyeOn ? '🧸<br>分' : ''}</th></tr>`;
+      const h1 = `<tr><th rowspan="2">日</th>${[0,1,2].map(i => `<th class="pr-sep" colspan="${COLS + 1}">${SESSION_STAMPS[i]}${SN[i]}</th>`).join('')}<th rowspan="2">${eyeOn ? '🧸<br>分' : ''}</th>${nightOn ? '<th rowspan="2">🌙<br>前夜</th>' : ''}</tr>`;
       const h2 = `<tr>${[0,1,2].map(() => `<th class="pr-sep">時刻</th>` + Array.from({ length: COLS }, (_, k) => `<th>${num(k)}${multi || !one[k] ? '' : '<br>' + (one[k].mode === 'counter' ? '回' : '秒')}</th>`).join('')).join('')}</tr>`;
       let pa = document.getElementById('print-area');
       if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
       pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）　<small>${multi ? '' : 'ステップ' + steps[0] + '　'}スタンプ ${stampN}回 ／ ${tot}pt</small></h1>
         <table class="pr-cal"><tr>${wdh}</tr><tr>${cells}</tr></table>
-        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプ（時刻の記録なし）${multi ? '　S数字＝ステップ' : ''}</div>
+        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプ（時刻の記録なし）${multi ? '　S数字＝ステップ' : ''}${nightOn ? '　🌙＝その日の夜のプレオルソ（◎朝まで ◯半分 △すこし ✖つけなかった）' : ''}</div>
         <table class="pr-tbl">${h1}${h2}${rows}</table>`;
       setTimeout(() => window.print(), 100);
     }
@@ -2784,11 +2932,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const e = Object.entries((r && r.d) || {}); if (!e.length) return;
         dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), String(t || '').replace(':', '')].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
       }));
-      return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), dt.join(',')].join('~');
+      const nt = Object.entries(nightRecords).filter(([d]) => ok(d)).map(([d, v]) => d2n(d) + '.' + v);
+      return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), dt.join(','), nt.join(',')].join('~');
     }
     function expandData(txt) {
-      const [st = '', ey = '', mn = '', sc = '', rr = '', dt = ''] = txt.split('~');
-      const data = { stamps:{}, eye:{}, menus:{}, secret:{}, rare:{} };
+      const [st = '', ey = '', mn = '', sc = '', rr = '', dt = '', nt = ''] = txt.split('~');
+      const data = { stamps:{}, eye:{}, menus:{}, secret:{}, rare:{}, night:{} };
+      nt.split(',').filter(Boolean).forEach(x => { const [d, v] = x.split('.'); data.night[n2d(d)] = Number(v) || 0; });
       rr.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = RARE_ANIMALS[parseInt(i, 36)]; if (a) data.rare[a[2]] = Number(c) || 1; });
       st.split(',').filter(Boolean).forEach(x => { const bits = Number(x.slice(-1)); data.stamps[n2d(x.slice(0, -1))] = [0,1,2].map(i => !!(bits & (1 << i))); });
       ey.split(',').filter(Boolean).forEach(x => { const [d, m] = x.split('.'); data.eye[n2d(d)] = { min: parseInt(m, 36) }; });
@@ -2876,6 +3026,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
         });
       });
+      Object.entries(data.night || {}).forEach(([d, v]) => { nightRecords[d] = Math.max(nightRecords[d] ?? -1, v); });
+      store('mft_night_v1', nightRecords);
       Object.entries(data.secret || {}).forEach(([e, c]) => { secretSeen[e] = Math.max(secretSeen[e] || 0, Number(c) || 1); });
       store('mft_secret_v1', secretSeen);
       Object.entries(data.rare || {}).forEach(([n, c]) => { rareSeen[n] = Math.max(rareSeen[n] || 0, Number(c) || 1); });
@@ -2913,7 +3065,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
       const st = Number(b.dataset.step); if (st === currentStep) return;
       currentStep = st; store('mft_step', st); exercises = buildExercises(st);
-      completedMenus.clear(); currentMenuIdx = 0;
+      currentMenuIdx = 0; syncCompleted();
       openSettingsModal(false); renderMenuDots(); renderCurrentExercise(); refreshAll();
     });
     document.querySelectorAll('[data-vibe]').forEach(b => b.onclick = () => {
@@ -2960,7 +3112,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.querySelectorAll('.session-pill').forEach(btn => {
       btn.onclick = () => {
         currentSession = Number(btn.dataset.session);
-        completedMenus.clear(); currentMenuIdx = 0;
+        currentMenuIdx = 0; syncCompleted();
         renderSessionBar(); renderCurrentExercise();
       };
     });
@@ -3346,7 +3498,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     };
     document.getElementById('celebration-overlay').onclick = () => {
       document.getElementById('celebration-overlay').classList.remove('show');
-      completedMenus.clear(); currentMenuIdx = 0;
+      currentMenuIdx = 0; syncCompleted();
       showView('cal');
     };
 
