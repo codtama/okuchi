@@ -1459,7 +1459,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v86';
+    const APP_VERSION = 'v87';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1525,6 +1525,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         video:'https://youtu.be/CV928ZB3T8s', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
         points:['プレオルソをお口の中に入れて少し水を飲み込む'] }
     ];
+    if (APP_PLAN === 'lite') Object.assign(STEP3[5], { name:'マンチーで飲み込み', guide:'マンチーを入れて ごっくん！', tip:'マンチーを入れて お水を ごっくん', points:['マンチーをお口の中に入れて少し水を飲み込む'] }); // おくちトレ版はマンチー
     const STEPS = { 1: STEP1, 2: DEFAULT_EXERCISES, 3: STEP3 };
     const STEP1_NOTE = '🏷️ Nスポットシールを貼って、スポットを意識しよう（シールは30分ほどでとけるよ）';
     // v18 のポイント：お口トレ1メニュー1pt／7つ全部で10pt／マンチー5分ごと+2pt
