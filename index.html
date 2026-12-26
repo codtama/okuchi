@@ -1459,7 +1459,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v89';
+    const APP_VERSION = 'v90';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2404,7 +2404,17 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       lippop:[['rolled',2000],['pop',400]],
       surprise:[['scream',1400],['wow',1000],['half',1400]],
       munchy:[['m1',400],['m3',400],['m2',400],['m3',400]],
-      done:[['done.gif',3500]]
+      done:[['done.gif',3500]],
+      // ステップ1・3（ステップ2の絵を使う。ないものは2D）
+      s1_nhold:[['base',2600],['blink',140]],
+      s1_hbreath:[['blink',2500],['half',2500]],
+      s1_nosepinch:[['p0',900],['p1',1200],['p0',600],['p2',1200],['p0',600],['p3',1200],['p0',600],['p4',1200],['p0',900],['n1',1500],['n2',2000],['n1',1500]],
+      s1_lippop:[['rolled',2000],['pop',400]],
+      s1_surprise:[['scream',1400],['wow',1000]],
+      s1_munchy:[['m1',400],['m3',400],['m2',400],['m3',400]],
+      s3_ticktock:[['nspot',230],['pucker',230]],
+      s3_dash:[['p1',160],['p2',160],['p3',160],['p4',160]],
+      s3_eeoo:[['nspot',1300],['pucker',1300]]
     };
     let girlTimer = null, girlEx = 'idle';
     const girlSrc = k => 'girl/' + (k.includes('.') ? k : k + '.jpg');
