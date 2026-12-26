@@ -869,6 +869,22 @@
     .girl-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; mix-blend-mode:multiply; opacity:0; transition:opacity .15s; }
     .girl-pic img.gif { object-fit:contain; border-radius:12px; }
     .girl-pic img.on { opacity:1; }
+    .girl-pic[data-fx="beat"] { animation: fxBeat .9s ease-in-out infinite; }
+    @keyframes fxBeat { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-5px,-7px) rotate(-3deg)} 50%{transform:translate(0,0)} 75%{transform:translate(5px,-7px) rotate(3deg)} }
+    .girl-pic[data-fx="run"] { animation: fxRun .3s ease-in-out infinite; }
+    @keyframes fxRun { 0%,100%{transform:translate(-4px,0)} 50%{transform:translate(4px,-6px)} }
+    .girl-pic[data-fx="calm"] { animation: fxCalm 5s ease-in-out infinite; }
+    @keyframes fxCalm { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+    .fx-note { position:absolute; font-size:26px; font-weight:bold; color:#ec4899; opacity:0; z-index:3; pointer-events:none; }
+    .girl-pic[data-fx="beat"] .fx-note { animation: fxNote 1.8s ease-out infinite; }
+    .fx-note.n1 { left:-8px; top:40px; } .fx-note.n2 { right:-10px; top:20px; color:#0ea5e9; animation-delay:.6s!important; } .fx-note.n3 { right:6px; top:110px; color:#f59e0b; animation-delay:1.2s!important; }
+    @keyframes fxNote { 0%{opacity:0;transform:translateY(10px) scale(.7)} 25%{opacity:1} 100%{opacity:0;transform:translateY(-40px) scale(1.2) rotate(15deg)} }
+    .fx-dash, .fx-calm { position:absolute; opacity:0; z-index:3; pointer-events:none; transition:opacity .4s; }
+    .fx-dash { left:-26px; bottom:30px; font-size:30px; }
+    .girl-pic[data-fx="run"] .fx-dash { opacity:1; animation: fxPuff .3s linear infinite; }
+    @keyframes fxPuff { 0%{transform:translateX(0)} 100%{transform:translateX(-10px)} }
+    .fx-calm { left:50%; bottom:-6px; transform:translateX(-50%); white-space:nowrap; font-size:12px; font-weight:bold; color:#0284c7; background:#fffc; border-radius:99px; padding:2px 8px; }
+    .girl-pic[data-fx="calm"] .fx-calm { opacity:1; }
 
     .progress-strip { height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
     .progress-strip div { height:100%; background:linear-gradient(90deg,#4ecdc4,#ff6b9d); width:0; transition:width .4s; }
@@ -1459,7 +1475,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v90';
+    const APP_VERSION = 'v91';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2412,8 +2428,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       s1_lippop:[['rolled',2000],['pop',400]],
       s1_surprise:[['scream',1400],['wow',1000]],
       s1_munchy:[['m1',400],['m3',400],['m2',400],['m3',400]],
-      s3_ticktock:[['nspot',230],['pucker',230]],
-      s3_dash:[['p1',160],['p2',160],['p3',160],['p4',160]],
+      s3_ticktock:[['nspot',450,'beat'],['pucker',450,'beat']],
+      s3_dash:[...Array(4)].flatMap(() => [['p1',300,'run'],['p2',300,'run'],['p3',300,'run'],['p4',300,'run']])
+        .concat([['n1',1200,'calm'],['blink',2500,'calm'],['half',2500,'calm'],['blink',2500,'calm'],['half',2500,'calm']]),
       s3_eeoo:[['nspot',1300],['pucker',1300]]
     };
     let girlTimer = null, girlEx = 'idle';
@@ -2422,7 +2439,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       girlEx = id;
       const keys = [...new Set(Object.values(GIRL_FRAMES).flat().map(f => f[0]))];
       document.getElementById('svg-container').innerHTML = '<div class="girl-pic"><div class="bob">' +
-        keys.map(k => `<img data-k="${k}" class="${k.includes('.') ? 'gif' : ''}" src="${girlSrc(k)}" alt="">`).join('') + '</div></div>';
+        keys.map(k => `<img data-k="${k}" class="${k.includes('.') ? 'gif' : ''}" src="${girlSrc(k)}" alt="">`).join('') + '</div>' +
+        (id === 's3_ticktock' ? '<span class="fx-note n1">♪</span><span class="fx-note n2">♫</span><span class="fx-note n3">♪</span>' : '') +
+        (id === 's3_dash' ? '<span class="fx-dash">💨</span><span class="fx-calm">〜 おなかで すって・はいて 〜</span>' : '') + '</div>';
       playGirl(id);
     }
     function playGirl(name, then) {
@@ -2431,7 +2450,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       let n = 0;
       (function step() {
         if (then && n >= seq.length) { then(); return; }
-        const [k, d] = seq[n++ % seq.length];
+        const [k, d, fx] = seq[n++ % seq.length];
+        const pic = document.querySelector('.girl-pic'); if (pic) pic.dataset.fx = then ? '' : (fx || '');
         document.querySelectorAll('.girl-pic img').forEach(i => i.classList.toggle('on', i.dataset.k === k));
         girlTimer = setTimeout(step, d);
       })();
