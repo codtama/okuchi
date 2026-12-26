@@ -182,7 +182,7 @@
 
     .menu-dot {
       flex: 1;
-      min-width: 44px;
+      min-width: 30px;
       height: 34px;
       border-radius: 12px;
       border: 2px solid #e2e8f0;
@@ -1227,6 +1227,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
             <button class="manual-stamp-btn" id="manual-btn-1" type="button">⭐ ひる</button>
             <button class="manual-stamp-btn" id="manual-btn-2" type="button">💖 よる</button>
           </div>
+          <div class="manual-stamp-row" id="night-day-row" hidden>
+            <button class="manual-stamp-btn" id="night-day-btn" type="button" style="flex:1;">🌙 この日の夜のプレオルソ</button>
+          </div>
           <div class="eye-row eye-only">
             <span style="font-weight:bold;color:#6d28d9;">🧸 アイパッチ</span>
             <input class="setting-input" id="eye-min" type="number" min="0" max="1440" placeholder="0" style="width:80px;" />
@@ -1481,7 +1484,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v98';
+    const APP_VERSION = 'v99';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2704,12 +2707,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <path d="M 40 190 Q 44 160 78 154 L 122 154 Q 156 160 160 190 Z" fill="#f9a8d4"/>
         </svg>`;
     }
-    function openNight() {
-      const d = yesterdayStr(), [, m, dd] = d.split('-'), v = nightRecords[d];
+    function openNight(d = yesterdayStr()) {
+      const [, m, dd] = d.split('-'), v = nightRecords[d], isY = d === yesterdayStr();
       const box = document.getElementById('night-modal');
       const pic = `<div class="night-3d">${is3D() ? '<img src="girl/night.jpg" alt="">' : `<div class="night-2d">${nightGirlSVG()}</div>`}<span class="moon">🌙</span><span class="night-zz">Zz</span></div>`;
       box.querySelector('.night-card').innerHTML = `<div class="night-girl">${pic}</div>
-        <h3>きのう（${Number(m)}/${Number(dd)}）の夜</h3><div>プレオルソ どれだけ つけられた？</div>
+        <h3>${isY ? 'きのう' : ''}（${Number(m)}/${Number(dd)}）の夜</h3><div>プレオルソ どれだけ つけられた？</div>
         <div class="night-opts">${NIGHT_OPTS.map(([k, e, t]) => `<button type="button" data-n="${k}" class="${v === k ? 'active' : ''}"><span>${e}</span>${t}${pointCfg['n' + k] ? `<br><small>+${pointCfg['n' + k]}pt</small>` : ''}</button>`).join('')}</div>
         <button type="button" class="manual-stamp-btn" data-n="x" style="background:transparent;color:#c7d2fe;border:0;">${v != null ? '記録を消す' : 'あとで'}</button>`;
       box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
@@ -2719,7 +2722,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           if (k >= 2) { playFanfare(); confetti(30, ['🌙','⭐','✨','🦷']); } else playChime();
           if (k) speak(k === 3 ? '朝までつけられたね！すごい！' : 'がんばったね！');
         }
-        store('mft_night_v1', nightRecords); box.classList.remove('open'); renderMenuDots(); refreshAll();
+        store('mft_night_v1', nightRecords); box.classList.remove('open'); renderMenuDots(); refreshAll(); renderCalendar();
       });
       box.onclick = e => { if (e.target === box) box.classList.remove('open'); };
       box.classList.add('open');
@@ -2937,6 +2940,14 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const em = eyeMin(e);
       document.getElementById('eye-min').value = em || '';
       document.getElementById('eye-pt-label').textContent = em ? `→ ${eyePoints(em)}pt` : '';
+      const nr = document.getElementById('night-day-row'), nv = nightRecords[selectedDateStr];
+      if (nr) {
+        nr.hidden = !(currentStep >= 3 || nv != null) || selectedDateStr >= todayStr();
+        const o = NIGHT_OPTS.find(x => x[0] === nv), b = document.getElementById('night-day-btn');
+        b.textContent = o ? `${o[1]} この日の夜：${o[2]}` : '🌙 この日の夜のプレオルソ';
+        b.classList.toggle('active', nv != null);
+        b.onclick = () => openNight(selectedDateStr);
+      }
     }
     function saveEye(rec) {
       if (!rec.done && !rec.min) delete eyeRecords[selectedDateStr]; else eyeRecords[selectedDateStr] = rec;
@@ -3048,6 +3059,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       try { data = await decodeShare(document.getElementById('import-area').value); }
       catch (e) { alert('共有コードが読みこめませんでした。「MFT2」か「MFT1:」からはじまるコードをはりつけてね'); return; }
       if (!confirm('このきろくを今のカレンダーに合体しますか？')) return;
+      const okD = d => /^\d{4}-\d\d-\d\d$/.test(d); // こわれたコードの日付は入れない
+      ['stamps','eye','menus','night'].forEach(k => { if (data[k]) Object.keys(data[k]).forEach(d => { if (!okD(d)) delete data[k][d]; }); });
       Object.entries(data.stamps || {}).forEach(([d, s]) => {
         const cur = getDayStamps(d); stampRecords[d] = cur.map((v, i) => v || !!s[i]);
       });
@@ -3056,7 +3069,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const m = Math.max(eyeMin(cur), eyeMin(e)); if (m) eyeRecords[d] = { min: m };
       });
       Object.entries(data.menus || {}).forEach(([d, arr]) => {
+        if (!/^\d{4}-\d\d-\d\d$/.test(d)) return; // こわれたコードの日付は入れない
         (arr || []).forEach((r, i) => { if (!r) return;
+          const loc = (menuRecords[d] || [])[i]; if (loc && (loc.m || []).length && (loc.s || 2) !== (r.s || 2)) return; // ステップがちがう回は、こちらの記録をのこす
           (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0, undefined, undefined, r.s || 2));
           if (r.s) { const dd = menuRecords[d]; if (dd && dd[i]) { dd[i].s = r.s; store('mft_menus_v1', menuRecords); } }
           if (r.d) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 });
