@@ -809,6 +809,12 @@
     .runner { position:absolute; bottom:4px; font-size:44px; left:-70px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
     .runner span { display:inline-block; animation-play-state: inherit; }
     .runner .body img { width:1.25em; height:1.25em; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
+    .crop-modal{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;}
+    .crop-card{background:#fff;border-radius:18px;padding:14px;width:280px;text-align:center;display:flex;flex-direction:column;gap:8px;color:#9d174d;}
+    .crop-card canvas{width:240px;height:240px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 3px #f9a8d4;touch-action:none;cursor:grab;background:#fff;}
+    .crop-card label{font-size:.9rem;display:flex;align-items:center;gap:6px;justify-content:center;} .crop-card input[type=range]{flex:1;}
+    .crop-btns{display:flex;gap:8px;} .crop-btns button{flex:1;padding:10px;border-radius:12px;border:2px solid #f9a8d4;background:#fff;color:#db2777;font-weight:bold;}
+    .crop-btns .ok{background:#ec4899;color:#fff;border-color:#ec4899;} .crop-all{border:0;background:none;color:#9ca3af;font-size:.85rem;text-decoration:underline;}
     .runner-img-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
     .runner-img-list div { position:relative; } .runner-img-list img { width:48px; height:48px; object-fit:cover; border-radius:50%; border:2px solid #fbcfe8; }
     .runner-img-list button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#ef4444; color:#fff; font-size:11px; padding:0; }
@@ -1484,7 +1490,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v100';
+    const APP_VERSION = 'v101';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2377,6 +2383,51 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       if (n) cx.putImageData(im, 0, 0); return n;
     }
     // 前に入れた画像の黒い背景も、いちどだけ白にする
+    // 取りこむ画像の切りぬき（位置・大きさ）と、背景を白にするかを選ぶ
+    function loadImg(file) { return new Promise((ok, ng) => { const img = new Image(); img.onload = () => ok(img); img.onerror = ng; img.src = URL.createObjectURL(file); }); }
+    function drawCrop(cx, img, z, st) { // st: {zoom, ox, oy, white}  ox,oy は -1〜1 のずらし
+      const m = Math.min(img.width, img.height) / st.zoom, sx = (img.width - m) / 2 * (1 + st.ox), sy = (img.height - m) / 2 * (1 + st.oy);
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, z, z); cx.drawImage(img, sx, sy, m, m, 0, 0, z, z);
+      if (st.white) whitenEdges(cx, z);
+    }
+    async function cropImage(file, st) {
+      const img = await loadImg(file), c = document.createElement('canvas'), z = 128; c.width = c.height = z;
+      drawCrop(c.getContext('2d'), img, z, st); URL.revokeObjectURL(img.src); return c.toDataURL('image/jpeg', .85);
+    }
+    async function openCropper(file, no, total) {
+      const img = await loadImg(file);
+      return new Promise(done => {
+        const st = { zoom: 1, ox: 0, oy: 0, white: load('mft_runner_whiteopt', true) };
+        const box = document.createElement('div'); box.className = 'crop-modal';
+        box.innerHTML = `<div class="crop-card"><b>画像を切りぬく ${total > 1 ? `（${no}/${total}）` : ''}</b>
+          <canvas width="240" height="240"></canvas>
+          <p class="small-note">ゆびでうごかして位置をあわせてね</p>
+          <label>🔍 大きさ <input type="range" min="1" max="4" step="0.05" value="1"></label>
+          <label class="crop-white"><input type="checkbox" ${st.white ? 'checked' : ''}> 黒い背景を白にする</label>
+          <div class="crop-btns"><button type="button" data-a="skip">入れない</button><button type="button" data-a="ok" class="ok">入れる</button></div>
+          ${total - no > 0 ? `<button type="button" data-a="all" class="crop-all">のこり${total - no + 1}まいを このせっていで入れる</button>` : ''}
+          <button type="button" data-a="stop" class="crop-all">やめる</button></div>`;
+        document.body.appendChild(box);
+        const cv = box.querySelector('canvas'), cx = cv.getContext('2d');
+        const draw = () => drawCrop(cx, img, 240, st); draw();
+        box.querySelector('input[type=range]').oninput = e => { st.zoom = Number(e.target.value); draw(); };
+        box.querySelector('input[type=checkbox]').onchange = e => { st.white = e.target.checked; store('mft_runner_whiteopt', st.white); draw(); };
+        let drag = null;
+        cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, ox: st.ox, oy: st.oy }; cv.setPointerCapture(e.pointerId); };
+        cv.onpointermove = e => { if (!drag || st.zoom <= 1 && img.width === img.height) return;
+          const m = Math.min(img.width, img.height) / st.zoom, rx = (img.width - m) / 2, ry = (img.height - m) / 2, k = m / 240;
+          const cl = v => Math.max(-1, Math.min(1, v));
+          if (rx > 0) st.ox = cl(drag.ox - (e.clientX - drag.x) * k / rx);
+          if (ry > 0) st.oy = cl(drag.oy - (e.clientY - drag.y) * k / ry); draw(); };
+        cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+        box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+          const a = b.dataset.a; let res = null;
+          if (a === 'ok' || a === 'all') { const c = document.createElement('canvas'); c.width = c.height = 128; drawCrop(c.getContext('2d'), img, 128, st); res = { url: c.toDataURL('image/jpeg', .85) }; if (a === 'all') res = Object.assign({ all: true, zoom: 1, ox: 0, oy: 0, white: st.white }, res); }
+          if (a === 'stop') res = 'stop';
+          URL.revokeObjectURL(img.src); box.remove(); done(res);
+        });
+      });
+    }
     function fixOldRunners() {
       if (load('mft_runner_white', 0) || !customRunners.length) return;
       Promise.all(customRunners.map(u => new Promise(ok => { const img = new Image(); img.onload = () => {
@@ -2389,7 +2440,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       fixOldRunners();
       const inp = document.getElementById('runner-img-input'); if (!inp) return;
       inp.onchange = async () => {
-        for (const f of inp.files) { if (customRunners.length >= 100) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
+        const files = [...inp.files]; let all = null;
+        for (let k = 0; k < files.length; k++) { if (customRunners.length >= 100) { alert('画像は100まいまでです'); break; }
+          try { const res = all ? await cropImage(files[k], all) : await openCropper(files[k], k + 1, files.length); if (res === 'stop') break; if (res && res.all) all = res; if (res) customRunners.push(res.url || await cropImage(files[k], res)); } catch (e) {} }
         store('mft_custom_runners', customRunners); inp.value = ''; renderRunnerImgList(); renderCurrentExercise(); renderEyeLane();
         miniToast('🖼️ 走るなかまに追加したよ！');
       };
