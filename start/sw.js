@@ -1,5 +1,5 @@
 // アプリを更新したら index.html の APP_VERSION と同じ番号にする
-const CACHE = 'okuchi-start-v97';
+const CACHE = 'okuchi-start-v98';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './girl/base.jpg', './girl/blink.jpg', './girl/done.gif', './girl/half.jpg', './girl/laugh.jpg', './girl/lookup.jpg', './girl/m1.jpg', './girl/m2.jpg', './girl/m3.jpg', './girl/n1.jpg', './girl/n2.jpg', './girl/nspot.jpg', './girl/p0.jpg', './girl/p1.jpg', './girl/p2.jpg', './girl/p3.jpg', './girl/p4.jpg', './girl/pinch.jpg', './girl/pop.jpg', './girl/pucker.jpg', './girl/rolled.jpg', './girl/scream.jpg', './girl/smile.jpg', './girl/tock.jpg', './girl/wow.jpg', './girl/clip1.jpg', './girl/clip2.jpg', './girl/nlow1.jpg', './girl/nlow2.jpg', './girl/sw1.jpg', './girl/sw2.jpg', './girl/night.jpg', './eye3d/base.jpg', './eye3d/closed.jpg', './eye3d/glance.jpg', './eye3d/grin.jpg', './eye3d/grin2.jpg', './eye3d/laugh.jpg', './eye3d/open.jpg', './eye3d/tongue.jpg', './eye3d/wink.jpg'];
 
 self.addEventListener('install', e => {
