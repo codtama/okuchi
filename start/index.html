@@ -808,6 +808,8 @@
     .animal-lane .ground { position:absolute; left:0; right:0; bottom:2px; border-bottom:2px dotted #bbf7d0; }
     .runner { position:absolute; bottom:4px; font-size:44px; left:-70px; animation: runAcross 9s linear infinite; animation-play-state: paused; }
     .runner span { display:inline-block; animation-play-state: inherit; }
+    .runner .body { font-size:calc(var(--rs,1) * 1em); }
+    .runner-size{display:flex;gap:6px;align-items:center;margin-top:8px;} .runner-size button{flex:1;padding:6px;border-radius:10px;border:2px solid #f9a8d4;background:#fff;color:#db2777;font-weight:bold;} .runner-size button.active{background:#ec4899;color:#fff;border-color:#ec4899;}
     .runner .body img { width:1.25em; height:1.25em; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 2px 6px #0003; vertical-align:bottom; }
     .crop-modal{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;}
     .crop-card{background:#fff;border-radius:18px;padding:14px;width:280px;text-align:center;display:flex;flex-direction:column;gap:8px;color:#9d174d;}
@@ -1417,6 +1419,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（100まいまで・このスマホの中だけに保存）。</p>
         <input type="file" id="runner-img-input" accept="image/*" multiple class="text-input" />
         <div id="runner-img-list" class="runner-img-list"></div>
+        <div class="runner-size"><b style="color:#db2777;font-size:.9rem;">🐾 大きさ</b><button type="button" data-rs="1">小</button><button type="button" data-rs="1.4">中</button><button type="button" data-rs="1.8">大</button></div>
       </div>
       <div class="btn-row" style="margin-top:12px;">
         <button class="sub-btn" id="music-next-btn" type="button">⏭ 曲をかえる</button>
@@ -1490,7 +1493,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v101';
+    const APP_VERSION = 'v102';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2438,6 +2441,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     document.addEventListener('DOMContentLoaded', () => {
       fixOldRunners();
+      const setRs = v => { document.documentElement.style.setProperty('--rs', v); document.querySelectorAll('[data-rs]').forEach(b => b.classList.toggle('active', b.dataset.rs === String(v))); };
+      setRs(load('mft_runner_size', 1));
+      document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const v = Number(b.dataset.rs); store('mft_runner_size', v); setRs(v); });
       const inp = document.getElementById('runner-img-input'); if (!inp) return;
       inp.onchange = async () => {
         const files = [...inp.files]; let all = null;
