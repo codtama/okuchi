@@ -1093,6 +1093,8 @@
 .night-girl svg{width:150px;height:150px;}
 .night-3d{position:relative;width:150px;height:150px;margin:0 auto;}
 .night-3d img{width:150px;height:150px;border-radius:50%;object-fit:cover;filter:brightness(.92) saturate(.9);box-shadow:0 0 0 4px #6366f1,0 0 24px #a5b4fc88;}
+.night-2d{width:150px;height:150px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 4px #6366f1,0 0 24px #a5b4fc88;}
+.night-2d svg{width:150px!important;height:150px!important;}
 .night-3d .moon{position:absolute;right:-8px;top:-6px;font-size:30px;}
 .night-3d .night-zz{position:absolute;right:4px;top:40px;font-size:20px;font-weight:bold;color:#fde68a;}
 .night-zz{animation:zzUp 2.4s ease-in-out infinite;}
@@ -1479,7 +1481,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v95';
+    const APP_VERSION = 'v96';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2687,22 +2689,24 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
     function nightGirlSVG() {
       return `<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="160" cy="40" r="18" fill="#fde68a"/><circle cx="168" cy="34" r="16" fill="#312e81"/>
+        <g><path d="M 42 72 L 28 62 L 30 82 Z M 42 72 L 56 62 L 54 82 Z" fill="#ff6b9d"/><circle cx="42" cy="72" r="5" fill="#e84e82"/></g>
+        <g><path d="M 158 72 L 144 62 L 146 82 Z M 158 72 L 172 62 L 170 82 Z" fill="#ff6b9d"/><circle cx="158" cy="72" r="5" fill="#e84e82"/></g>
         <path d="M 42 85 C 28 125, 32 162, 54 170 C 66 174, 72 155, 65 135 Z" fill="#6b4423"/>
         <path d="M 158 85 C 172 125, 168 162, 146 170 C 134 174, 128 155, 135 135 Z" fill="#6b4423"/>
         <path d="M 48 92 C 48 52, 152 52, 152 92 C 152 134, 132 156, 100 156 C 68 156, 48 134, 48 92 Z" fill="#ffe4d6"/>
         <path d="M 47 92 C 47 44, 153 44, 153 92 C 145 72, 132 64, 122 76 C 112 62, 92 62, 82 76 C 70 64, 56 72, 47 92 Z" fill="#6b4423"/>
         <path d="M 64 97 Q 74 104 84 97 M 116 97 Q 126 104 136 97" fill="none" stroke="#3b2314" stroke-width="3" stroke-linecap="round"/>
         <ellipse cx="63" cy="113" rx="10" ry="6" fill="#fda4af" opacity=".65"/><ellipse cx="137" cy="113" rx="10" ry="6" fill="#fda4af" opacity=".65"/>
-        <rect x="84" y="126" width="32" height="12" rx="6" fill="#bae6fd" stroke="#0ea5e9" stroke-width="2"/>
-        <path d="M 30 160 Q 100 140 170 160 L 175 190 L 25 190 Z" fill="#c7d2fe"/>
-        <text class="night-zz" x="150" y="90" font-size="18" fill="#fde68a" font-weight="bold">Z<tspan font-size="13">z</tspan></text>
-        <text x="100" y="186" text-anchor="middle" font-size="11" fill="#1e1b4b" font-weight="bold">プレオルソつけて おやすみ…</text></svg>`;
+        <path d="M 80 126 Q 100 122 120 126 Q 100 148 80 126 Z" fill="#fda4af"/>
+        <path d="M 84 128 Q 100 125 116 128 Q 100 142 84 128 Z" fill="#1d4ed8"/>
+        <path d="M 88 130 Q 100 128 112 130" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 40 190 Q 44 160 78 154 L 122 154 Q 156 160 160 190 Z" fill="#f9a8d4"/>
+        </svg>`;
     }
     function openNight() {
       const d = yesterdayStr(), [, m, dd] = d.split('-'), v = nightRecords[d];
       const box = document.getElementById('night-modal');
-      const pic = is3D() ? `<div class="night-3d"><img src="girl/sw2.jpg" alt=""><span class="moon">🌙</span><span class="night-zz">Zz</span></div>` : nightGirlSVG();
+      const pic = `<div class="night-3d">${is3D() ? '<img src="girl/night.jpg" alt="">' : `<div class="night-2d">${nightGirlSVG()}</div>`}<span class="moon">🌙</span><span class="night-zz">Zz</span></div>`;
       box.querySelector('.night-card').innerHTML = `<div class="night-girl">${pic}</div>
         <h3>きのう（${Number(m)}/${Number(dd)}）の夜</h3><div>プレオルソ どれだけ つけられた？</div>
         <div class="night-opts">${NIGHT_OPTS.map(([k, e, t]) => `<button type="button" data-n="${k}" class="${v === k ? 'active' : ''}"><span>${e}</span>${t}${pointCfg['n' + k] ? `<br><small>+${pointCfg['n' + k]}pt</small>` : ''}</button>`).join('')}</div>
