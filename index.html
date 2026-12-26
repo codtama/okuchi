@@ -1408,7 +1408,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       <p class="small-note" id="now-playing" style="text-align:center;font-weight:bold;color:#e84e82;"></p>
       <div style="margin-top:14px;border-top:1px dashed #f3c6d6;padding-top:10px;">
         <b style="color:#db2777;">🖼️ 走るなかまに画像を追加</b>
-        <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（32まいまで・このスマホの中だけに保存）。</p>
+        <p class="small-note">女の子のうしろを走るどうぶつに、すきな写真や絵がまざります（100まいまで・このスマホの中だけに保存）。</p>
         <input type="file" id="runner-img-input" accept="image/*" multiple class="text-input" />
         <div id="runner-img-list" class="runner-img-list"></div>
       </div>
@@ -1484,7 +1484,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v99';
+    const APP_VERSION = 'v100';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2363,12 +2363,33 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       return new Promise((ok, ng) => { const img = new Image(); img.onload = () => {
         const c = document.createElement('canvas'), z = 128, m = Math.min(img.width, img.height); c.width = c.height = z;
         const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, z, z); cx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z);
-        URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .85)); }; img.onerror = ng; img.src = URL.createObjectURL(file); });
+        whitenEdges(cx, z); URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .85)); }; img.onerror = ng; img.src = URL.createObjectURL(file); });
+    }
+    // ふちからつながっている黒い背景を白にする（すかしの画像が黒くなったもの用）
+    function whitenEdges(cx, z) {
+      const im = cx.getImageData(0, 0, z, z), a = im.data, seen = new Uint8Array(z * z), st = [];
+      const dark = i => a[i*4] < 40 && a[i*4+1] < 40 && a[i*4+2] < 40;
+      for (let k = 0; k < z; k++) st.push(k, (z - 1) * z + k, k * z, k * z + z - 1);
+      let n = 0;
+      while (st.length) { const i = st.pop(); if (seen[i] || !dark(i)) continue; seen[i] = 1; n++;
+        a[i*4] = a[i*4+1] = a[i*4+2] = 255; const x = i % z, y = (i / z) | 0;
+        if (x > 0) st.push(i - 1); if (x < z - 1) st.push(i + 1); if (y > 0) st.push(i - z); if (y < z - 1) st.push(i + z); }
+      if (n) cx.putImageData(im, 0, 0); return n;
+    }
+    // 前に入れた画像の黒い背景も、いちどだけ白にする
+    function fixOldRunners() {
+      if (load('mft_runner_white', 0) || !customRunners.length) return;
+      Promise.all(customRunners.map(u => new Promise(ok => { const img = new Image(); img.onload = () => {
+        const c = document.createElement('canvas'), z = 128; c.width = c.height = z; const cx = c.getContext('2d');
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, z, z); cx.drawImage(img, 0, 0, z, z);
+        ok(whitenEdges(cx, z) ? c.toDataURL('image/jpeg', .85) : u); }; img.onerror = () => ok(u); img.src = u; })))
+      .then(list => { customRunners = list; store('mft_custom_runners', customRunners); store('mft_runner_white', 1); renderRunnerImgList(); renderCurrentExercise(); renderEyeLane(); });
     }
     document.addEventListener('DOMContentLoaded', () => {
+      fixOldRunners();
       const inp = document.getElementById('runner-img-input'); if (!inp) return;
       inp.onchange = async () => {
-        for (const f of inp.files) { if (customRunners.length >= 32) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
+        for (const f of inp.files) { if (customRunners.length >= 100) break; try { customRunners.push(await shrinkImage(f)); } catch (e) {} }
         store('mft_custom_runners', customRunners); inp.value = ''; renderRunnerImgList(); renderCurrentExercise(); renderEyeLane();
         miniToast('🖼️ 走るなかまに追加したよ！');
       };
