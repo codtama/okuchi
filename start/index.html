@@ -1104,6 +1104,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           <span class="step-badge" id="step-badge">メニュー 1 / 7</span>
           <h2 class="exercise-title" id="exercise-title"></h2>
           <div class="exercise-desc" id="exercise-desc"></div>
+          <div id="step-note" class="small-note" hidden style="background:#fef3c7;border-radius:10px;padding:6px 10px;margin-top:6px;text-align:left;"></div>
           <a class="video-link" id="video-link" href="#" target="_blank" rel="noopener">▶ 先生の動画でかくにん</a>
         </div>
 
@@ -1277,6 +1278,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       <h2>⚙️ 回数・秒数せってい</h2>
       <p class="small-note" id="app-ver-settings" style="margin:-4px 0 8px;"></p>
       <p class="small-note" style="margin:0 0 12px;">先生から教えてもらった回数に合わせて変えられます（時間は「秒」で入力）。</p>
+      <h3 class="section-title" style="margin-top:4px;">ステップ</h3>
+      <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr 1fr;">
+        <button class="manual-stamp-btn" data-step="1" type="button">ステップ1</button>
+        <button class="manual-stamp-btn" data-step="2" type="button">ステップ2</button>
+        <button class="manual-stamp-btn" data-step="3" type="button">ステップ3</button>
+      </div>
       <div id="settings-list"></div>
       <h3 class="section-title" style="margin-top:16px;">女の子の絵</h3>
       <div class="manual-stamp-row" style="grid-template-columns:1fr 1fr;">
@@ -1401,7 +1408,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <ul>
           <li>右上の 🎵 で音楽をえらべます（OFF／いつも など、ランダム100曲か自分のmp3）。</li>
           <li>🎵 の画面で、女の子のうしろを走るなかまに自分の画像（32枚まで）を追加できます。</li>
-          <li>⚙️ を5回つづけてタップすると設定が開きます。メニューの回数・秒数、もらえるポイント、女の子の絵（2D／3D）、ラッキーのときのバイブ（Androidのみ）を変えられます。</li>
+          <li>⚙️ を5回つづけてタップすると設定が開きます。ステップ（1〜3）の切りかえ、メニューの回数・秒数、もらえるポイント、女の子の絵（2D／3D）、ラッキーのときのバイブ（Androidのみ）を変えられます。</li>
         </ul>
         <h4>🔒 データについて</h4>
         <ul>
@@ -1423,7 +1430,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v82';
+    const APP_VERSION = 'v83';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1448,6 +1455,49 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         video:'https://youtu.be/aodXF_f061Q', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
         points:['プレオルソをお口の中に入れて、もぐもぐかむ'] }
     ];
+    // ステップ1・3（ステップ2＝DEFAULT_EXERCISES）。art＝2Dイラストの種類、tip＝絵の下の文字
+    const STEP1 = [
+      { id:'s1_nhold', art:'nspot', tip:'▲ 舌の先をスポットにキープ', name:'Nスポットホールド', mode:'timer', target:60, guide:'舌の先をスポットにキープ！',
+        video:'https://youtu.be/Fe_Vz2uwLBc', animals:['🐰','🐥','🐿️'],
+        points:['スポットに舌の先端を保持する','位置がズレないように、スポットを意識する'] },
+      { id:'s1_hbreath', art:'breath', name:'水平腹式呼吸', mode:'timer', target:60, guide:'ねころんで おなかで呼吸♪',
+        video:'https://youtu.be/aEziDYMs17E', animals:['🐢','🐌','🐨'],
+        points:['床に横になる','舌を上あごに付け、唇は閉じたままにする','両手をうえに上げて、肩ではなくお腹を使ってゆっくりと呼吸をする'] },
+      { id:'s1_nosepinch', art:'nosepinch', name:'鼻づまり解消', mode:'counter', target:3, guide:'鼻をつまんで頭を左右に',
+        video:'https://youtu.be/MLy3_GFdmHI', animals:['🐧','🦭','🐳'],
+        points:['唇を閉じて呼吸し鼻から浅く呼吸する','鼻をつまんで息を止めて頭を左右に動かす','息をしたくなったら、鼻から指を外し唇を閉じたまま鼻からそっと呼吸をする','目的は長く息を止めることではなく、再び吸った時に唇を閉じたままにすること'] },
+      { id:'s1_lippop', art:'lippop', name:'リップポップ', mode:'counter', target:10, guide:'まきこんで2秒…「ポン！」',
+        video:'https://youtu.be/_k7P6ANzKTQ', animals:['🐸','🐇','🦘'],
+        points:['唇を内側に巻き込んで2秒キープしO字型に唇を開く','ポンと音が鳴るように'] },
+      { id:'s1_surprise', art:'surprise', tip:'お口をO字型に！', name:'サプライズフェイス', mode:'timer', target:30, guide:'お口を大きく開けてO字型！',
+        video:'https://youtu.be/VHu2Xj9ZA-c', animals:['🦒','🦩','🦚'],
+        points:['口を大きく開けて、唇をO字型にする','鼻呼吸を忘れないようにする'] },
+      { id:'s1_munchy', art:'munchy', bonus:true, name:'プレオルソもぐもぐ', mode:'timer', target:120, guide:'プレオルソをもぐもぐ！',
+        video:'https://youtu.be/ygikiXdVoQM', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
+        points:['プレオルソをお口の中に入れてもぐもぐ咬む'] }
+    ];
+    const STEP3 = [
+      { id:'s3_ticktock', art:'ticktock', name:'ティックトック（リズム）', mode:'counter', target:20, guide:'リズムよく「ティック」「トック」！',
+        video:'https://youtu.be/mg623zNhkbk', animals:['🐴','🦓','🐎'],
+        points:['舌を上あごに付けて横に笑って、「ティック」という音を立てる為に上あごから離す','舌を上あごで吸い上げて唇を前に突き出しO字型にし、「トック」という音を立てる','常に鼻で呼吸するのを忘れないように'] },
+      { id:'s3_nlower', art:'nspot', tip:'▼ 舌はスポット＆下唇にタッチ', name:'Nスポット下唇', mode:'timer', target:60, guide:'舌をスポットに！下唇にもタッチ',
+        video:'https://youtu.be/8j6VsjA3YIo', animals:['🐰','🐥','🐿️'],
+        points:['口を大きく開けて舌の先をスポットにつけ下唇に触れる','口を大きく開けて行い、鼻で呼吸するのを忘れない'] },
+      { id:'s3_dash', art:'breath', tip:'お口とじて その場でダッシュ！', name:'呼吸ダッシュ', mode:'counter', target:5, guide:'唇をとじて、その場でダッシュ！',
+        video:'https://youtu.be/zExH9wgVDXM', animals:['🐆','🐕','🐇'],
+        points:['唇を閉じて鼻をつまんで、その場で軽くダッシュする','少し息があがる程度で口はとじたまま鼻で呼吸する'] },
+      { id:'s3_clip', art:'lippop', tip:'クリップをはさんで お口とじる', name:'クリップでおくち閉じる', mode:'timer', target:600, guide:'クリップをはさんで お口とじてね',
+        video:'https://youtu.be/geFdkefOqgo', animals:['🐢','🐨','🦥'],
+        points:['ペーパークリップを口にはさみ口を閉じる','クリップを歯で咬まないように'] },
+      { id:'s3_eeoo', art:'ticktock', tip:'イー！ ウー！', name:'イーウー', mode:'counter', target:60, guide:'「イー」「ウー」をくりかえそう！',
+        video:'https://youtu.be/jlulAA-fNws', animals:['🐵','🐒','🦍'],
+        points:['奥歯を軽く閉じてイーと頬を伸ばし、その後、口をウーと尖らせ交互にイーウーと続ける','鼻で呼吸するのを忘れないように'] },
+      { id:'s3_swallow', art:'munchy', tip:'ごっくん♪', name:'プレオルソで飲み込み', mode:'counter', target:5, guide:'プレオルソを入れて ごっくん！',
+        video:'https://youtu.be/CV928ZB3T8s', animals:['🐹','🐶','🐱','🐻','🐼','🦊'],
+        points:['プレオルソをお口の中に入れて少し水を飲み込む'] }
+    ];
+    const STEPS = { 1: STEP1, 2: DEFAULT_EXERCISES, 3: STEP3 };
+    const STEP1_NOTE = '🏷️ Nスポットシールを貼って、スポットを意識しよう（シールは30分ほどでとけるよ）';
     // v18 のポイント：お口トレ1メニュー1pt／7つ全部で10pt／プレオルソ5分ごと+2pt
     //                お目トレ2分ごと1pt＋はじめの10分で+10pt＋30分ごとに+10pt（3時間まで）
     const DEFAULT_POINTS = { menu:1, full:10, munchy:2, e2:1, e10:10, e30:10 };
@@ -1472,7 +1522,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
     // exercises: keep user's targets per id, but use new definitions
     let savedTargets = load('mft_targets_v6', {});
-    let exercises = DEFAULT_EXERCISES.map(ex => ({ ...ex, target: savedTargets[ex.id] || ex.target }));
+    let currentStep = load('mft_step', 2); if (!STEPS[currentStep]) currentStep = 2;
+    const buildExercises = st => STEPS[st].map(ex => ({ ...ex, target: savedTargets[ex.id] || ex.target }));
+    let exercises = buildExercises(currentStep);
+    const exercisesOf = st => st === currentStep ? exercises : buildExercises(STEPS[st] ? st : 2);
     let stampRecords = load('mft_stamps_v1', {});
     // 回ごとの「おわったメニュー」と「プレオルソのボーナス回数」 { 'YYYY-MM-DD': [ {m:[0,3,..], b:1}, {..}, {..} ] }
     let menuRecords = load('mft_menus_v1', {});
@@ -1512,7 +1565,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         if (!v) return;
         const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
         const r = day[i] || (day[i] = { m: [], b: 0 });
-        exercises.forEach((_, k) => { if (!r.m.includes(k)) { r.m.push(k); (r.f || (r.f = [])).push(k); ch = true; } });
+        exercisesOf(r.s || 2).forEach((_, k) => { if (!r.m.includes(k)) { r.m.push(k); (r.f || (r.f = [])).push(k); ch = true; } });
       }));
       if (ch) store('mft_menus_v1', menuRecords);
     }
@@ -1543,10 +1596,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       Object.values(eyeRecords).forEach(e => { total += eyePoints(eyeMin(e)); });
       return total;
     }
-    function recordMenuDone(date, sess, menuIdx, munchyUnits, val, tgt) {
+    function recordMenuDone(date, sess, menuIdx, munchyUnits, val, tgt, step = currentStep) {
       const day = menuRecords[date] || (menuRecords[date] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]);
       const r = day[sess] || (day[sess] = { m: [], b: 0 });
       if (!r.m.includes(menuIdx)) r.m.push(menuIdx);
+      if (step !== 2) r.s = step; else delete r.s;
       if (r.f) r.f = r.f.filter(k => k !== menuIdx);
       // くわしい記録：{ メニュー番号: [秒または回数, 'HH:MM'] }（印刷用）
       if (val != null) { const n = new Date(); (r.d || (r.d = {}))[menuIdx] = [val, `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`, tgt ?? val]; }
@@ -2345,7 +2399,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function girlCheer() { playGirl('done', () => playGirl(girlEx)); }
 
-    function getGirlIllustrationSVG(id) {
+    function getGirlIllustrationSVG(id, tip) {
       let extraClass = '', mouthSVG = '', overlaySVG = '', cheekClass = '';
       const lookUp = (id === 'surprise');
       const eyeSVG = lookUp ? `
@@ -2433,6 +2487,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
             <text x="100" y="178" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">頭を左右に ↔ お口は閉じる！</text>`;
           break;
       }
+      if (tip) overlaySVG = overlaySVG.replace(/(<text[^>]*y="17[78]"[^>]*>)[^<]*(<\/text>)/, `$1${tip}$2`);
       return `<svg class="girl-face ${extraClass}" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><g class="bob"><g class="head">
           <path class="hair-l" d="M 42 85 C 28 125, 32 162, 54 170 C 66 174, 72 155, 65 135 Z" fill="#6b4423"/>
           <path class="hair-r" d="M 158 85 C 172 125, 168 162, 146 170 C 134 174, 128 155, 135 135 Z" fill="#6b4423"/>
@@ -2488,12 +2543,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function renderCurrentExercise() {
       stopTimer();
       const ex = exercises[currentMenuIdx];
-      document.getElementById('step-badge').textContent = `メニュー ${currentMenuIdx+1} / ${exercises.length}`;
+      document.getElementById('step-badge').textContent = `ステップ${currentStep}・メニュー ${currentMenuIdx+1} / ${exercises.length}`;
       document.getElementById('exercise-title').textContent = ex.name;
       document.getElementById('exercise-desc').innerHTML = '<ul>' + ex.points.map(p => `<li>${p}</li>`).join('') + '</ul>';
       document.getElementById('video-link').href = ex.video;
       document.getElementById('guide-bubble').textContent = ex.guide;
-      if (!is3D()) document.getElementById('svg-container').innerHTML = getGirlIllustrationSVG(ex.id); else renderImageGirl(ex.id); // いつもの版は2Dの絵
+      if (!is3D() || !GIRL_FRAMES[ex.id]) document.getElementById('svg-container').innerHTML = getGirlIllustrationSVG(ex.art || ex.id, ex.tip); else renderImageGirl(ex.id); // 3Dの絵がないメニューは2D
+      const sn = document.getElementById('step-note'); if (sn) { sn.innerHTML = currentStep === 1 ? STEP1_NOTE : ''; sn.hidden = currentStep !== 1; }
       const a = ex.animals;
       const trail = ['🎵','💖','⭐','🎶','✨']; runnerSlot = 0;
       document.getElementById('animal-lane').innerHTML = `<div class="ground"></div>
@@ -2580,7 +2636,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       counterActiveUntil = 0; setTimeout(updateMusic, 0);
       const before = sessionPoints(todayStr(), currentSession);
       const exDone = exercises[currentMenuIdx];
-      const munchyUnits = exDone.id === 'munchy' ? Math.floor(exDone.target / 300) : 0;
+      const munchyUnits = (exDone.id === 'munchy' || exDone.bonus) ? Math.floor(exDone.target / 300) : 0;
       recordMenuDone(todayStr(), currentSession, currentMenuIdx, munchyUnits, exDone.mode === 'counter' ? Math.max(currentCount, exDone.target) : exDone.target, exDone.target);
       completedMenus.add(currentMenuIdx);
       renderMenuDots();
@@ -2646,6 +2702,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const y = viewYear, mo = viewMonth, days = new Date(y, mo + 1, 0).getDate(), first = new Date(y, mo, 1).getDay();
       const nm = escapeHtml(nameChan()), SN = ['朝','昼','夜'], eyeOn = APP_PLAN !== 'lite';
       let cells = '', tot = 0, stampN = 0, rows = '';
+      // この月に使ったステップ
+      const used = new Set();
+      for (let d = 1; d <= days; d++) (menuRecords[formatDate(new Date(y, mo, d))] || []).forEach(r => { if (r && ((r.m || []).length || r.d)) used.add(r.s || 2); });
+      if (!used.size) used.add(currentStep);
+      const multi = used.size > 1, steps = [...used].sort();
+      const COLS = Math.max(...steps.map(st => exercisesOf(st).length));
       for (let i = 0; i < first; i++) cells += '<td></td>';
       for (let d = 1; d <= days; d++) {
         const ds = formatDate(new Date(y, mo, d)), st = getDayStamps(ds), day = menuRecords[ds] || [];
@@ -2657,22 +2719,25 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const wd = '日月火水木金土'[new Date(y, mo, d).getDay()];
         rows += `<tr><td>${d}(${wd})</td>` + [0,1,2].map(i => {
           const r = day[i] || {}, times = Object.values(r.d || {}).map(x => x[1]).sort();
-          return `<td class="pr-sep">${times[0] || (st[i] ? '✔' : '')}</td>` + exercises.map((e, k) => {
-            const det = (r.d || {})[k];
-            return `<td>${det ? det[0] + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('');
+          const exs = exercisesOf(r.s || 2), has = (r.m || []).length || r.d;
+          return `<td class="pr-sep">${multi && has ? `<s>S${r.s || 2}</s> ` : ''}${times[0] || (st[i] ? '✔' : '')}</td>` + Array.from({ length: COLS }, (_, k) => {
+            const e = exs[k], det = (r.d || {})[k]; if (!e) return '<td></td>';
+            const u = multi ? (e.mode === 'counter' ? '回' : '秒') : '';
+            return `<td>${det ? det[0] + u + (det[2] != null && det[2] !== e.target ? `<s>/${det[2]}</s>` : '') : (r.m || []).includes(k) ? '◯' : ''}</td>`; }).join('');
         }).join('') + `<td>${eyeOn && em ? em : ''}</td></tr>`;
       }
       const rest = (7 - (first + days) % 7) % 7; for (let i = 0; i < rest; i++) cells += '<td></td>';
       const wdh = ['日','月','火','水','木','金','土'].map(w => `<th>${w}</th>`).join('');
       const num = k => '①②③④⑤⑥⑦⑧⑨⑩'[k] || (k + 1);
-      const legend = exercises.map((e, k) => `${num(k)}${escapeHtml(e.name)}（設定${fmtVal(e, e.target)}）`).join('　');
-      const h1 = `<tr><th rowspan="2">日</th>${[0,1,2].map(i => `<th class="pr-sep" colspan="${exercises.length + 1}">${SESSION_STAMPS[i]}${SN[i]}</th>`).join('')}<th rowspan="2">${eyeOn ? '🧸<br>分' : ''}</th></tr>`;
-      const h2 = `<tr>${[0,1,2].map(() => `<th class="pr-sep">時刻</th>` + exercises.map((e, k) => `<th>${num(k)}<br>${e.mode === 'counter' ? '回' : '秒'}</th>`).join('')).join('')}</tr>`;
+      const legend = steps.map(st => `<b>ステップ${st}</b>：` + exercisesOf(st).map((e, k) => `${num(k)}${escapeHtml(e.name)}（設定${fmtVal(e, e.target)}）`).join('　')).join('<br>');
+      const one = exercisesOf(steps[0]);
+      const h1 = `<tr><th rowspan="2">日</th>${[0,1,2].map(i => `<th class="pr-sep" colspan="${COLS + 1}">${SESSION_STAMPS[i]}${SN[i]}</th>`).join('')}<th rowspan="2">${eyeOn ? '🧸<br>分' : ''}</th></tr>`;
+      const h2 = `<tr>${[0,1,2].map(() => `<th class="pr-sep">時刻</th>` + Array.from({ length: COLS }, (_, k) => `<th>${num(k)}${multi || !one[k] ? '' : '<br>' + (one[k].mode === 'counter' ? '回' : '秒')}</th>`).join('')).join('')}</tr>`;
       let pa = document.getElementById('print-area');
       if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
-      pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）　<small>スタンプ ${stampN}回 ／ ${tot}pt</small></h1>
+      pa.innerHTML = `<h1>${y}年${mo+1}月 おくちトレのきろく（${nm}）　<small>${multi ? '' : 'ステップ' + steps[0] + '　'}スタンプ ${stampN}回 ／ ${tot}pt</small></h1>
         <table class="pr-cal"><tr>${wdh}</tr><tr>${cells}</tr></table>
-        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプ（時刻の記録なし）</div>
+        <div class="pr-sub">${legend}<br>数字＝やった秒・回数　◯＝やった（数の記録なし）　/数＝そのときの設定　時刻＝はじめにおわった時刻　✔＝スタンプ（時刻の記録なし）${multi ? '　S数字＝ステップ' : ''}</div>
         <table class="pr-tbl">${h1}${h2}${rows}</table>`;
       setTimeout(() => window.print(), 100);
     }
@@ -2709,7 +2774,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
         if (!r || (!(r.m || []).length && !r.b)) return;
         const mask = (r.m || []).reduce((v, x) => v | (1 << x), 0);
-        mn.push(d2n(d) + '.' + i + mask.toString(36) + (r.b ? '.' + r.b : ''));
+        mn.push(d2n(d) + '.' + i + mask.toString(36) + (r.b || r.s ? '.' + (r.b || '') : '') + (r.s ? '.' + r.s : ''));
       }));
       SECRET_ANIMALS.forEach(([e], i) => { if (secretSeen[e]) sc.push(i.toString(36) + (secretSeen[e] > 1 ? '.' + secretSeen[e] : '')); });
       const rr = RARE_ANIMALS.map((a, i) => rareSeen[a[2]] ? i.toString(36) + (rareSeen[a[2]] > 1 ? '.' + rareSeen[a[2]] : '') : '').filter(Boolean);
@@ -2728,9 +2793,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       st.split(',').filter(Boolean).forEach(x => { const bits = Number(x.slice(-1)); data.stamps[n2d(x.slice(0, -1))] = [0,1,2].map(i => !!(bits & (1 << i))); });
       ey.split(',').filter(Boolean).forEach(x => { const [d, m] = x.split('.'); data.eye[n2d(d)] = { min: parseInt(m, 36) }; });
       mn.split(',').filter(Boolean).forEach(x => {
-        const [d, sm, b] = x.split('.'); const sess = Number(sm[0]), mask = parseInt(sm.slice(1), 36);
+        const [d, sm, b, st] = x.split('.'); const sess = Number(sm[0]), mask = parseInt(sm.slice(1), 36);
         const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
         day[sess] = { m: [0,1,2,3,4,5,6,7,8,9].filter(k => mask & (1 << k)), b: Number(b) || 0 };
+        if (Number(st) > 0) day[sess].s = Number(st);
       });
       dt.split(',').filter(Boolean).forEach(x => {
         const [d, sess, list = ''] = x.split('.'); const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
@@ -2803,7 +2869,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       });
       Object.entries(data.menus || {}).forEach(([d, arr]) => {
         (arr || []).forEach((r, i) => { if (!r) return;
-          (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0));
+          (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0, undefined, undefined, r.s || 2));
+          if (r.s) { const dd = menuRecords[d]; if (dd && dd[i]) { dd[i].s = r.s; store('mft_menus_v1', menuRecords); } }
           if (r.d) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 });
             t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
           if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
@@ -2825,7 +2892,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function openSettingsModal(useDefaults) {
       stopTimer();
       renderGirlStyleBtns();
-      const src = useDefaults ? DEFAULT_EXERCISES : exercises;
+      const src = useDefaults ? STEPS[currentStep] : exercises;
       const list = document.getElementById('settings-list'); list.innerHTML = '';
       src.forEach((ex, idx) => {
         const row = document.createElement('div'); row.className = 'setting-item';
@@ -2839,9 +2906,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       document.getElementById('settings-modal').classList.add('open');
     }
     function renderGirlStyleBtns() {
+      document.querySelectorAll('[data-step]').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === currentStep));
       document.querySelectorAll('[data-gstyle]').forEach(b => b.classList.toggle('active', b.dataset.gstyle === girlStyle));
       document.querySelectorAll('[data-vibe]').forEach(b => b.classList.toggle('active', (b.dataset.vibe === '1') === vibeOn));
     }
+    document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+      const st = Number(b.dataset.step); if (st === currentStep) return;
+      currentStep = st; store('mft_step', st); exercises = buildExercises(st);
+      completedMenus.clear(); currentMenuIdx = 0;
+      openSettingsModal(false); renderMenuDots(); renderCurrentExercise(); refreshAll();
+    });
     document.querySelectorAll('[data-vibe]').forEach(b => b.onclick = () => {
       vibeOn = b.dataset.vibe === '1'; store('mft_vibe', vibeOn); renderGirlStyleBtns(); if (vibeOn) buzz(1);
     });
