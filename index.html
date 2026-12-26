@@ -1091,6 +1091,10 @@
 .night-opts button.active{background:#fde68a;color:#1e1b4b;border-color:#fde68a;}
 .night-opts button span{display:block;font-size:1.6rem;}
 .night-girl svg{width:150px;height:150px;}
+.night-3d{position:relative;width:150px;height:150px;margin:0 auto;}
+.night-3d img{width:150px;height:150px;border-radius:50%;object-fit:cover;filter:brightness(.92) saturate(.9);box-shadow:0 0 0 4px #6366f1,0 0 24px #a5b4fc88;}
+.night-3d .moon{position:absolute;right:-8px;top:-6px;font-size:30px;}
+.night-3d .night-zz{position:absolute;right:4px;top:40px;font-size:20px;font-weight:bold;color:#fde68a;}
 .night-zz{animation:zzUp 2.4s ease-in-out infinite;}
 @keyframes zzUp{0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .anim-eeoo .ee-face{animation:tickA 1.4s steps(1) infinite;}
@@ -1475,7 +1479,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v94';
+    const APP_VERSION = 'v95';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2433,7 +2437,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         .concat([['n1',1200,'calm'],['blink',2500,'calm'],['half',2500,'calm'],['blink',2500,'calm'],['half',2500,'calm']]),
       s3_eeoo:[['nspot',1300],['pucker',1300]],
       s3_clip:[['clip1',3500],['clip2',1200]],
-      s3_nlower:[['nlow1',1500],['nlow2',1500]]
+      s3_nlower:[['nlow1',1500],['nlow2',1500]],
+      s3_swallow:[['sw1',2000],['sw2',1500]]
     };
     let girlTimer = null, girlEx = 'idle';
     const girlSrc = k => 'girl/' + (k.includes('.') ? k : k + '.jpg');
@@ -2697,7 +2702,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function openNight() {
       const d = yesterdayStr(), [, m, dd] = d.split('-'), v = nightRecords[d];
       const box = document.getElementById('night-modal');
-      box.querySelector('.night-card').innerHTML = `<div class="night-girl">${nightGirlSVG()}</div>
+      const pic = is3D() ? `<div class="night-3d"><img src="girl/sw2.jpg" alt=""><span class="moon">🌙</span><span class="night-zz">Zz</span></div>` : nightGirlSVG();
+      box.querySelector('.night-card').innerHTML = `<div class="night-girl">${pic}</div>
         <h3>きのう（${Number(m)}/${Number(dd)}）の夜</h3><div>プレオルソ どれだけ つけられた？</div>
         <div class="night-opts">${NIGHT_OPTS.map(([k, e, t]) => `<button type="button" data-n="${k}" class="${v === k ? 'active' : ''}"><span>${e}</span>${t}${pointCfg['n' + k] ? `<br><small>+${pointCfg['n' + k]}pt</small>` : ''}</button>`).join('')}</div>
         <button type="button" class="manual-stamp-btn" data-n="x" style="background:transparent;color:#c7d2fe;border:0;">${v != null ? '記録を消す' : 'あとで'}</button>`;
