@@ -1264,6 +1264,14 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <div class="btn-row" style="margin-top:8px;">
           <button class="sub-btn" id="import-btn" type="button">📥 取りこむ</button>
         </div>
+        <div class="btn-row" style="margin-top:10px;flex-wrap:wrap;">
+          <button class="sub-btn" id="qr-show-btn" type="button">🔳 QRで見せる</button>
+          <button class="sub-btn" id="qr-read-btn" type="button">📷 QRを読む</button>
+          <button class="sub-btn" id="file-save-btn" type="button">💾 ファイルに保存</button>
+          <button class="sub-btn" id="file-load-btn" type="button">📂 ファイルから読む</button>
+          <input type="file" id="file-load-input" accept=".txt,text/plain" hidden>
+        </div>
+        <p class="small-note">QRと共有コード（1か月）は、短くするため秒数・回数・時刻はのぞきます（スタンプ・ポイント・メニューの◯・図鑑はのこります）。ファイルと「ぜんぶ」は、くわしい記録もふくめます。</p>
         <p style="text-align:center;margin-top:10px;"><a href="#" id="share-all-open" style="font-size:.8rem;color:#999;">ぜんぶのきろくを送る（きしゅへんこう・はじめての人に）</a></p>
       </div>
     </section>
@@ -1493,7 +1501,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v104';
+    const APP_VERSION = 'v105';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3043,7 +3051,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const SHARE_EPOCH = Date.UTC(2025, 0, 1);
     const d2n = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - SHARE_EPOCH) / 864e5).toString(36); };
     const n2d = n => { const t = new Date(SHARE_EPOCH + parseInt(n, 36) * 864e5); return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`; };
-    function compactData(since = '') {
+    function compactData(since = '', noDetail = false) {
       const st = [], ey = [], mn = [], sc = [];
       const ok = d => d >= since;
       Object.entries(stampRecords).filter(([d]) => ok(d)).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
@@ -3058,7 +3066,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       // くわしい記録（時間・回数・時刻・設定）：日.回.メニュー-数-HHMM-設定（設定が数と同じなら省略）
       const dt = [];
       Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
-        const e = Object.entries((r && r.d) || {}); if (!e.length) return;
+        const e = noDetail ? [] : Object.entries((r && r.d) || {}); if (!e.length) return;
         dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), String(t || '').replace(':', '')].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
       }));
       const nt = Object.entries(nightRecords).filter(([d]) => ok(d)).map(([d, v]) => d2n(d) + '.' + v);
@@ -3092,8 +3100,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
     }
     const monthAgo = () => { const t = new Date(); t.setDate(t.getDate() - 31); return formatDate(t); };
-    async function encodeShare(since = '') {
-      const raw = new TextEncoder().encode(compactData(since));
+    async function encodeShare(since = '', noDetail = false) {
+      const raw = new TextEncoder().encode(compactData(since, noDetail));
       try { if ('CompressionStream' in window) return 'MFT2z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
       return 'MFT2p' + b64u(raw);
     }
@@ -3113,7 +3121,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     let shareCodeCache = '', shareAllCache = '';
     function refreshShareCode() {
       encodeShare().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
-      encodeShare(monthAgo()).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShare(monthAgo(), true).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
     }
     async function shareText(text) {
       if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -3284,12 +3292,75 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.getElementById('eye-clear').onclick = () => setEyeMin(0);
     document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
 
-    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare(monthAgo())));
+    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare(monthAgo(), true)));
     document.getElementById('share-all-open').onclick = e => { e.preventDefault(); refreshShareCode(); document.getElementById('share-all-modal').classList.add('open'); };
     document.getElementById('share-all-close').onclick = () => document.getElementById('share-all-modal').classList.remove('open');
     document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShare()));
     document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
     document.getElementById('import-btn').onclick = importShare;
+    // ===== QR・ファイル =====
+    function loadLib(src, name) { return window[name] ? Promise.resolve(window[name]) : new Promise((ok, ng) => { const t = document.createElement('script'); t.src = src; t.onload = () => ok(window[name]); t.onerror = ng; document.head.appendChild(t); }); }
+    function qrModal(html) {
+      const box = document.createElement('div'); box.className = 'crop-modal';
+      box.innerHTML = `<div class="crop-card">${html}<button type="button" class="crop-all" data-close>とじる</button></div>`;
+      document.body.appendChild(box); box.onclick = e => { if (e.target === box || e.target.dataset.close != null) { box.dispatchEvent(new Event('closing')); box.remove(); } };
+      return box;
+    }
+    document.getElementById('qr-show-btn').onclick = async () => {
+      try {
+        const qrcode = await loadLib('lib/qrcode.min.js', 'qrcode'), code = await encodeShare(monthAgo(), true);
+        const q = qrcode(0, 'L'); q.addData(code, 'Byte'); q.make();
+        qrModal(`<b>🔳 きろくのQR（1か月）</b><div style="background:#fff;padding:8px;">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>
+          <p class="small-note">相手のアプリの「📷 QRを読む」で読みこんでね</p>`).querySelector('svg').setAttribute('style', 'width:250px;height:250px;');
+      } catch (e) { alert('QRを作れませんでした'); }
+    };
+    async function readQRFromCanvas(cv) {
+      if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(cv); if (r[0]) return r[0].rawValue; } catch (e) {} }
+      const jsQR = await loadLib('lib/jsQR.min.js', 'jsQR'), cx = cv.getContext('2d'), im = cx.getImageData(0, 0, cv.width, cv.height);
+      const r = jsQR(im.data, cv.width, cv.height); return r ? r.data : null;
+    }
+    function gotQR(txt, box) {
+      if (!/MFT[12]/.test(txt || '')) return false;
+      if (box) box.remove();
+      document.getElementById('import-area').value = txt; importShare(); return true;
+    }
+    document.getElementById('qr-read-btn').onclick = () => {
+      const box = qrModal(`<b>📷 QRを読む</b><video playsinline muted style="width:240px;height:240px;object-fit:cover;border-radius:12px;background:#000;"></video>
+        <label class="sub-btn" style="cursor:pointer;">🖼️ 画像から読む<input type="file" accept="image/*" hidden></label><p class="small-note" data-msg></p>`);
+      const v = box.querySelector('video'), msg = box.querySelector('[data-msg]'), cv = document.createElement('canvas');
+      let stream = null, alive = true;
+      box.addEventListener('closing', () => { alive = false; });
+      const stop = () => { alive = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
+      new MutationObserver((_, o) => { if (!box.isConnected) { stop(); o.disconnect(); } }).observe(document.body, { childList: true });
+      (async () => {
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); v.srcObject = stream; await v.play(); }
+        catch (e) { msg.textContent = 'カメラが使えません。「画像から読む」をつかってね'; v.style.display = 'none'; return; }
+        while (alive) {
+          await new Promise(r => setTimeout(r, 300));
+          if (!v.videoWidth) continue;
+          const z = Math.min(v.videoWidth, v.videoHeight, 800); cv.width = cv.height = z;
+          cv.getContext('2d').drawImage(v, (v.videoWidth - z) / 2, (v.videoHeight - z) / 2, z, z, 0, 0, z, z);
+          try { if (gotQR(await readQRFromCanvas(cv), box)) break; } catch (e) {}
+        }
+      })();
+      box.querySelector('input[type=file]').onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        const img = await loadImg(f), z = Math.min(1600, Math.max(img.width, img.height)), k = z / Math.max(img.width, img.height);
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        if (!gotQR(await readQRFromCanvas(cv).catch(() => null), box)) msg.textContent = 'QRが見つかりませんでした';
+      };
+    };
+    document.getElementById('file-save-btn').onclick = async () => {
+      const code = await encodeShare(), d = todayStr().replace(/-/g, '');
+      const file = new File([code], `okuchi-kiroku-${d}.txt`, { type: 'text/plain' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    document.getElementById('file-load-btn').onclick = () => document.getElementById('file-load-input').click();
+    document.getElementById('file-load-input').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      document.getElementById('import-area').value = await f.text(); importShare();
+    };
 
     // ===== そだてる（ポイントで女の子が成長・300パターン） =====
     const MAX_LV = 300;
