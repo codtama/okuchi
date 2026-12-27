@@ -1271,7 +1271,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           <button class="sub-btn" id="file-load-btn" type="button">📂 ファイルから読む</button>
           <input type="file" id="file-load-input" accept=".txt,text/plain" hidden>
         </div>
-        <p class="small-note">QRと共有コード（1か月）は、短くするため秒数・回数・時刻はのぞきます（スタンプ・ポイント・メニューの◯・図鑑はのこります）。ファイルと「ぜんぶ」は、くわしい記録もふくめます。</p>
+        <p class="small-note">QRと共有コード（1か月）は、短くするため時刻はのぞきます（秒数・回数・スタンプ・ポイント・図鑑はのこります）。ファイルと「ぜんぶ」は時刻もふくめます。</p>
         <p style="text-align:center;margin-top:10px;"><a href="#" id="share-all-open" style="font-size:.8rem;color:#999;">ぜんぶのきろくを送る（きしゅへんこう・はじめての人に）</a></p>
       </div>
     </section>
@@ -1501,7 +1501,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v105';
+    const APP_VERSION = 'v106';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3066,8 +3066,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       // くわしい記録（時間・回数・時刻・設定）：日.回.メニュー-数-HHMM-設定（設定が数と同じなら省略）
       const dt = [];
       Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
-        const e = noDetail ? [] : Object.entries((r && r.d) || {}); if (!e.length) return;
-        dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), String(t || '').replace(':', '')].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
+        const e = Object.entries((r && r.d) || {}); if (!e.length) return;
+        dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), (noDetail ? '' : String(t || '').replace(':', ''))].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
       }));
       const nt = Object.entries(nightRecords).filter(([d]) => ok(d)).map(([d, v]) => d2n(d) + '.' + v);
       return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), dt.join(','), nt.join(',')].join('~');
@@ -3163,7 +3163,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0, undefined, undefined, r.s || 2));
           if (r.s) { const dd = menuRecords[d]; if (dd && dd[i]) { dd[i].s = r.s; store('mft_menus_v1', menuRecords); } }
           if (r.d) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 });
-            t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
+            t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; else if (!t.d[k][1] && v[1]) t.d[k][1] = v[1]; // 時刻がない記録に、あとから時刻をたす if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
           if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
         });
       });
