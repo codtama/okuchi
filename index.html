@@ -1501,7 +1501,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v106';
+    const APP_VERSION = 'v107';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3051,7 +3051,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const SHARE_EPOCH = Date.UTC(2025, 0, 1);
     const d2n = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, dd) - SHARE_EPOCH) / 864e5).toString(36); };
     const n2d = n => { const t = new Date(SHARE_EPOCH + parseInt(n, 36) * 864e5); return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`; };
-    function compactData(since = '', noDetail = false) {
+    function compactData(since = '', noDetail = false, v3 = false) {
       const st = [], ey = [], mn = [], sc = [];
       const ok = d => d >= since;
       Object.entries(stampRecords).filter(([d]) => ok(d)).forEach(([d, a]) => { const bits = a.reduce((v, x, i) => v | (x ? 1 << i : 0), 0); if (bits) st.push(d2n(d) + bits); });
@@ -3070,10 +3070,36 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         dt.push(d2n(d) + '.' + i + '.' + e.map(([k, [v, t, g]]) => [Number(k).toString(36), Number(v).toString(36), (noDetail ? '' : String(t || '').replace(':', ''))].concat(g != null && g !== v ? [Number(g).toString(36)] : []).join('-')).join(':'));
       }));
       const nt = Object.entries(nightRecords).filter(([d]) => ok(d)).map(([d, v]) => d2n(d) + '.' + v);
+      // v3：くわしい記録を詰める。設定どおりの数は書かない・時刻は「はじめの時刻＋何分後」
+      const tg = [1,2,3].map(x => exercisesOf(x).map(e => e.target.toString(36)).join('.')).join('|');
+      const d3 = [];
+      Object.entries(menuRecords).filter(([d]) => ok(d)).forEach(([d, arr]) => (arr || []).forEach((r, i) => {
+        const e = Object.entries((r && r.d) || {}).map(([k, x]) => [Number(k), x]); if (!e.length) return;
+        const set = exercisesOf((r && r.s) || 2), mins = t => { const m = /^(\d\d):?(\d\d)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+        const timed = !noDetail && e.every(([, x]) => mins(x[1]) != null);
+        if (timed) e.sort((a, b) => mins(a[1][1]) - mins(b[1][1]));
+        let prev = timed ? mins(e[0][1][1]) : 0;
+        if (!timed) { // 時刻なし：どのメニューに記録があるか(ビット)＋設定とちがうものだけ
+          const mask = e.reduce((a, [k]) => a | (1 << k), 0);
+          const ex = e.filter(([k, [v, , g]]) => { const base = set[k] ? set[k].target : -1; return v !== base || (g ?? v) !== base; })
+            .map(([k, [v, , g]]) => { const base = set[k] ? set[k].target : -1; g = g ?? v; return k.toString(36) + '-' + v.toString(36) + (g !== base ? '/' + g.toString(36) : ''); });
+          const mm = (r.m || []).reduce((a, x) => a | (1 << x), 0);
+          d3.push(d2n(d) + '.' + i + '.!' + (mask === mm ? '' : mask.toString(36)) + '.' + ex.join(':')); return;
+        }
+        const items = e.map(([k, [v, t, g]]) => {
+          const base = set[k] ? set[k].target : -1; g = g == null ? v : g;
+          let o = k.toString(36);
+          if (v !== base || g !== base) o += '-' + v.toString(36) + (g !== base ? '/' + g.toString(36) : '');
+          if (timed) { const m = mins(t); o += '+' + (m - prev).toString(36); prev = m; }
+          return o;
+        });
+        d3.push(d2n(d) + '.' + i + '.' + (timed ? mins(e[0][1][1]).toString(36) : '') + '.' + items.join(':'));
+      }));
+      if (v3) return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), d3.join(','), nt.join(','), tg].join('~');
       return [st.join(','), ey.join(','), mn.join(','), sc.join(','), rr.join(','), dt.join(','), nt.join(',')].join('~');
     }
-    function expandData(txt) {
-      const [st = '', ey = '', mn = '', sc = '', rr = '', dt = '', nt = ''] = txt.split('~');
+    function expandData(txt, ver = 2) {
+      const [st = '', ey = '', mn = '', sc = '', rr = '', dt = '', nt = '', tg = ''] = txt.split('~');
       const data = { stamps:{}, eye:{}, menus:{}, secret:{}, rare:{}, night:{} };
       nt.split(',').filter(Boolean).forEach(x => { const [d, v] = x.split('.'); data.night[n2d(d)] = Number(v) || 0; });
       rr.split(',').filter(Boolean).forEach(x => { const [i, c] = x.split('.'); const a = RARE_ANIMALS[parseInt(i, 36)]; if (a) data.rare[a[2]] = Number(c) || 1; });
@@ -3085,7 +3111,22 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         day[sess] = { m: [0,1,2,3,4,5,6,7,8,9].filter(k => mask & (1 << k)), b: Number(b) || 0 };
         if (Number(st) > 0) day[sess].s = Number(st);
       });
-      dt.split(',').filter(Boolean).forEach(x => {
+      if (ver === 3) {
+        const T = tg.split('|').map(x => x.split('.').map(y => parseInt(y, 36)));
+        dt.split(',').filter(Boolean).forEach(x => {
+          const [d, sess, start = '', list = ''] = x.split('.'); const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
+          const rec = day[Number(sess)] || (day[Number(sess)] = { m: [], b: 0 }); rec.d = rec.d || {};
+          const tset = T[(rec.s || 2) - 1] || []; let cur = start ? parseInt(start, 36) : null;
+          if (start[0] === '!') { const mask = start.length > 1 ? parseInt(start.slice(1), 36) : (rec.m || []).reduce((a, x) => a | (1 << x), 0); for (let k = 0; k < 10; k++) if (mask & (1 << k) && tset[k] != null) rec.d[k] = [tset[k], '', tset[k]]; cur = null; }
+          list.split(':').filter(Boolean).forEach(y => {
+            const mm = /^([0-9a-z])(?:-([0-9a-z]+)(?:\/([0-9a-z]+))?)?(?:\+([0-9a-z]+))?$/.exec(y); if (!mm) return;
+            const k = parseInt(mm[1], 36), base = tset[k];
+            const v = mm[2] != null ? parseInt(mm[2], 36) : base, g = mm[3] != null ? parseInt(mm[3], 36) : (base ?? v);
+            let t = ''; if (cur != null && mm[4] != null) { cur += parseInt(mm[4], 36); t = String(Math.floor(cur / 60)).padStart(2, '0') + ':' + String(cur % 60).padStart(2, '0'); }
+            if (v != null && !isNaN(v)) rec.d[k] = [v, t, g];
+          });
+        });
+      } else dt.split(',').filter(Boolean).forEach(x => {
         const [d, sess, list = ''] = x.split('.'); const day = data.menus[n2d(d)] || (data.menus[n2d(d)] = []);
         const rec = day[Number(sess)] || (day[Number(sess)] = { m: [], b: 0 }); rec.d = rec.d || {};
         list.split(':').filter(Boolean).forEach(y => { const [k, v, t = '', g] = y.split('-'); const val = parseInt(v, 36);
@@ -3101,17 +3142,17 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     const monthAgo = () => { const t = new Date(); t.setDate(t.getDate() - 31); return formatDate(t); };
     async function encodeShare(since = '', noDetail = false) {
-      const raw = new TextEncoder().encode(compactData(since, noDetail));
-      try { if ('CompressionStream' in window) return 'MFT2z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
-      return 'MFT2p' + b64u(raw);
+      const raw = new TextEncoder().encode(compactData(since, noDetail, true));
+      try { if ('CompressionStream' in window) return 'MFT3z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
+      return 'MFT3p' + b64u(raw);
     }
     async function decodeShare(code) {
       const c = code.replace(/\s+/g, '');
-      let m = c.match(/MFT2([zp])([A-Za-z0-9_-]+)/);
+      let m = c.match(/MFT([23])([zp])([A-Za-z0-9_-]+)/);
       if (m) {
-        let bytes = unb64u(m[2]);
-        if (m[1] === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
-        return expandData(new TextDecoder().decode(bytes));
+        let bytes = unb64u(m[3]);
+        if (m[2] === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+        return expandData(new TextDecoder().decode(bytes), Number(m[1]));
       }
       m = c.match(/MFT1:([A-Za-z0-9+/=]+)/);   // 前の長いコードもそのまま読める
       if (m) return JSON.parse(decodeURIComponent(escape(atob(m[1]))));
@@ -3145,7 +3186,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     async function importShare() {
       let data;
       try { data = await decodeShare(document.getElementById('import-area').value); }
-      catch (e) { alert('共有コードが読みこめませんでした。「MFT2」か「MFT1:」からはじまるコードをはりつけてね'); return; }
+      catch (e) { alert('共有コードが読みこめませんでした。「MFT」からはじまるコードをはりつけてね'); return; }
       if (!confirm('このきろくを今のカレンダーに合体しますか？')) return;
       const okD = d => /^\d{4}-\d\d-\d\d$/.test(d); // こわれたコードの日付は入れない
       ['stamps','eye','menus','night'].forEach(k => { if (data[k]) Object.keys(data[k]).forEach(d => { if (!okD(d)) delete data[k][d]; }); });
@@ -3320,7 +3361,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const r = jsQR(im.data, cv.width, cv.height); return r ? r.data : null;
     }
     function gotQR(txt, box) {
-      if (!/MFT[12]/.test(txt || '')) return false;
+      if (!/MFT[123]/.test(txt || '')) return false;
       if (box) box.remove();
       document.getElementById('import-area').value = txt; importShare(); return true;
     }
@@ -3709,7 +3750,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     };
 
     // Accept share code from URL (#MFT1:...)
-    if (/^#MFT[12]/.test(location.hash)) {
+    if (/^#MFT[123]/.test(location.hash)) {
       document.getElementById('import-area').value = decodeURIComponent(location.hash.slice(1));
       setTimeout(() => showView('cal'), 0);
     }
