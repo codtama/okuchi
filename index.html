@@ -1493,7 +1493,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v103';
+    const APP_VERSION = 'v104';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2082,7 +2082,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     const RARE_TIER = { 1:{ cls:'herd-super', lab:'super', title:'⭐ ラッキー！', say:'ラッキー！' },
                         2:{ cls:'herd-rainbow2', lab:'', title:'🌈 レインボーラッキー！！', say:'レインボーラッキー！' },
                         3:{ cls:'herd-myth', lab:'myth', title:'👑 まぼろしラッキー！！！', say:'まぼろしラッキー！' } };
-    const RARE_RATE = { 3: 1/50, 2: 1/15, 1: 1/7 }; // ラッキー1回あたりの確率
+    const RARE_RATE = { 3: 1/50, 2: 1/25, 1: 1/7 }; // ラッキー1回あたりの確率
     let rareSeen = load('mft_rare_v1', {}); // { なまえ: 回数 }
     // テストモード（アドレスの最後に ?test）：ラッキーを好きに出せる。図鑑には記録しない
     const TEST_MODE = /[?&]test\b/.test(location.search);
@@ -3226,14 +3226,16 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
     // --- Events ---
     function showView(name) {
-      if (name !== 'train') stopTimer();
       ['train','eye','cal','reward'].forEach(v => {
         document.getElementById('tab-' + v).classList.toggle('active', v === name);
         document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
       });
       if (name === 'cal') { renderCalendar(); refreshShareCode(); }
       if (name === 'reward') renderRewards();
-      if (name === 'train') renderCurrentExercise();
+      if (name === 'train') { // タイマーやカウントのとちゅうなら、そのままつづける
+        const ex = exercises[currentMenuIdx], mid = timerRunning || (ex && ex.mode !== 'counter' && timeLeft > 0 && timeLeft < ex.target) || (ex && ex.mode === 'counter' && currentCount > 0 && currentCount < ex.target);
+        if (!mid) renderCurrentExercise();
+      }
       if (name === 'eye') renderEye();
       updateMusic();
     }
