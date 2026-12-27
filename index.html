@@ -3163,7 +3163,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           (r.m || []).forEach(mi => recordMenuDone(d, i, mi, 0, undefined, undefined, r.s || 2));
           if (r.s) { const dd = menuRecords[d]; if (dd && dd[i]) { dd[i].s = r.s; store('mft_menus_v1', menuRecords); } }
           if (r.d) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 });
-            t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; else if (!t.d[k][1] && v[1]) t.d[k][1] = v[1]; // 時刻がない記録に、あとから時刻をたす if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
+            t.d = t.d || {}; Object.entries(r.d).forEach(([k, v]) => { if (!t.d[k]) t.d[k] = v; else if (!t.d[k][1] && v[1]) t.d[k][1] = v[1]; if (!t.m.includes(Number(k))) t.m.push(Number(k)); }); store('mft_menus_v1', menuRecords); }
           if (r.b) { const day = menuRecords[d] || (menuRecords[d] = [{m:[],b:0},{m:[],b:0},{m:[],b:0}]); const t = day[i] || (day[i] = { m: [], b: 0 }); t.b = Math.max(t.b || 0, r.b); store('mft_menus_v1', menuRecords); }
         });
       });
