@@ -1501,7 +1501,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v107';
+    const APP_VERSION = 'v108';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3141,6 +3141,25 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
     }
     const monthAgo = () => { const t = new Date(); t.setDate(t.getDate() - 31); return formatDate(t); };
+    // 漢字コード：1文字に14ビット（U+4E00〜）。英数字の約2.3倍つめこめる
+    const KJ0 = 0x4E00;
+    function bytesToKanji(b) {
+      let out = '', acc = 0, n = 0;
+      for (const x of b) { acc = (acc << 8) | x; n += 8; while (n >= 14) { n -= 14; out += String.fromCharCode(KJ0 + ((acc >> n) & 0x3FFF)); } acc &= (1 << n) - 1; }
+      if (n) out += String.fromCharCode(KJ0 + ((acc << (14 - n)) & 0x3FFF));
+      return (b.length % 4) + out;
+    }
+    function kanjiToBytes(str) {
+      const r = Number(str[0]), cs = str.slice(1), out = []; let acc = 0, n = 0;
+      for (const ch of cs) { acc = (acc << 14) | (ch.charCodeAt(0) - KJ0); n += 14; while (n >= 8) { n -= 8; out.push((acc >> n) & 0xFF); } acc &= (1 << n) - 1; }
+      while (out.length % 4 !== r && out.length) out.pop();
+      return new Uint8Array(out);
+    }
+    async function encodeShareKanji(since = '', noDetail = false) {
+      const raw = new TextEncoder().encode(compactData(since, noDetail, true));
+      try { if ('CompressionStream' in window) return 'MFT3k' + bytesToKanji(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
+      return encodeShare(since, noDetail);
+    }
     async function encodeShare(since = '', noDetail = false) {
       const raw = new TextEncoder().encode(compactData(since, noDetail, true));
       try { if ('CompressionStream' in window) return 'MFT3z' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (e) {}
@@ -3148,6 +3167,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     async function decodeShare(code) {
       const c = code.replace(/\s+/g, '');
+      let k = c.match(/MFT3k([0-3][\u4E00-\u8DFF]+)/);
+      if (k) return expandData(new TextDecoder().decode(await pipeBytes(kanjiToBytes(k[1]), new DecompressionStream('deflate-raw'))), 3);
       let m = c.match(/MFT([23])([zp])([A-Za-z0-9_-]+)/);
       if (m) {
         let bytes = unb64u(m[3]);
@@ -3161,8 +3182,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // ボタンを押したときにすぐ送れるよう、コードは先に作っておく（iPhoneの共有のため）
     let shareCodeCache = '', shareAllCache = '';
     function refreshShareCode() {
-      encodeShare().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
-      encodeShare(monthAgo(), true).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShareKanji().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShareKanji(monthAgo(), true).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
     }
     async function shareText(text) {
       if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -3333,10 +3354,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.getElementById('eye-clear').onclick = () => setEyeMin(0);
     document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
 
-    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare(monthAgo(), true)));
+    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShareKanji(monthAgo(), true)));
     document.getElementById('share-all-open').onclick = e => { e.preventDefault(); refreshShareCode(); document.getElementById('share-all-modal').classList.add('open'); };
     document.getElementById('share-all-close').onclick = () => document.getElementById('share-all-modal').classList.remove('open');
-    document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShare()));
+    document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShareKanji()));
     document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
     document.getElementById('import-btn').onclick = importShare;
     // ===== QR・ファイル =====
