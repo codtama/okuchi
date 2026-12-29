@@ -1255,9 +1255,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
 
       <div class="card">
         <h3 class="section-title">📤 きろくを共有する</h3>
-        <p class="small-note">「共有コードを送る」で<b>直近1か月</b>のきろくをLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
+        <p class="small-note">「共有コードを送る」で<b>直近2週間</b>のきろくをLINEやメールに送れます。受け取った人は下の欄にはりつけて「取りこむ」を押すと、カレンダーが合体（スタンプは足し合わせ）されます。</p>
         <div class="btn-row" style="flex-wrap:wrap;">
-          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る（1か月）<small id="share-code-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
+          <button class="action-btn secondary" id="share-code-btn" type="button">📤 共有コードを送る（2週間）<small id="share-code-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
           <button class="sub-btn" id="share-text-btn" type="button">📝 今月のまとめ</button>
         </div>
         <textarea class="text-input" id="import-area" placeholder="ここに共有コードをはりつけ" style="margin-top:12px;"></textarea>
@@ -1271,7 +1271,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
           <button class="sub-btn" id="file-load-btn" type="button">📂 ファイルから読む</button>
           <input type="file" id="file-load-input" accept=".txt,text/plain" hidden>
         </div>
-        <p class="small-note">QRと共有コード（1か月）は、短くするため時刻はのぞきます（秒数・回数・スタンプ・ポイント・図鑑はのこります）。ファイルと「ぜんぶ」は時刻もふくめます。</p>
+        <p class="small-note">QRと共有コード（2週間）は、短くするため時刻はのぞきます（秒数・回数・スタンプ・ポイント・図鑑はのこります）。ファイルと「ぜんぶ」は時刻もふくめます。</p>
         <p style="text-align:center;margin-top:10px;"><a href="#" id="share-all-open" style="font-size:.8rem;color:#999;">ぜんぶのきろくを送る（きしゅへんこう・はじめての人に）</a></p>
       </div>
     </section>
@@ -1380,7 +1380,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
   <div class="modal-backdrop" id="share-all-modal">
     <div class="modal-card">
       <h2>📦 ぜんぶのきろくを送る</h2>
-      <p class="small-note">はじめからの<b>ぜんぶ</b>のきろくをコードにします。機種変更のときや、はじめて共有する人に使ってね。ふだんは「共有コードを送る（1か月）」で十分です。<br>相手が1か月以上取りこんでいないときも、こちらを送ってね。</p>
+      <p class="small-note">はじめからの<b>ぜんぶ</b>のきろくをコードにします。機種変更のときや、はじめて共有する人に使ってね。ふだんは「共有コードを送る（2週間）」で十分です。<br>相手が2週間以上取りこんでいないときも、こちらを送ってね。</p>
       <div class="btn-row" style="margin-top:12px;">
         <button class="action-btn secondary" id="share-all-btn" type="button">📦 ぜんぶ送る<small id="share-all-len" style="display:block;font-size:.7rem;opacity:.85;"></small></button>
       </div>
@@ -1465,7 +1465,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <h4>📅 きろく</h4>
         <ul>
           <li>カレンダーの日にちを押すと、その日のスタンプ<span class="eye-only">やアイパッチ時間</span>をあとから直せます。</li>
-          <li>「共有コードを送る」で直近1か月分を家族に送れます。受け取った人が「取りこむ」と記録が合わさります（上書きはされません）。</li>
+          <li>「共有コードを送る」で直近2週間分を家族に送れます。受け取った人が「取りこむ」と記録が合わさります（上書きはされません）。</li>
           <li>機種変更や、はじめて共有する人には、下の「ぜんぶのきろくを送る」を使います。</li>
           <li>「今月のまとめ」で、1か月の記録を文章にして送れます。</li>
         </ul>
@@ -1501,7 +1501,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v108';
+    const APP_VERSION = 'v109';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3140,6 +3140,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     async function pipeBytes(bytes, stream) {
       return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
     }
+    const twoWeeksAgo = () => { const t = new Date(); t.setDate(t.getDate() - 15); return formatDate(t); };
     const monthAgo = () => { const t = new Date(); t.setDate(t.getDate() - 31); return formatDate(t); };
     // 漢字コード：1文字に14ビット（U+4E00〜）。英数字の約2.3倍つめこめる
     const KJ0 = 0x4E00;
@@ -3182,8 +3183,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // ボタンを押したときにすぐ送れるよう、コードは先に作っておく（iPhoneの共有のため）
     let shareCodeCache = '', shareAllCache = '';
     function refreshShareCode() {
-      encodeShareKanji().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
-      encodeShareKanji(monthAgo(), true).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShare().then(c => { shareAllCache = c; const el = document.getElementById('share-all-len'); if (el) el.textContent = `（${c.length}文字）`; });
+      encodeShare(twoWeeksAgo(), true).then(c => { shareCodeCache = c; const el = document.getElementById('share-code-len'); if (el) el.textContent = `（${c.length}文字）`; });
     }
     async function shareText(text) {
       if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -3354,10 +3355,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     document.getElementById('eye-clear').onclick = () => setEyeMin(0);
     document.getElementById('eye-min').onchange = e => setEyeMin(Number(e.target.value));
 
-    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShareKanji(monthAgo(), true)));
+    document.getElementById('share-code-btn').onclick = async () => shareText('お口トレーニングの共有コード\n' + (shareCodeCache || await encodeShare(twoWeeksAgo(), true)));
     document.getElementById('share-all-open').onclick = e => { e.preventDefault(); refreshShareCode(); document.getElementById('share-all-modal').classList.add('open'); };
     document.getElementById('share-all-close').onclick = () => document.getElementById('share-all-modal').classList.remove('open');
-    document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShareKanji()));
+    document.getElementById('share-all-btn').onclick = async () => shareText('お口トレーニングの共有コード（ぜんぶ）\n' + (shareAllCache || await encodeShare()));
     document.getElementById('share-text-btn').onclick = () => shareText(monthSummary());
     document.getElementById('import-btn').onclick = importShare;
     // ===== QR・ファイル =====
@@ -3370,9 +3371,9 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     document.getElementById('qr-show-btn').onclick = async () => {
       try {
-        const qrcode = await loadLib('lib/qrcode.min.js', 'qrcode'), code = await encodeShare(monthAgo(), true);
+        const qrcode = await loadLib('lib/qrcode.min.js', 'qrcode'), code = await encodeShare(twoWeeksAgo(), true);
         const q = qrcode(0, 'L'); q.addData(code, 'Byte'); q.make();
-        qrModal(`<b>🔳 きろくのQR（1か月）</b><div style="background:#fff;padding:8px;">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>
+        qrModal(`<b>🔳 きろくのQR（2週間）</b><div style="background:#fff;padding:8px;">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>
           <p class="small-note">相手のアプリの「📷 QRを読む」で読みこんでね</p>`).querySelector('svg').setAttribute('style', 'width:250px;height:250px;');
       } catch (e) { alert('QRを作れませんでした'); }
     };
