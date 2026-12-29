@@ -1502,7 +1502,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v110';
+    const APP_VERSION = 'v111';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1728,7 +1728,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       setTimeout(() => speak('やったね！クリア！'), 2300);
     }
     let voiceOn = load('mft_voice_on', true);
-    function renderVoiceBtn() { const b = document.getElementById('voice-btn'); if (b) { b.textContent = voiceOn ? '🗣️' : '🤐'; b.title = voiceOn ? 'こえ：ON' : 'こえ：OFF'; } }
+    function renderVoiceBtn() { const b = document.getElementById('voice-btn'); if (b) { b.textContent = voiceOn ? '🗣️' : '🤐'; b.title = voiceOn ? 'こえ・音楽：ON' : 'こえ・音楽：OFF'; } }
     function speak(text) {
       try {
         if (!voiceOn || !('speechSynthesis' in window)) return;
@@ -1945,7 +1945,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const np = document.getElementById('now-playing'); if (np) np.textContent = '';
     }
     function musicShouldPlay() {
-      if (document.hidden || musicCfg.mode === 'off') return false;
+      if (document.hidden || musicCfg.mode === 'off' || !voiceOn) return false; // 🤐のときは音楽も止める
       const onTrain = !document.getElementById('view-train').classList.contains('hidden') || !document.getElementById('view-eye').classList.contains('hidden');
       if (musicCfg.mode === 'active') return onTrain && isExercising();
       if (musicCfg.mode === 'train') return onTrain;
@@ -2015,7 +2015,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function saveMusic() { store('mft_music_v2', musicCfg); renderMusicBtn(); renderMusicModal(); stopBgm(); updateMusic(); }
     renderVoiceBtn();
-    document.getElementById('voice-btn').onclick = () => { voiceOn = !voiceOn; store('mft_voice_on', voiceOn); renderVoiceBtn(); if (voiceOn) { audioUnlocked = true; speak('こえ オン！'); } else { try { speechSynthesis.cancel(); } catch (e) {} } tapToast(voiceOn ? '🗣️ こえ：ON' : '🤐 こえ：OFF', null, { auto: 1000 }); };
+    document.getElementById('voice-btn').onclick = () => { voiceOn = !voiceOn; store('mft_voice_on', voiceOn); renderVoiceBtn(); if (voiceOn) { audioUnlocked = true; speak('こえ オン！'); } else { try { speechSynthesis.cancel(); } catch (e) {} } updateMusic(); tapToast(voiceOn ? '🗣️ こえ・音楽：ON' : '🤐 こえ・音楽：OFF', null, { auto: 1000 }); };
     document.getElementById('music-btn').onclick = () => { audioUnlocked = true; renderMusicModal(); document.getElementById('music-modal').classList.add('open'); };
     document.querySelectorAll('[data-mmode]').forEach(b => b.onclick = () => { audioUnlocked = true; musicCfg.mode = b.dataset.mmode; saveMusic(); });
     document.querySelectorAll('[data-msrc]').forEach(b => b.onclick = () => { musicCfg.src = b.dataset.msrc; saveMusic(); });
