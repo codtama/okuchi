@@ -75,6 +75,7 @@
       color: var(--text-sub);
     }
 
+    @media (max-width: 400px) { header .settings-btn { padding: 7px 8px; } header h1 { font-size: 1.15rem !important; } header .pt-chip { white-space: nowrap; } }
     .settings-btn {
       background: #fff0f5;
       border: 2px solid #ffd6e5;
@@ -1130,7 +1131,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         <h1>🎀 お口トレーニング <span class="ver-tag" id="app-ver"></span></h1>
         <p><span id="today-summary">きょうのスタンプ: 0 / 3</span><span class="pt-chip" id="header-points">⭐ 0pt</span></p>
       </div>
-      <div style="display:flex;gap:6px;"><button class="settings-btn" id="music-btn" type="button">🎵 OFF</button><button class="settings-btn" id="open-settings-btn" type="button">⚙️</button></div>
+      <div style="display:flex;gap:4px;flex-shrink:0;"><button class="settings-btn" id="voice-btn" type="button" aria-label="こえ">🗣️</button><button class="settings-btn" id="music-btn" type="button">🎵 OFF</button><button class="settings-btn" id="open-settings-btn" type="button">⚙️</button></div>
     </header>
 
     <div class="nav-tabs">
@@ -1501,7 +1502,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v109';
+    const APP_VERSION = 'v110';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -1726,9 +1727,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       [523,659,784].forEach(f => playTone(f,1.1,'triangle',1.5));
       setTimeout(() => speak('やったね！クリア！'), 2300);
     }
+    let voiceOn = load('mft_voice_on', true);
+    function renderVoiceBtn() { const b = document.getElementById('voice-btn'); if (b) { b.textContent = voiceOn ? '🗣️' : '🤐'; b.title = voiceOn ? 'こえ：ON' : 'こえ：OFF'; } }
     function speak(text) {
       try {
-        if (!('speechSynthesis' in window)) return;
+        if (!voiceOn || !('speechSynthesis' in window)) return;
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'ja-JP'; u.pitch = 1.6; u.rate = 1.05; u.volume = 1;
         const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ja'));
@@ -2011,6 +2014,8 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       renderVol();
     }
     function saveMusic() { store('mft_music_v2', musicCfg); renderMusicBtn(); renderMusicModal(); stopBgm(); updateMusic(); }
+    renderVoiceBtn();
+    document.getElementById('voice-btn').onclick = () => { voiceOn = !voiceOn; store('mft_voice_on', voiceOn); renderVoiceBtn(); if (voiceOn) { audioUnlocked = true; speak('こえ オン！'); } else { try { speechSynthesis.cancel(); } catch (e) {} } tapToast(voiceOn ? '🗣️ こえ：ON' : '🤐 こえ：OFF', null, { auto: 1000 }); };
     document.getElementById('music-btn').onclick = () => { audioUnlocked = true; renderMusicModal(); document.getElementById('music-modal').classList.add('open'); };
     document.querySelectorAll('[data-mmode]').forEach(b => b.onclick = () => { audioUnlocked = true; musicCfg.mode = b.dataset.mmode; saveMusic(); });
     document.querySelectorAll('[data-msrc]').forEach(b => b.onclick = () => { musicCfg.src = b.dataset.msrc; saveMusic(); });
