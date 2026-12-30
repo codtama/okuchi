@@ -873,6 +873,9 @@
     .howto-body h4 { margin:10px 0 2px; color:#be185d; } .howto-body ul { margin:0; padding-left:1.2em; }
     .credit { margin:0; line-height:1.6; }
     .edit-mode .book-cell:not(.unknown) { outline:2px dashed #ef4444; position:relative; }
+    .edit-mode .book-cell.unknown { outline:2px dashed #22c55e; position:relative; cursor:pointer; }
+    .edit-mode .book-cell.unknown::after { content:'＋'; position:absolute; top:-7px; right:-3px; font-size:13px; font-weight:bold; color:#16a34a; }
+    .edit-mode .rare-add { opacity:.45; }
     .edit-mode .book-cell:not(.unknown)::after { content:'✖'; position:absolute; top:-6px; right:-4px; font-size:12px; color:#ef4444; }
 .plan-lite .eye-only { display:none !important; }
     #svg-container { position:relative; z-index:2; }
@@ -1507,7 +1510,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v114';
+    const APP_VERSION = 'v115';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2321,11 +2324,12 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const got = SECRET_ANIMALS.filter(([e]) => secretSeen[e]).length;
       document.getElementById('secret-count').textContent = `${got} / ${SECRET_ANIMALS.length}`;
       el.innerHTML = SECRET_ANIMALS.map(([e, n], i) => secretSeen[e]
-        ? `<div class="book-cell" data-i="${i}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown" data-i="${i}">？<small>？？？</small></div>`).join('');
+        ? `<div class="book-cell" data-i="${i}">${e}<small>${n}</small></div>` : bookEditMode ? `<div class="book-cell unknown rare-add" data-i="${i}">${e}<small>${n}</small></div>` : `<div class="book-cell unknown" data-i="${i}">？<small>？？？</small></div>`).join('');
       el.querySelectorAll('.book-cell').forEach(c => c.onclick = () => {
         const i = Number(c.dataset.i), [e, n] = SECRET_ANIMALS[i];
-        if (bookEditMode && secretSeen[e]) {
-          if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete secretSeen[e]; store('mft_secret_v1', secretSeen); renderSecretBook(); }
+        if (bookEditMode) {
+          if (!secretSeen[e]) { secretSeen[e] = 1; store('mft_secret_v1', secretSeen); renderSecretBook(); miniToast(`${e} ${n} を図鑑にたしたよ`); }
+          else if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete secretSeen[e]; store('mft_secret_v1', secretSeen); renderSecretBook(); }
           return;
         }
         if (!secretSeen[e]) return openAnimalZoom(i); // ？はひみつのまま
@@ -2335,13 +2339,19 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       const rb = document.getElementById('rare-book'); if (!rb) return;
       // 見つけたものだけ表示（ぜんぶでいくつあるかはひみつ）
       const rareGot = RARE_ANIMALS.map((a, i) => [a, i]).filter(([a]) => rareSeen[a[2]]);
-      document.getElementById('rare-wrap').hidden = !rareGot.length;
+      document.getElementById('rare-wrap').hidden = !rareGot.length && !bookEditMode;
       document.getElementById('rare-count').textContent = `${rareGot.length}`;
-      rb.innerHTML = rareGot.map(([[t, e, n], i]) => `<div class="book-cell r${t}" data-r="${i}">${e}<small>${n}</small></div>`).join('');
+      // へんしゅうモードでは、まだ見ていないレアも出して たせるようにする
+      const rareShow = bookEditMode ? RARE_ANIMALS.map((a, i) => [a, i]) : rareGot;
+      rb.innerHTML = rareShow.map(([[t, e, n], i]) => `<div class="book-cell r${t}${rareSeen[n] ? '' : ' unknown rare-add'}" data-r="${i}">${e}<small>${n}</small></div>`).join('');
       rb.classList.toggle('edit-mode', bookEditMode);
       rb.querySelectorAll('.book-cell').forEach(c => c.onclick = () => {
         const [t, e, n] = RARE_ANIMALS[Number(c.dataset.r)], seen = rareSeen[n];
-        if (bookEditMode && seen) { if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete rareSeen[n]; store('mft_rare_v1', rareSeen); renderSecretBook(); } return; }
+        if (bookEditMode) {
+          if (!seen) { rareSeen[n] = 1; store('mft_rare_v1', rareSeen); renderSecretBook(); miniToast(`${e} ${n} を図鑑にたしたよ`); }
+          else if (confirm(`${e} ${n} を図鑑から消しますか？`)) { delete rareSeen[n]; store('mft_rare_v1', rareSeen); renderSecretBook(); }
+          return;
+        }
         replayHerd('r', Number(c.dataset.r), () => {
         const box = document.getElementById('zoom-modal');
         box.querySelector('.zoom-card').innerHTML = `<div class="zoom-no">${['','⭐ ラッキー','🌈 レインボーラッキー','👑 まぼろしラッキー'][t]}</div><div class="zoom-emoji">${e}</div><div class="zoom-name">${n}</div><div class="small-note">これまでに ${seen} 回 見たよ！</div>`;
@@ -2356,7 +2366,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         const now = Date.now(); bookTaps = bookTaps.filter(t => now - t < 3000); bookTaps.push(now);
         if (bookTaps.length >= 5) {
           bookTaps = []; bookEditMode = !bookEditMode; renderSecretBook();
-          miniToast(bookEditMode ? '🛠️ へんしゅうモード<br>消したいどうぶつをタップ' : '🔒 へんしゅうモードおわり');
+          miniToast(bookEditMode ? '🛠️ へんしゅうモード<br>＋をタップでたす／✖をタップで消す' : '🔒 へんしゅうモードおわり');
         }
       }));
     });
