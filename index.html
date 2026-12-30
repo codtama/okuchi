@@ -594,7 +594,7 @@
 
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       text-align: center;
     }
@@ -609,7 +609,7 @@
     .cal-weekday.sat { color: #3b82f6; }
 
     .cal-day {
-      aspect-ratio: 1 / 1.18;
+      aspect-ratio: 1 / 1.18; min-width: 0;
       border-radius: 14px;
       border: 1.5px solid #f1f5f9;
       background: #fafafa;
@@ -620,6 +620,7 @@
       justify-content: space-between;
       cursor: pointer;
       position: relative;
+      min-width: 0;
     }
 
     .cal-day.empty {
@@ -646,10 +647,14 @@
     .cal-stamps {
       display: flex;
       gap: 1px;
+      max-width: 100%; flex-wrap: wrap; justify-content: center; line-height: 1.05;
+      letter-spacing: -0.06em;
       font-size: 0.72rem;
       line-height: 1;
       min-height: 14px;
     }
+    @media (max-width: 420px) { .cal-stamps { font-size: 0.58rem; } .cal-grid { gap: 3px; } .cal-day { padding: 3px 1px; } }
+    @media (max-width: 370px) { .cal-stamps { font-size: 0.5rem; gap: 0; } .cal-grid { gap: 2px; } .cal-day { padding: 2px 0; } }
 
     .crown-badge {
       position: absolute;
@@ -1502,7 +1507,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v113';
+    const APP_VERSION = 'v114';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2347,14 +2352,13 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     // 裏コマンド：「ひみつ図鑑」の見出しを3秒以内に5回タップで、図鑑のへんしゅうモード
     let bookEditMode = false, bookTaps = [];
     document.addEventListener('DOMContentLoaded', () => {
-      const h = document.getElementById('secret-count')?.parentElement; if (!h) return;
-      h.addEventListener('click', () => {
+      [document.getElementById('secret-count')?.parentElement, document.getElementById('rare-count')?.parentElement].forEach(h => h && h.addEventListener('click', () => {
         const now = Date.now(); bookTaps = bookTaps.filter(t => now - t < 3000); bookTaps.push(now);
         if (bookTaps.length >= 5) {
           bookTaps = []; bookEditMode = !bookEditMode; renderSecretBook();
           miniToast(bookEditMode ? '🛠️ へんしゅうモード<br>消したいどうぶつをタップ' : '🔒 へんしゅうモードおわり');
         }
-      });
+      }));
     });
 
     // ===== 走るなかまに自分の画像（このスマホの中だけ） =====
