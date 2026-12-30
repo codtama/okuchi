@@ -1502,7 +1502,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v112';
+    const APP_VERSION = 'v113';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -3568,11 +3568,10 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     function nameChan() { return childName ? `${childName}ちゃん` : 'おんなのこ'; }
 
     // キャラをタップ：いまの10レベルの中の姿を順番に見られる＋演出
-    let growViewLv = null;
+    let growViewLv = null, growViewBase = null; // growViewBase：アルバムでえらんだ10レベル
     function growTap() {
-      const lv = currentLv(), base = Math.floor((lv - 1) / 10) * 10 + 1;
-      growViewLv = growViewLv && growViewLv >= base && growViewLv < lv ? growViewLv + 1 : base;
-      if (growViewLv === lv && lv === base) growViewLv = lv;
+      const lv = currentLv(), base = growViewBase || Math.floor((lv - 1) / 10) * 10 + 1, top = Math.min(base + 9, lv);
+      growViewLv = growViewLv && growViewLv >= base && growViewLv < top ? growViewLv + 1 : base;
       const st = document.getElementById('grow-stage');
       st.innerHTML = growSVG(growViewLv);
       st.classList.remove('grow-pop'); void st.offsetWidth; st.classList.add('grow-pop');
@@ -3601,7 +3600,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     }
     function renderGrowth() {
       prefetchGrow();
-      growViewLv = null;
+      growViewLv = null; growViewBase = null;
       renderSecretBook();
       const pts = growPts(), lv = currentLv();
       document.getElementById('grow-stage').innerHTML = growSVG(lv);
@@ -3637,8 +3636,11 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         cell.className = 'album-cell' + (L <= lv ? '' : ' locked');
         cell.innerHTML = L <= lv ? `${growSVG(L)}<small>Lv.${L}</small>` : `<span>？</span><small>Lv.${L}</small>`;
         if (L <= lv) cell.onclick = () => {
+          growViewBase = L; growViewLv = L; const top = Math.min(L + 9, lv);
           document.getElementById('grow-stage').innerHTML = growSVG(L);
           document.getElementById('grow-title').textContent = `（Lv.${L}のころ）` + lvTitle(L);
+          document.getElementById('grow-block').textContent = top === L ? `${L}` : `${L}〜${top}`;
+          document.getElementById('grow-view-lv').textContent = `Lv.${L}`;
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         album.appendChild(cell);
