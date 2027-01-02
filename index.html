@@ -1510,7 +1510,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
     <button class="action-btn" id="close-celebration-btn" type="button">タップでとじる 📅</button>
   </div>
   <script>
-    const APP_VERSION = 'v116';
+    const APP_VERSION = 'v117';
     document.addEventListener('DOMContentLoaded', () => { const f = document.getElementById('foot-ver'); if (f) f.textContent = APP_VERSION; }); // 更新のたびに上げる（sw.js の CACHE も一緒に）
     const DEFAULT_EXERCISES = [
       { id:'nspot', name:'Nスポット上唇', mode:'timer', target:60, guide:'舌をスポットに！上唇にもタッチ',
@@ -2154,7 +2154,15 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
       if (!vibeOn || !navigator.vibrate) return;
       try { navigator.vibrate(tier === 1 ? [70, 60, 70] : tier === 2 ? [70, 60, 70, 120, 400] : [400, 120, 60, 50, 60, 50, 60, 120, 500]); } catch (e) {}
     }
+    // 画面を見ていないあいだに出たラッキーは、とっておいて もどったときに出す
+    let pendingTier = 0;
+    function flushPendingHerd() {
+      if (!pendingTier || document.hidden || !herdStage()) return;
+      const t = pendingTier; pendingTier = 0; setTimeout(() => secretHerd(undefined, t), 600);
+    }
+    document.addEventListener('visibilitychange', flushPendingHerd);
     function secretHerd(forceIdx, forceTier) {
+      if (document.hidden && !replayStage && forceIdx == null) { const t = forceTier ?? rollTier(); if (t > pendingTier) pendingTier = t; return; }
       const stage = herdStage(); if (!stage) return;
       const tier = forceTier ?? rollTier();
       if (tier === 0 && Math.random() > 0.3) return runHerd(forceIdx, 0);
@@ -3328,6 +3336,7 @@ if (APP_PLAN === 'lite') document.documentElement.classList.add('plan-lite');</s
         if (!mid) renderCurrentExercise();
       }
       if (name === 'eye') renderEye();
+      if (name === 'train' || name === 'eye') setTimeout(flushPendingHerd, 0);
       updateMusic();
     }
     document.getElementById('tab-train').onclick = () => showView('train');
